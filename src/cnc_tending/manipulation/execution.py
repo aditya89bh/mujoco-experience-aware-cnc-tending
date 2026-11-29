@@ -19,6 +19,7 @@ time.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -43,6 +44,7 @@ class ExecutionStatus(StrEnum):
     UNEXPECTED_CONTACT = "unexpected_contact"
     JOINT_LIMIT = "joint_limit"
     TIMEOUT = "timeout"
+    CONDITION_FAILED = "condition_failed"
 
 
 @dataclass(frozen=True)
@@ -101,6 +103,7 @@ class ArmController:
         self._site = model.site(TCP_SITE).id
         self.robot_bodies = _descendants(model, model.body(ROBOT_ROOT).id)
         self.workpiece_body = model.body(WORKPIECE_BODY).id
+        self._part_qpos = model.joint("workpiece_free").qposadr[0]
 
     @property
     def q(self) -> FloatArray:
@@ -112,6 +115,10 @@ class ArmController:
         scratch.qvel[:] = 0.0
         scratch.qacc[:] = 0.0
         scratch.qpos[self._qpos] = q
+        # Park the part far away: otherwise mj_inverse adds the contact forces
+        # of a gripped (or touched) part at rest as if the arm had to supply
+        # them. The part's own weight is left to the position feedback.
+        scratch.qpos[self._part_qpos:self._part_qpos + 3] = (10.0, 10.0, 10.0)
         scratch.qvel[self._dof] = qd
         scratch.qacc[self._dof] = qdd
         mujoco.mj_inverse(self.model, scratch)
@@ -147,7 +154,10 @@ class ArmController:
     def execute(self, trajectory: Trajectory, *,
                 allowed: AllowedPairs = DEFAULT_ALLOWED,
                 monitor_workpiece: bool = False,
-                limits: ExecutionLimits | None = None) -> ExecutionResult:
+                limits: ExecutionLimits | None = None,
+                observer: Callable[[], str | None] | None = None) -> ExecutionResult:
+        """Run ``trajectory``; ``observer`` (called after every step) may stop the
+        motion by returning a reason, for example when a held part slips."""
         limits = limits or ExecutionLimits()
         model, data = self.model, self.data
         start_time = float(data.time)
@@ -190,6 +200,10 @@ class ArmController:
                 return (ExecutionStatus.UNEXPECTED_CONTACT,
                         f"unexpected contact {contact} at "
                         f"t={data.time - start_time:.3f} s")
+            if observer is not None:
+                reason = observer()
+                if reason is not None:
+                    return ExecutionStatus.CONDITION_FAILED, reason
             return None
 
         dt = model.opt.timestep
