@@ -90,6 +90,36 @@ def destination_target(model: mujoco.MjModel, part_height_m: float) -> np.ndarra
                      top + part_height_m / 2))
 
 
+def verify_placement(robot: Manipulator, target: np.ndarray) -> StageResult:
+    """Settle, then check placement on the output tray (position, height,
+    tilt, drift and tray contact)."""
+    start = float(robot.data.time)
+    before = robot.part_pose()
+    while robot.data.time - start < STABILITY_WINDOW_S:
+        robot.arm.step()
+    after = robot.part_pose()
+    error = float(np.linalg.norm(after.position[:2] - target[:2]))
+    height = abs(float(after.position[2] - target[2]))
+    tilt = float(np.arccos(np.clip(after.rotation[2, 2], -1.0, 1.0)))
+    drift = float(np.linalg.norm(after.position - before.position))
+    metrics = {"placement_error_m": error, "height_error_m": height,
+               "tilt_rad": tilt, "drift_m": drift}
+    checks = (
+        (error <= PLACEMENT_TOLERANCE_M,
+         f"placed {error * 1e3:.1f} mm from target"),
+        (height <= 0.003, f"part {height * 1e3:.1f} mm off the tray surface"),
+        (tilt <= UPRIGHT_TOLERANCE_RAD, f"part tilted {np.degrees(tilt):.1f} deg"),
+        (drift <= STABLE_DRIFT_M, f"part drifted {drift * 1e3:.1f} mm"),
+        (robot.touching(DESTINATION), "part not resting on the output tray"),
+    )
+    for ok, reason in checks:
+        if not ok:
+            return StageResult("verify_placement", False, reason, start,
+                               float(robot.data.time), metrics)
+    return StageResult("verify_placement", True, "ok", start,
+                       float(robot.data.time), metrics)
+
+
 class PickAndPlace:
     def __init__(self, model: mujoco.MjModel, data: mujoco.MjData,
                  robot: Manipulator | None = None) -> None:
@@ -113,31 +143,7 @@ class PickAndPlace:
                             "y_m": float(pose.position[1])})
 
     def _verify_placement(self, target: np.ndarray) -> StageResult:
-        start = float(self.data.time)
-        before = self.robot.part_pose()
-        while self.data.time - start < STABILITY_WINDOW_S:
-            self.robot.arm.step()
-        after = self.robot.part_pose()
-        error = float(np.linalg.norm(after.position[:2] - target[:2]))
-        height = abs(float(after.position[2] - target[2]))
-        tilt = float(np.arccos(np.clip(after.rotation[2, 2], -1.0, 1.0)))
-        drift = float(np.linalg.norm(after.position - before.position))
-        metrics = {"placement_error_m": error, "height_error_m": height,
-                   "tilt_rad": tilt, "drift_m": drift}
-        checks = (
-            (error <= PLACEMENT_TOLERANCE_M,
-             f"placed {error * 1e3:.1f} mm from target"),
-            (height <= 0.003, f"part {height * 1e3:.1f} mm off the tray surface"),
-            (tilt <= UPRIGHT_TOLERANCE_RAD, f"part tilted {np.degrees(tilt):.1f} deg"),
-            (drift <= STABLE_DRIFT_M, f"part drifted {drift * 1e3:.1f} mm"),
-            (self.robot.touching(DESTINATION), "part not resting on the output tray"),
-        )
-        for ok, reason in checks:
-            if not ok:
-                return StageResult("verify_placement", False, reason, start,
-                                   float(self.data.time), metrics)
-        return StageResult("verify_placement", True, "ok", start,
-                           float(self.data.time), metrics)
+        return verify_placement(self.robot, target)
 
     def _return_home(self) -> StageResult:
         robot = self.robot

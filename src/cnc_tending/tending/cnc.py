@@ -8,6 +8,10 @@ pose, and withdraws along the path validated in the reachability study
 clamping means jaw and finger forces never oppose each other. The open
 fingers sit on the part's x faces while the jaws act on its y faces.
 
+Unloading reverses this: descend around the clamped part, grasp and verify,
+let the machine unclamp only after it has measured the grasp itself,
+extract, withdraw, and place the part on the output tray.
+
 All observations are exact simulator state. Every action goes through
 actuators and stepping; the part is never moved directly.
 """
@@ -36,6 +40,11 @@ from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_d
 from cnc_tending.manipulation.planning import MotionContext, MotionError
 from cnc_tending.robot.franka import HOME_POSTURE
 from cnc_tending.robot.kinematics import FloatArray, Pose
+from cnc_tending.tending.pick_place import (
+    DESTINATION,
+    destination_target,
+    verify_placement,
+)
 
 VISE_SUPPORTS = ("fixture_base", "vise_fixed_jaw", "jaw")
 SEAT_GAP_M = 0.001  # pre-clamp clearance to the fixed jaw
@@ -400,3 +409,102 @@ class CncCell:
             return StageResult("return_home", False, f"planning: {error}", start,
                                start)
         return robot._execute("return_home", trajectory, robot.checker.allowed)
+
+    # --- unloading stages -------------------------------------------------------
+    def open_for_unloading(self) -> StageResult:
+        return self._machine_op("open_door_for_unloading", "open_door_for_unloading")
+
+    def reach_clamped_part(self) -> list[StageResult]:
+        """From home, through the door, to above the clamped part (fingers open)."""
+        rotation = self.grasp_rotations[0]
+        self.robot.grasp_rotation = rotation
+        results = [self._route_to_door(False, rotation)]
+        if results[-1].ok:
+            results.append(self.robot.move_linear(self.above_seat(rotation),
+                                                  "enter_machine"))
+        return results
+
+    def regrasp(self) -> list[StageResult]:
+        results = [self.robot.align()]
+        if results[-1].ok:
+            results.append(self.robot.close_and_verify())
+        return results
+
+    def unclamp(self) -> StageResult:
+        start = float(self.data.time)
+        reference = self.robot.part_in_tcp()
+        result = self._machine_op("unclamp", "unclamp")
+        if not result.ok:
+            return StageResult("unclamp", False, result.reason, start, result.end_s)
+        slip = float(np.linalg.norm(self.robot.part_in_tcp() - reference))
+        contact = self.robot.gripper.contact()
+        metrics = {"slip_m": slip, "left_force_n": contact.left_force_n,
+                   "right_force_n": contact.right_force_n}
+        if not contact.both or slip > self.robot.settings.max_slip_m:
+            return StageResult("unclamp", False, "part not held after unclamping "
+                               f"(slip {slip * 1e3:.1f} mm)", start,
+                               float(self.data.time), metrics)
+        return StageResult("unclamp", True, "ok", start, float(self.data.time),
+                           metrics)
+
+    def extract(self) -> list[StageResult]:
+        """Lift the part out of the open vise (it may still touch either jaw or
+        the base at the start), verify it left them, then exit the door."""
+        robot = self.robot
+        tcp = robot.tcp_pose()
+        results = [robot.move_linear(Pose(tcp.position + (0, 0, APPROACH_HEIGHT_M),
+                                          tcp.rotation), "extract", VISE_SUPPORTS)]
+        if results[-1].ok and any(robot.touching(s) for s in VISE_SUPPORTS):
+            last = results[-1]
+            results[-1] = StageResult("extract", False, "part still touching the vise",
+                                      last.start_s, last.end_s, last.metrics)
+        if results[-1].ok:
+            results.append(robot.move_linear(
+                self.door_via(robot.tcp_pose().rotation), "exit_machine"))
+        return results
+
+    # --- delivery -----------------------------------------------------------------
+    def output_target(self) -> FloatArray:
+        return destination_target(self.model, float(self.robot.part_extents()[2]))
+
+    def transport_to_output(self) -> StageResult:
+        """Carry the extracted part to above the output tray (routed)."""
+        robot = self.robot
+        start = float(self.data.time)
+        context = robot._held_context()
+        robot.checker.set_scene(self.data.qpos)
+        robot.refresh_held()
+        above = robot._place_tcp(self.output_target())
+        above = Pose(above.position + (0, 0, APPROACH_HEIGHT_M), above.rotation)
+        try:
+            goal = robot.planner.configuration(above, robot.arm.q, context)
+            trajectory = robot.planner.joint_route(robot.arm.q, goal, context,
+                                                   "transport")
+        except MotionError as error:
+            return StageResult("transport", False, f"planning: {error}", start, start)
+        return robot._execute("transport", trajectory,
+                              context.allowed or robot.checker.allowed,
+                              monitor_part=True, slip=True)
+
+    def deliver(self) -> list[StageResult]:
+        """Transport, place, release and verify on the output tray, then home."""
+        robot = self.robot
+        target = self.output_target()
+        stages: list[Callable[[], StageResult]] = [
+            self.transport_to_output,
+            lambda: robot.place(target, DESTINATION),
+            lambda: robot.release(DESTINATION),
+            lambda: verify_placement(robot, target),
+            robot.retreat, self.return_home]
+        results: list[StageResult] = []
+        for stage in stages:
+            results.append(stage())
+            if not results[-1].ok:
+                break
+        return results
+
+    def finish_unloading(self) -> list[StageResult]:
+        results = [self._machine_op("confirm_unloaded", "confirm_unloaded")]
+        if results[-1].ok:
+            results.append(self._machine_op("close_door_empty", "close_door_empty"))
+        return results
