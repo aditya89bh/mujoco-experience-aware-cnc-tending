@@ -48,3 +48,22 @@ supported (thin margin for positive offsets). See [reachability](REACHABILITY.md
 | --- | --- |
 | `0bfff82` | Minimum-jerk joint and Cartesian trajectories, limits, validation, waypoint planning |
 | `1f1c35e` | Actuator-driven execution with inverse-dynamics feedforward and safety monitor |
+
+## 3.4 Physical grasp and release
+
+| Commit | Change |
+| --- | --- |
+| `b527cde` | Gripper measurement, grasp/transport/release primitives, slip observer, grasp evaluation |
+
+Evaluation (`cnc-grasp-eval --seeds 20`): seeds 0-19 for each part, with the
+experiment files' ±5 mm spawn jitter. Each trial runs grasp, lift, a 1 s
+airborne hold, place back and release.
+
+| Part | Success | Max hold slip | Min finger normal force |
+| --- | --- | --- | --- |
+| Billet | 20/20 | 0.03 mm | 13.4 N |
+| Cylinder | 20/20 | 0.14 mm | 20.0 N |
+| Irregular | 20/20 | 0.03 mm | 19.2 N |
+
+Overall 60/60. The seed set varies position only, so this is a nominal-
+condition result, not robustness to orientation error or disturbances.
