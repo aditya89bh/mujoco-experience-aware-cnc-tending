@@ -74,6 +74,47 @@ def test_seeded_reset_repeats_state_and_changes_jitter() -> None:
     assert not np.array_equal(initial, data.qpos)
 
 
+def test_workpiece_properties_and_orientation_reach_model() -> None:
+    config = WorkcellConfig(workpiece=WorkpieceConfig(
+        shape=WorkpieceShape.CYLINDER,
+        dimensions_m=(0.06, 0.06, 0.08),
+        mass_kg=0.42,
+        friction=0.55,
+        initial_position_m=(-0.47, -0.17, 0.48),
+        initial_quaternion=(0.70710678, 0, 0, 0.70710678),
+    ))
+    model = build_model(config)
+    data = mujoco.MjData(model)
+    reset(model, data, config)
+    geom = model.geom("workpiece")
+    body = model.body("raw_workpiece")
+    free = model.joint("workpiece_free")
+    assert geom.type == mujoco.mjtGeom.mjGEOM_CYLINDER
+    assert np.allclose(model.geom_size[geom.id, :2], (0.03, 0.04))
+    assert np.isclose(model.body_mass[body.id], 0.42)
+    assert np.isclose(model.geom_friction[geom.id, 0], 0.55)
+    assert np.allclose(data.qpos[free.qposadr[0] + 3:free.qposadr[0] + 7],
+                       config.workpiece.initial_quaternion)
+
+
+def test_fixture_offset_moves_base_and_both_jaws_together() -> None:
+    default = build_model()
+    shifted = build_model(WorkcellConfig(
+        fixture=FixtureConfig(offset_m=(0.01, -0.02), jaw_friction=0.65)
+    ))
+    offset = np.array((0.01, -0.02, 0))
+    for name in ("fixture_base", "vise_fixed_jaw"):
+        assert np.allclose(
+            shifted.geom_pos[shifted.geom(name).id]
+            - default.geom_pos[default.geom(name).id], offset
+        )
+    assert np.allclose(
+        shifted.body_pos[shifted.body("vise_movable_jaw").id]
+        - default.body_pos[default.body("vise_movable_jaw").id], offset
+    )
+    assert np.isclose(shifted.geom_friction[shifted.geom("jaw").id, 0], 0.65)
+
+
 def test_vise_contacts_and_door_interlocks() -> None:
     config = WorkcellConfig(workpiece=WorkpieceConfig(
         initial_position_m=(0.3, 0.085, 0.545)))
