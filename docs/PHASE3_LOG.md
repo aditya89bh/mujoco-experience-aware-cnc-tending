@@ -30,3 +30,21 @@ See [physics validation](PHYSICS.md) for numbers and limitations.
 
 Outcome: the trays are reachable. The vise is not reachable with 10 mm
 clearance in the Phase 2 layout. Layout change is pending approval.
+
+## 3.2 Workcell layout
+
+| Commit | Change |
+| --- | --- |
+| `5d9152e` | Vise geometry measured from the model; study handles part yaw and roof openings |
+| `bc81d25` | Cartesian steps refined at high joint rates (near-singular starts) |
+| `5055939` | Adopted layout: roof +200 mm, vise 100 mm toward door, irregular part rotated, safe home |
+
+Outcome: all parts have vise load and unload paths at nominal; ±30 mm offsets
+supported (thin margin for positive offsets). See [reachability](REACHABILITY.md).
+
+## 3.3 Trajectory generation and execution
+
+| Commit | Change |
+| --- | --- |
+| `0bfff82` | Minimum-jerk joint and Cartesian trajectories, limits, validation, waypoint planning |
+| `1f1c35e` | Actuator-driven execution with inverse-dynamics feedforward and safety monitor |
