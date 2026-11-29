@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import mujoco
 import numpy as np
@@ -60,7 +60,14 @@ def _interpolate_rotation(start: FloatArray, end: FloatArray, t: float) -> Float
 def cartesian_path(solver: IKSolver, start_q: Sequence[float] | FloatArray,
                    end: Pose, step_m: float = 0.005,
                    max_joint_step_rad: float = 0.1) -> PathResult:
-    """Follow a straight TCP line from FK(start_q) to ``end``."""
+    """Follow a straight TCP line from FK(start_q) to ``end``.
+
+    Waypoints are solved without the null-space posture term: on a line the
+    warm-started minimum-norm step is wanted, and the posture pull otherwise
+    drifts the redundant joint by up to ~0.2 rad per waypoint.
+    """
+    solver = IKSolver(solver.kin, replace(solver.settings, nullspace_gain=0.0),
+                      solver.posture)
     q = np.asarray(start_q, dtype=float)
     start = solver.kin.forward(q)
     length = float(np.linalg.norm(end.position - start.position))

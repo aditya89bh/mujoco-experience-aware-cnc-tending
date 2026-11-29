@@ -80,3 +80,21 @@ def test_validation_flags_a_path_into_the_table(
     assert crash.min_clearance_m < 0
     assert crash.reason.startswith("collision")
     assert crash.worst_pair is not None
+
+
+def test_line_tracking_is_continuous_far_from_the_posture(
+        tools: tuple[IKSolver, CollisionChecker]) -> None:
+    # Solutions far from the preferred posture used to drift between
+    # waypoints because of the null-space term.
+    solver, _ = tools
+    grasp = Pose(np.array((-0.48, -0.18, 0.495)), DOWN)
+    lifted = Pose(np.array((-0.48, -0.18, 0.595)), DOWN)
+    starts = [r.q for r in solver.solve_all(
+        grasp, solver.seeds(24, np.random.default_rng(0))) if r.success]
+    far = [q for q in starts if np.linalg.norm(q - solver.posture) > 2.0]
+    assert len(far) >= 5
+    reasons = [cartesian_path(solver, q, lifted).reason for q in far]
+    # Starts near joint limits may still fail when the line runs into a
+    # limit, but none may fail by a jump between waypoints.
+    assert not any("discontinuity" in reason for reason in reasons)
+    assert sum(reason == "ok" for reason in reasons) >= len(far) // 2
