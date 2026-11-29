@@ -1,0 +1,10 @@
+{
+  "name": "phase3-nominal-baseline",
+  "description": "Final nominal evaluation, defined before execution. Development used seed 0 at the nominal fixture offset only; these seeds were never used during development. Offsets cover the validated +/-30 mm range: nominal plus all four corners, including the positive offsets whose reachability margin is thinnest. Spawn jitter (+/-5 mm) comes from the experiment files.",
+  "parts": ["billet", "cylinder", "irregular"],
+  "fixture_offsets_m": [[0.0, 0.0], [-0.03, -0.03], [0.03, 0.03], [0.03, -0.03], [-0.03, 0.03]],
+  "seeds": [101, 102, 103, 104],
+  "repeats": 1,
+  "machining_s": 5.0,
+  "experiments": "experiments"
+}

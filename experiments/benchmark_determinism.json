@@ -1,0 +1,10 @@
+{
+  "name": "phase3-determinism",
+  "description": "Identical configurations run twice; results must match exactly (same machine and software).",
+  "parts": ["billet", "cylinder", "irregular"],
+  "fixture_offsets_m": [[0.0, 0.0]],
+  "seeds": [101],
+  "repeats": 2,
+  "machining_s": 5.0,
+  "experiments": "experiments"
+}
