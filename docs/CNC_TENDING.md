@@ -174,7 +174,26 @@ before clamping. A regression test covers the failing case.
 - **Determinism:** 6/6 succeeded, and both repeats of each configuration
   matched exactly in outcome, cycle time and placement error.
 
-**Run 2** (same matrix, after `3753962`): RUN2_RESULT
+**Run 2** (same matrix, after `3753962`): **60/60 complete-cycle success
+(100 %).** Every condition is 4/4, and every stage succeeded in all 60
+episodes.
+
+| Metric | Run 2 |
+| --- | --- |
+| Interlock rejections, unintended contacts, dropped parts | 0, 0, 0 |
+| Grasp, seating, clamping, unloading and placement failures | 0 |
+| Maximum TCP tracking error | 0.89 mm |
+| Maximum in-hand motion | 3.74 mm |
+| Seating error (before clamping) | mean 0.34 mm, max 0.91 mm |
+| Clamped pose error | mean 1.03 mm, max 1.88 mm |
+| Final placement error | mean 0.34 mm, max 2.60 mm |
+| Simulated cycle time | 123.4 ± 4.1 s (118.4–133.1 s), including 5 s of machining |
+| Wall time per episode | 63.7 ± 6.3 s with 4 parallel workers; 966 s for all 60 |
+| Determinism (rerun) | 6/6 succeeded; repeats identical |
+
+**How to read Run 2.** It evaluates the same pre-registered conditions, but
+after a fix motivated by Run 1's failures, so it is not an independent
+held-out test. Both runs are reported.
 
 ## Demonstration
 

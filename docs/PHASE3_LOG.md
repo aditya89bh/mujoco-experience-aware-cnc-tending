@@ -77,3 +77,22 @@ condition result, not robustness to orientation error or disturbances.
 
 Evaluation: 60/60 episodes (seeds 0-19 × 3 parts); placement error ≤ 0.84 mm;
 mean cycle 20.3-21.1 s. See [manipulation](MANIPULATION.md).
+
+## 3.6–3.10 Autonomous CNC tending
+
+| Commit | Change |
+| --- | --- |
+| `b411449` | Machine controller with physical interlocks; force-limited door |
+| `80b078d` | (Concurrent commit, not from this session) machine seating checks before clamping and machining |
+| `5087202` | Torsional friction on workpiece contacts |
+| `11464c6` | TCP-limited joint moves, RRT-Connect routing, tilted grasp |
+| `973dc59` | Physical loading and clamping |
+| `bd19c37` | Physical unloading and retrieval |
+| `8e68601` | Complete 18-stage cycle, observations, benchmark runner, `cnc-tend` |
+| `91de56b` | Evaluation matrices committed before execution |
+| `e7e8d5f` | Physics documentation |
+| `3753962` | Clamped seating checked geometrically (benchmark Run 1 root cause) |
+| `970b429` | CNC tending documentation, Run 1 and post-hoc diagnostic |
+
+Nominal benchmark: Run 1 54/60 (90 %); Run 2, after the fix, 60/60. Simulated
+cycle 123.4 ± 4.1 s. See [CNC tending](CNC_TENDING.md).

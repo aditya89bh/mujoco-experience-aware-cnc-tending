@@ -31,6 +31,8 @@ python3 -m venv .venv
 .venv/bin/cnc-workcell --config experiments/cylinder.json --steps 500
 .venv/bin/cnc-reachability --layouts --out results/reachability
 .venv/bin/cnc-pick-place --part billet --seed 0
+.venv/bin/cnc-tend --part billet --seed 0
+.venv/bin/cnc-tend --benchmark experiments/benchmark_nominal.json --workers 4 --out results/benchmark_nominal.json
 .venv/bin/cnc-pick-place --evaluate 20 --out results/pick_place.json
 MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
 .venv/bin/python -m pytest
@@ -98,9 +100,20 @@ release primitives and an autonomous input-to-output-tray pick-and-place:
 of about 21 s ([manipulation](docs/MANIPULATION.md)). Part pose comes from
 exact simulator state, not perception.
 
-The repository does **not** yet supply vise loading or unloading execution, a
-CNC machining cycle, failure injection, recovery, memory integration, or a
-benchmark.
+Phases 3.6–3.10 complete autonomous CNC tending.
+
+- **Machine controller:** physically verified interlocks.
+- **Cycle:** the Franka loads the part into the vise, the machine clamps it,
+  the robot withdraws, the door closes, simulated machining runs, the door
+  opens, the robot regrasps, the vise unclamps, and the part is placed on the
+  output tray.
+- **Pre-registered benchmark:** 54/60 on the first run. All failures were
+  traced to one interlock defect; after the fix it is 60/60, with a cycle of
+  about 123 s ([CNC tending](docs/CNC_TENDING.md)).
+- **Machining** is a timer, with no cutting physics.
+
+The repository does **not** yet supply failure injection, recovery,
+experience-memory integration, or memory benchmarks.
 
 ## License
 
