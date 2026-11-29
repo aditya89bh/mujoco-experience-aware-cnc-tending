@@ -13,6 +13,7 @@ from cnc_tending.environment.configuration import (
     WorkcellConfig,
     WorkpieceShape,
 )
+from cnc_tending.robot.franka import TCP_OFFSET_M, TCP_SITE
 
 MATERIAL_COLORS: dict[Material, str] = {
     Material.ALUMINIUM: "0.82 0.56 0.22 1",
@@ -61,6 +62,12 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
             if tag == "worldbody" and item.get("name") == "link0":
                 item.set("pos", _values(config.robot_base_m))
             target.append(item)
+
+    # Tool centre point between the fingertip pads, in the hand (flange) frame.
+    ET.SubElement(_named(root, "body", "hand"), "site", {
+        "name": TCP_SITE, "pos": _values((0.0, 0.0, TCP_OFFSET_M)),
+        "size": "0.004", "rgba": "1 0.1 0.1 1", "group": "4",
+    })
 
     option = root.find("option")
     if option is None:
