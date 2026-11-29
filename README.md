@@ -29,6 +29,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/cnc-workcell --steps 500
 .venv/bin/cnc-workcell --config experiments/cylinder.json --steps 500
+.venv/bin/cnc-reachability --layouts --out results/reachability
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/mypy src
@@ -69,15 +70,26 @@ See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 ## Status
 
 Phase 2 supplies model compilation, actuator and joint-limit tests, gripper
-opening/closing, initial collision checks, one collision-free sampled fixture
-pose with the door open, three workpiece geometries, contact-based vise state,
-seeded reset, and basic physics sensitivity checks. Phase 3.0 replaced the
-~1 N vise and ~1.75 N gripper with validated force-limited servos, enabled
-elliptic friction cones with the noslip solver, fixed vise contact
-classification, added a `tcp` site, and made reset configuration-consistent
-(see [physics validation](docs/PHYSICS.md)). The repository does **not** supply a
-collision-free path, grasp execution, autonomous manipulation, a CNC cycle,
-failure injection, recovery, memory integration, or a benchmark.
+opening/closing, three workpiece geometries, contact-based vise state, seeded
+reset, and basic physics sensitivity checks. Its single sampled "fixture pose"
+was a horizontal hand position without a held part; Phase 3.1 shows it does not
+establish vise reachability.
+
+Phase 3.0 replaced the ~1 N vise and ~1.75 N gripper with validated
+force-limited servos, enabled elliptic friction cones with the noslip solver,
+fixed vise contact classification, added a `tcp` site, and made reset
+configuration-consistent (see [physics validation](docs/PHYSICS.md)).
+
+Phase 3.1 adds TCP forward kinematics (matching Franka's DH model to 1 µm),
+damped least-squares IK, a collision and clearance checker with held-part
+support, path validation, and a reachability study (`cnc-reachability`). The
+trays are reachable, but **in the current layout no vise seating path keeps
+10 mm clearance**: the machine roof blocks the wrist. Layout options are in the
+[reachability report](docs/REACHABILITY.md) and need approval before
+manipulation work.
+
+The repository does **not** supply grasp execution, autonomous manipulation, a
+CNC cycle, failure injection, recovery, memory integration, or a benchmark.
 
 ## License
 

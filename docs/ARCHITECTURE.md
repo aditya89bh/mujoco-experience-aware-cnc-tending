@@ -103,6 +103,11 @@ or release and add contract tests before enabling memory controllers.
 Keep code under `src/cnc_tending/` for import and wheel consistency. Add focused
 subpackages as functionality arrives: `environment`, `robot`, `manipulation`,
 `machine`, `failures`, `controllers`, `recovery`, `experience`, and `evaluation`.
+Current `robot` modules: `franka` (joint and TCP constants), `kinematics`
+(TCP FK and Jacobian), `ik` (damped least squares), `collision` (clearance
+checker on a private model copy) and `paths` (Cartesian and joint path
+validation). `analysis.reachability` is an offline study that controllers do
+not import.
 Do not create empty modules solely to mirror the long-term directory diagram.
 Put experiments in versioned config files and generated results outside source.
 

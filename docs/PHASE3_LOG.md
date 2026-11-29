@@ -15,3 +15,18 @@ tasks; layout changes need separate approval.
 | `54e125d` | Force-limited gripper (default 20 N per finger) | Static hold under +10 N load, < 1 mm slip at 1-2 ms |
 
 See [physics validation](PHYSICS.md) for numbers and limitations.
+
+## 3.1 Kinematics and collision-aware reachability
+
+| Commit | Change | Evidence |
+| --- | --- | --- |
+| `c4a8601` | TCP forward kinematics and Jacobian on scratch state | Matches Franka DH model to 1e-6 m/rad; Jacobian matches finite differences |
+| `137944f` | Damped least-squares IK | 97/100 random reachable targets with 8 seeds; failures report a reason |
+| `dd18e0f` | Collision and clearance checker with held-part support | 300/300 agreement with live contacts; analytic held-part gaps within 0.5 mm |
+| `c6baf44` | Cartesian and joint path validation | Line tracking within 1 mm; table collision detected |
+| `28e4208` | Line tracking without null-space drift | No discontinuity failures from far-from-posture starts |
+| `627cd40` | Type annotation fix for array postures | MyPy strict passes |
+| `591ae91` | Reachability study and `cnc-reachability` | See [reachability report](REACHABILITY.md) |
+
+Outcome: the trays are reachable. The vise is not reachable with 10 mm
+clearance in the Phase 2 layout. Layout change is pending approval.
