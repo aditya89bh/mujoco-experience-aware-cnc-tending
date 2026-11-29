@@ -71,6 +71,47 @@ billet, and holding failed at a 4 ms timestep for every force. The validated
 range therefore reflects simulation stability, not the Franka Hand's 70 N
 continuous rating.
 
+## Workpiece contacts and in-hand motion (Phase 3.7)
+
+Workpiece geoms use `condim` 4, which adds torsional friction (coefficient
+0.1). With `condim` 3, the 30° tilted machine-loading grasp let parts pivot
+about the four small fingertip-pad contacts. During transfers they moved up to
+8.4 mm in the hand (cylinder), and more at lower speed, while the same grasp
+held still to within 0.25 mm. Grip force (20 vs 25 N), `impratio` (1–30) and
+noslip iterations (10–50) had no effect. With torsional friction, maximum
+in-hand motion over the same transfer is:
+
+| Part | In-hand motion |
+| --- | --- |
+| Cylinder | 3.9 mm |
+| Billet | 3.0 mm |
+| Irregular | 2.7 mm |
+
+A stiffer part contact (`solref` 0.004) reduced it further, but made the 15 g
+fingers oscillate on the billet (finger force 9.7–26 N), so it is not used.
+
+Further measures:
+
+- **Payload limits.** Held motions are also limited at the TCP to 0.15 m/s
+  and 0.5 m/s². Joint limits alone allowed 0.8 m/s on long swings.
+- **Placement correction.** Placements use the part's measured pose in the
+  hand. Insertion orients the TCP so that the part arrives level and square
+  to the jaws (for the cylinder, only its axis is levelled).
+- **Slip monitor.** It stops a held motion beyond 5 mm of in-hand motion
+  (about twice the worst observed), or on 50 ms of lost two-finger contact.
+
+With torsional friction, the clamped cylinder at 100 N transfers up to 3.4 N
+to the base (base normal force 4.3 N, μ 0.8). The fixed-jaw reaction then
+differs from the movable jaw's 100 N by that amount, which the clamp tests
+allow.
+
+## Door
+
+The door is a force-limited servo (60 N) with joint damping for a bounded
+travel speed of 0.3 m/s (0.48 m in 1.6 s). It replaced the underdamped
+kp = 50 N/m servo, so an obstruction meets a bounded force, and the machine
+controller stops the door and faults on contact with the robot or the part.
+
 ## Tool centre point
 
 The `tcp` site is 0.1034 m along the hand Z axis (Franka nominal), 0.5 mm from
@@ -98,8 +139,9 @@ the fingertip pad centres; see [frames](FRAMES.md).
 - Contact stiffness, impedance, actuator gains and force limits are
   simulation parameters, not hardware measurements. `CLAMPED` does not prove
   milling-grade workholding.
-- Gripper validation is a static hold. Dynamic transport, regrasping and
-  insertion loads are untested.
+- In-hand motion of 2–4 mm in the tilted grasp is a simulation property whose
+  hardware equivalent is unknown; it is compensated by re-measuring the
+  in-hand pose, not eliminated.
 - Stability checks span seconds of simulated time. They do not demonstrate
   convergence or cross-platform bitwise determinism.
 - No physical robot or CNC safety certification is claimed.

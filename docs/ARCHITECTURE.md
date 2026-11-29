@@ -58,8 +58,8 @@ machine logic, not an operational state machine.
   into measurements with declared noise and visibility. Controller inputs exclude
   injected failure IDs, ground-truth causes, and hidden object properties.
 - **Task machine:** explicit stage enum, transition guards, entry/exit results,
-  timestamps, and observations for each workflow stage (17 are planned for the
-Phase 3 nominal cycle). Machining is
+  timestamps, and observations for each workflow stage. The implemented cycle
+has 18 physical stages plus episode recording ([CNC tending](CNC_TENDING.md)). Machining is
   a state/timer transition; no cutting physics is asserted.
 - **Motion and safety:** a common primitive interface for grasp, transport,
   insertion, and retract. Candidate actions pass joint, workspace, collision,
