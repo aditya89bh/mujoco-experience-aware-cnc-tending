@@ -20,6 +20,7 @@ dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1"]
 
 [project.scripts]
 cnc-workcell = "cnc_tending.simulation:main"
+cnc-reachability = "cnc_tending.analysis.reachability:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cnc_tending"]
