@@ -152,8 +152,8 @@ class MachineController:
     def part_on_fixture(self) -> bool:
         return fixture_contact_forces(self.model, self.data).base > 0.0
 
-    def seating(self) -> tuple[float, float]:
-        """Position error and upright tilt from actual part collision geometry."""
+    def _part_bounds(self) -> tuple[np.ndarray, np.ndarray]:
+        """World AABB of the part's collision geometry."""
         model, data = self.model, self.data
         low = np.full(3, np.inf)
         high = np.full(3, -np.inf)
@@ -172,6 +172,12 @@ class MachineController:
             centre = data.geom_xpos[geom]
             low = np.minimum(low, centre - extent)
             high = np.maximum(high, centre + extent)
+        return low, high
+
+    def seating(self) -> tuple[float, float]:
+        """Position error and upright tilt from actual part collision geometry."""
+        data = self.data
+        low, high = self._part_bounds()
         actual = data.xpos[self._part_body]
         fixture = self._fixture
         target = actual + np.array((
@@ -183,11 +189,30 @@ class MachineController:
         tilt = float(np.arccos(np.clip(part_rotation[2, 2], -1.0, 1.0)))
         return float(np.linalg.norm(actual - target)), tilt
 
-    def correctly_seated(self) -> bool:
+    def seating_problem(self) -> str | None:
+        """Why the part is not correctly seated, or None if it is.
+
+        Before clamping the part must press on the fixture base (measured
+        contact force). Once clamped, the jaws can carry its whole weight by
+        friction and the base force can be exactly zero (observed for the
+        cylinder at 200 N and at 100 N), so the base is then checked
+        geometrically: the part's underside within 0.5 mm of the base surface.
+        """
         error, tilt = self.seating()
-        return (self.part_on_fixture()
-                and error <= self.settings.max_seating_error_m
-                and tilt <= self.settings.max_tilt_rad)
+        if self.vise() is ViseState.CLAMPED:
+            gap = float(self._part_bounds()[0][2]) - self._fixture.base_top_z
+            if gap > 0.0005:
+                return f"part {gap * 1e3:.2f} mm above the fixture base"
+        elif not self.part_on_fixture():
+            return "part not resting on the fixture base"
+        if error > self.settings.max_seating_error_m:
+            return f"seating error {error * 1e3:.2f} mm"
+        if tilt > self.settings.max_tilt_rad:
+            return f"part tilted {np.degrees(tilt):.1f} deg"
+        return None
+
+    def correctly_seated(self) -> bool:
+        return self.seating_problem() is None
 
     def grasp_verified(self) -> bool:
         """Both fingers press the part (measured, not commanded)."""
@@ -329,8 +354,8 @@ class MachineController:
             self.model.joint("jaw_slide").id, 1]), ViseState.CLAMPED)
         if failure:
             self._fault(failure)
-        elif not self.correctly_seated():
-            self._fault("part shifted out of seating tolerance while clamping")
+        elif (problem := self.seating_problem()) is not None:
+            self._fault(f"part out of seating tolerance after clamping: {problem}")
         else:
             self._enter(target, "clamp")
 
@@ -363,8 +388,8 @@ class MachineController:
             if self.vise() is not ViseState.CLAMPED:
                 self._fault("clamp lost during machining")
                 return
-            if not self.correctly_seated():
-                self._fault("part lost fixture seating during machining")
+            if (problem := self.seating_problem()) is not None:
+                self._fault(f"part lost fixture seating during machining: {problem}")
                 return
         self._enter(TRANSITIONS["complete_machining"][1], "complete_machining")
 

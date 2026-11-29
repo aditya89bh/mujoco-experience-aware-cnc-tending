@@ -89,3 +89,26 @@ def test_missing_part_fails_clamping_without_closing_the_vise() -> None:
     assert not result.ok and "no part resting on the fixture base" in result.reason
     assert cell.machine.state is MachineState.READY_FOR_LOADING
     assert cell.machine.vise().value == "open"
+
+
+def test_clamped_cylinder_carried_by_the_jaws_counts_as_seated() -> None:
+    # Regression: in the nominal benchmark the 200 N jaws carried the
+    # cylinder's whole weight by friction (base force exactly zero) at
+    # x = -30 mm, and the machine's seating interlock faulted although the
+    # seating error was 1.6 mm. Once clamped, base seating is geometric.
+    config = replace(load_config(Path("experiments") / "cylinder.json"), seed=102)
+    config = replace(config, fixture=replace(config.fixture, offset_m=(-0.03, -0.03)))
+    model = build_model(config)
+    data = mujoco.MjData(model)
+    reset(model, data)
+    cell = CncCell(model, data)
+    results = _until_released(cell) + _run(cell, cell.verify_seating, cell.clamp)
+    assert all(r.ok for r in results), [r.reason for r in results if not r.ok]
+    assert cell.machine.state is MachineState.CLAMPED
+    assert cell.machine.seating_problem() is None
+    # A clamped part held off the base is still rejected (test setup).
+    adr = model.joint("workpiece_free").qposadr[0]
+    data.qpos[adr + 2] += 0.002
+    mujoco.mj_kinematics(model, data)
+    problem = cell.machine.seating_problem()
+    assert problem is not None and "above the fixture base" in problem
