@@ -74,18 +74,29 @@ def cartesian_path(solver: IKSolver, start_q: Sequence[float] | FloatArray,
     angle = float(np.linalg.norm(orientation_error(end.rotation, start.rotation)))
     count = max(1, math.ceil(max(length / step_m, angle / 0.05)))
     configurations = [q]
-    for index in range(1, count + 1):
-        t = index / count
-        waypoint = Pose(start.position + t * (end.position - start.position),
-                        _interpolate_rotation(start.rotation, end.rotation, t))
-        result = solver.solve_from(waypoint, q)
+    def at(t: float) -> Pose:
+        return Pose(start.position + t * (end.position - start.position),
+                    _interpolate_rotation(start.rotation, end.rotation, t))
+
+    # Intervals still to traverse, in order. A step whose joint change exceeds
+    # the limit is halved (up to four times): a high joint rate near a
+    # singularity shrinks with the step, a branch flip does not.
+    pending = [(i / count, (i + 1) / count, 0) for i in range(count)]
+    pending.reverse()
+    while pending:
+        t0, t1, depth = pending.pop()
+        result = solver.solve_from(at(t1), q)
         if not result.success:
             return PathResult(tuple(configurations),
-                              f"ik failed at {t:.2f} of segment: {result.reason}")
+                              f"ik failed at {t1:.2f} of segment: {result.reason}")
         jump = float(np.max(np.abs(result.q - q)))
         if jump > max_joint_step_rad:
+            if depth < 4:
+                middle = (t0 + t1) / 2
+                pending += [(middle, t1, depth + 1), (t0, middle, depth + 1)]
+                continue
             return PathResult(tuple(configurations),
-                              f"joint discontinuity {jump:.3f} rad at {t:.2f}")
+                              f"joint discontinuity {jump:.3f} rad at {t1:.2f}")
         q = result.q
         configurations.append(q)
     return PathResult(tuple(configurations), "ok")

@@ -98,3 +98,18 @@ def test_line_tracking_is_continuous_far_from_the_posture(
     # limit, but none may fail by a jump between waypoints.
     assert not any("discontinuity" in reason for reason in reasons)
     assert sum(reason == "ok" for reason in reasons) >= len(far) // 2
+
+
+def test_near_singular_steps_are_refined_not_rejected(
+        tools: tuple[IKSolver, CollisionChecker]) -> None:
+    # Elbow almost fully folded (joint 4 near its limit): a 5 mm step needs
+    # about 0.12 rad, which used to be reported as a discontinuity.
+    solver, _ = tools
+    start = np.array((0.94, -0.11, 1.52, -2.91, 0.46, 2.88, 2.8))
+    begin = solver.kin.forward(start)
+    end = Pose(begin.position + (0.0, 0.0, 0.1), begin.rotation)
+    path = cartesian_path(solver, start, end)
+    assert path.solved, path.reason
+    steps = np.abs(np.diff(np.array(path.configurations), axis=0)).max(axis=1)
+    assert steps.max() <= 0.1
+    assert len(path.configurations) > 21  # refinement inserted extra samples
