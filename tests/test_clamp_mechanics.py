@@ -19,10 +19,12 @@ from cnc_tending.fixtures.vise import (
     ViseState,
     command_jaw,
     fixture_contact_forces,
+    fixture_geometry,
     vise_state,
     workpiece_geoms,
 )
 
+VISE = fixture_geometry(build_model())
 CLOSE_STEPS = 2500  # 5 s: worst case travel is 35 mm at 20 mm/s
 
 
@@ -36,7 +38,8 @@ def seated(name: str, **fixture: float) -> WorkcellConfig:
         spawn_jitter_m=0.0,
         fixture=replace(config.fixture, **fixture),
         workpiece=replace(config.workpiece, initial_position_m=(
-            0.3 + dx, 0.085 + dy, 0.51 + half_height + 0.001)),
+            VISE.centre_x + dx, VISE.fixed_jaw_face_y - 0.05 + dy,
+            VISE.base_top_z + half_height + 0.001)),
     )
 
 

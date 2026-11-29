@@ -1,5 +1,5 @@
 {
-  "workpiece": {"shape": "irregular", "dimensions_m": [0.08, 0.07, 0.06], "mass_kg": 0.28, "friction": 0.9, "initial_position_m": [-0.48, -0.18, 0.47], "material": "aluminium"},
+  "workpiece": {"shape": "irregular", "dimensions_m": [0.08, 0.07, 0.06], "mass_kg": 0.28, "friction": 0.9, "initial_position_m": [-0.48, -0.18, 0.47], "initial_quaternion": [0.7071067811865476, 0.0, 0.0, 0.7071067811865476], "material": "aluminium"},
   "fixture": {"offset_m": [0.01, -0.01], "jaw_friction": 0.9},
   "seed": 37,
   "spawn_jitter_m": 0.005

@@ -49,7 +49,7 @@ def test_nullspace_term_prefers_the_posture(kin: ArmKinematics) -> None:
     without = IKSolver(kin, IKSettings(nullspace_gain=0.0))
     closer = 0
     trials = 0
-    for _ in range(10):
+    for _ in range(25):
         target = kin.forward(with_posture.posture + rng.normal(0.0, 0.3, 7))
         seed = rng.uniform(kin.lower, kin.upper)
         a = with_posture.solve_from(target, seed)

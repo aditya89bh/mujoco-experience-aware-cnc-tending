@@ -22,8 +22,11 @@ from cnc_tending.fixtures.vise import (
     can_load,
     can_machine,
     command_jaw,
+    fixture_geometry,
     vise_state,
 )
+
+VISE = fixture_geometry(build_model())
 
 
 @pytest.mark.parametrize("name", ["billet", "cylinder", "irregular"])
@@ -117,7 +120,8 @@ def test_fixture_offset_moves_base_and_both_jaws_together() -> None:
 
 def test_vise_contacts_and_door_interlocks() -> None:
     config = WorkcellConfig(workpiece=WorkpieceConfig(
-        initial_position_m=(0.3, 0.085, 0.545)))
+        initial_position_m=(VISE.centre_x, VISE.fixed_jaw_face_y - 0.05,
+                            VISE.base_top_z + 0.035)))
     model = build_model(config)
     data = mujoco.MjData(model)
     reset(model, data, config)

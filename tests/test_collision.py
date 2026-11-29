@@ -6,6 +6,7 @@ import pytest
 
 from cnc_tending.environment.builder import build_model
 from cnc_tending.environment.reset import reset
+from cnc_tending.fixtures.vise import fixture_geometry
 from cnc_tending.robot.collision import (
     AllowedPairs,
     CollisionChecker,
@@ -69,9 +70,11 @@ def test_checker_does_not_mutate_live_model_or_data(scene: Scene) -> None:
 
 
 def _held_billet_pose(kin: ArmKinematics) -> np.ndarray:
-    # Part centre (0.30, 0.085, 0.565): 15 mm from the fixed jaw face
-    # (y = 0.135) and 20 mm above the fixture base top (z = 0.51).
-    target = Pose(np.array((0.30, 0.085, 0.585)), DOWN)
+    # Billet centre 15 mm from the fixed jaw face and 20 mm above the
+    # fixture base top; the TCP grips 15 mm below the part's top face.
+    vise = fixture_geometry(kin.model)
+    target = Pose(np.array((vise.centre_x, vise.fixed_jaw_face_y - 0.035 - 0.015,
+                            vise.base_top_z + 0.020 + 0.035 + 0.020)), DOWN)
     solver = IKSolver(kin)
     for result in solver.solve_all(target, solver.seeds(30, np.random.default_rng(1))):
         if result.success:

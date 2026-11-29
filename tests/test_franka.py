@@ -98,8 +98,8 @@ def test_initial_placement_and_reachable_fixture_pose() -> None:
         or model.geom_bodyid[contact.geom2] in robot_bodies
         for contact in data.contact
     )
-    # Kinematically sampled pose near the fixture with the door open. This
-    # validates one configuration, not a collision-checked trajectory.
+    # Phase 2 forward-kinematics sample with the door open (no penetration).
+    # Vise reachability is gated by test_reachability_study instead.
     data.qpos[model.joint("door_slide").qposadr[0]] = 0.48
     fixture_pose = (-0.26180054, 1.73990699, 1.53828729, -1.65670943,
                     0.07014647, 2.85341584, 2.55149024)

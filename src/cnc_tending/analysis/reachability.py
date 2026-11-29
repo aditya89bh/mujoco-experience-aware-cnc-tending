@@ -294,9 +294,10 @@ def _evaluate_target(config: WorkcellConfig, target: Target, orientation: str,
         clear += 1
         ok, worst, reason = _validate_segments(solution.q, target, solver, checker,
                                                held, width)
-        best_path = max(best_path, worst)
-        valid += int(ok)
-        if not ok:
+        if ok:  # failed paths may stop before any sample is checked
+            best_path = max(best_path, worst)
+            valid += 1
+        else:
             failures[reason] += 1
 
     def worst_of(values: list[float]) -> float:
@@ -348,22 +349,16 @@ def evaluate_scenario(config: WorkcellConfig, layout: Layout, seeds: int,
 
 
 DEFAULT_LAYOUTS = (
-    Layout("baseline"),
-    Layout("base_toward_machine", (0.15, 0.0, 0.0),
-           description="robot base 150 mm toward the machine (+x)"),
-    Layout("vise_toward_door", fixture_shift_m=(0.0, -0.10),
-           description="vise 100 mm toward the door opening (-y)"),
-    Layout("base_pedestal", (0.0, 0.0, 0.15),
-           description="robot base raised 150 mm"),
-    Layout("combined", (0.15, 0.0, 0.0), (0.0, -0.10),
-           description="base 150 mm toward machine and vise 100 mm toward door"),
-    Layout("roof_raised", roof_raise_m=0.20,
-           description="machine roof raised 200 mm (enclosure only)"),
-    Layout("roof_raised_vise_toward_door", fixture_shift_m=(0.0, -0.10),
-           roof_raise_m=0.20,
-           description="roof raised 200 mm and vise 100 mm toward door"),
+    Layout("baseline", description="Phase 3.2 layout: roof +200 mm, vise 100 mm "
+           "toward the door (relative to Phase 2)"),
+    Layout("phase2_layout", fixture_shift_m=(0.0, 0.10), roof_raise_m=-0.20,
+           description="Phase 2 roof height and vise position (taller walls kept)"),
+    Layout("alt_wrap_over_door", roof_raise_m=-0.20, roof_front_opening_m=0.35,
+           description="Alternative A: Phase 2 roof height with a 350 mm "
+           "wrap-over door opening"),
 )
-FIXTURE_OFFSETS = ((0.0, 0.0), (0.03, 0.0), (-0.03, 0.0), (0.0, 0.03), (0.0, -0.03))
+FIXTURE_OFFSETS = ((0.0, 0.0), (0.03, 0.0), (-0.03, 0.0), (0.0, 0.03), (0.0, -0.03),
+                   (0.03, 0.03), (-0.03, -0.03), (0.03, -0.03), (-0.03, 0.03))
 
 
 def run_study(configs: dict[str, WorkcellConfig], layouts: tuple[Layout, ...],

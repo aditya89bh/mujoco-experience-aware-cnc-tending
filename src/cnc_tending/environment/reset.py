@@ -8,8 +8,9 @@ import numpy as np
 from cnc_tending.environment.builder import model_config
 from cnc_tending.environment.configuration import WorkcellConfig
 from cnc_tending.environment.io import model_affecting
+from cnc_tending.robot.franka import HOME_POSTURE
 
-ARM_HOME = (0.0, 0.0, 0.0, -1.57079, 0.0, 1.57079, -0.7853)
+ARM_HOME = HOME_POSTURE
 
 
 def reset(model: mujoco.MjModel, data: mujoco.MjData,

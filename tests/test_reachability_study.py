@@ -54,6 +54,8 @@ def test_fixture_targets_only_use_fingers_clear_of_the_jaws() -> None:
 
 def test_grasp_width_follows_the_closing_axis() -> None:
     config = load_config(Path("experiments") / "irregular.json")
+    config = replace(config, workpiece=replace(config.workpiece,
+                                               initial_quaternion=(1, 0, 0, 0)))
     assert grasp_width(config, ORIENTATIONS["close_x"]) == pytest.approx(0.08)
     assert grasp_width(config, ORIENTATIONS["close_y"]) == pytest.approx(0.07)
 
@@ -112,3 +114,19 @@ def test_fixture_geometry_tracks_offsets_and_layout_edits() -> None:
     assert moved.fixed_jaw_face_y == pytest.approx(nominal.fixed_jaw_face_y - 0.07)
     assert moved.open_jaw_face_y == pytest.approx(nominal.open_jaw_face_y - 0.07)
     assert moved.base_top_z == pytest.approx(nominal.base_top_z)
+
+
+@pytest.mark.parametrize("name", ["billet", "cylinder", "irregular"])
+def test_adopted_layout_has_vise_load_and_unload_paths(name: str) -> None:
+    # Regression gate for the Phase 3.2 layout: every part must have complete
+    # collision-free loading and unloading paths with >= 10 mm clearance.
+    config = load_config(Path("experiments") / f"{name}.json")
+    result = evaluate_scenario(replace(config, spawn_jitter_m=0.0),
+                               Layout("baseline"), seeds=24, rng_seed=0, name=name,
+                               stations=frozenset({"fixture"}))
+    for target in ("seat_loaded", "release_and_retreat"):
+        rows = [r for r in result.targets if r.target == target]
+        assert sum(r.path_valid for r in rows) >= 1
+        assert max(r.best_path_clearance_m for r in rows
+                   if r.path_valid) >= 0.010
+        assert all(r.joint_limit_violations == 0 for r in rows)

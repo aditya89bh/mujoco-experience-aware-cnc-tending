@@ -15,10 +15,12 @@ from cnc_tending.fixtures.vise import (
     ViseState,
     command_jaw,
     fixture_contact_forces,
+    fixture_geometry,
     vise_state,
     workpiece_geoms,
 )
 
+VISE = fixture_geometry(build_model())
 IRREGULAR = WorkpieceConfig(shape=WorkpieceShape.IRREGULAR,
                             dimensions_m=(0.08, 0.07, 0.06), mass_kg=0.28)
 
@@ -42,7 +44,8 @@ def test_workpiece_geoms_cover_every_collision_geom_of_the_part() -> None:
 def test_irregular_lobe_contact_is_attributed_to_the_fixed_jaw() -> None:
     # Only the lobe spans the +y face, so only it can touch the fixed jaw.
     config = WorkcellConfig(workpiece=replace(
-        IRREGULAR, initial_position_m=(0.3, 0.099, 0.541)))
+        IRREGULAR, initial_position_m=(VISE.centre_x, VISE.fixed_jaw_face_y - 0.036,
+                            VISE.base_top_z + 0.031)))
     model = build_model(config)
     data = mujoco.MjData(model)
     reset(model, data, config)
@@ -76,7 +79,8 @@ def test_empty_vise_transitions_open_moving_closed_empty_and_back() -> None:
 
 def test_loaded_vise_transitions_open_moving_clamped_and_back() -> None:
     config = WorkcellConfig(workpiece=WorkpieceConfig(
-        initial_position_m=(0.3, 0.085, 0.546)))
+        initial_position_m=(VISE.centre_x, VISE.fixed_jaw_face_y - 0.05,
+                            VISE.base_top_z + 0.036)))
     model = build_model(config)
     data = mujoco.MjData(model)
     reset(model, data, config)
