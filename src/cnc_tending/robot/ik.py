@@ -68,7 +68,7 @@ class IKResult:
 class IKSolver:
     def __init__(self, kinematics: ArmKinematics,
                  settings: IKSettings | None = None,
-                 posture: Sequence[float] = HOME_POSTURE) -> None:
+                 posture: Sequence[float] | FloatArray = HOME_POSTURE) -> None:
         self.kin = kinematics
         self.settings = settings or IKSettings()
         self.posture = np.asarray(posture, dtype=float)
