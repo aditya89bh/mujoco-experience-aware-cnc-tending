@@ -104,6 +104,14 @@ class ArmController:
         self.robot_bodies = _descendants(model, model.body(ROBOT_ROOT).id)
         self.workpiece_body = model.body(WORKPIECE_BODY).id
         self._part_qpos = model.joint("workpiece_free").qposadr[0]
+        # Called after every simulation step (for example by a recorder).
+        self.step_hooks: list[Callable[[mujoco.MjData], None]] = []
+
+    def step(self) -> None:
+        """Advance the simulation one step; all control loops step through here."""
+        mujoco.mj_step(self.model, self.data)
+        for hook in self.step_hooks:
+            hook(self.data)
 
     @property
     def q(self) -> FloatArray:
@@ -217,7 +225,7 @@ class ArmController:
             qdd_ref = np.array([np.interp(t, trajectory.times, trajectory.qdd[:, j])
                                 for j in range(7)])
             self._command(q_ref, qd_ref, qdd_ref)
-            mujoco.mj_step(model, data)
+            self.step()
             target = np.array([np.interp(t, trajectory.times, reference_tcp[:, k])
                                for k in range(3)])
             failure = monitor(target)
@@ -227,7 +235,7 @@ class ArmController:
         final_q, zero = trajectory.q[-1], np.zeros(7)
         for _ in range(int(np.ceil(limits.settle_timeout_s / dt))):
             self._command(final_q, zero, zero)
-            mujoco.mj_step(model, data)
+            self.step()
             failure = monitor(reference_tcp[-1])
             if failure is not None:
                 return finish(*failure)

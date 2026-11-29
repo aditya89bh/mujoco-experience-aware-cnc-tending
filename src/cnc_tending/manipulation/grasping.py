@@ -304,7 +304,7 @@ class Manipulator:
         self.gripper.open()
         settle_end = self.data.time + self.settings.release_settle_s
         while self.data.time < settle_end:
-            mujoco.mj_step(self.model, self.data)
+            self.arm.step()
         contact = self.gripper.contact()
         speed = self.part_speed()
         metrics = {"part_speed_m_s": speed, "finger_force_n":

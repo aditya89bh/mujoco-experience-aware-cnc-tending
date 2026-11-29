@@ -64,12 +64,12 @@ class Gripper:
 
         Returns the simulated time spent. The arm keeps its current hold target.
         """
-        model, data = self.arm.model, self.arm.data
+        data = self.arm.data
         data.ctrl[self._actuator] = ctrl
         start = float(data.time)
         quiet = 0
         while data.time - start < timeout_s:
-            mujoco.mj_step(model, data)
+            self.arm.step()
             speed = max(abs(float(data.qvel[d])) for d in self._dofs)
             quiet = quiet + 1 if speed < 1e-3 else 0
             if quiet >= 25 and data.time - start > 0.05:

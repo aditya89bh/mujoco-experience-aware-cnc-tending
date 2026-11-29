@@ -58,7 +58,7 @@ def run_trial(part: str, seed: int,
         reference = robot.part_in_tcp()
         worst = 0.0
         while data.time - start < HOLD_S:
-            mujoco.mj_step(model, data)
+            robot.arm.step()
             worst = max(worst, float(np.linalg.norm(robot.part_in_tcp() - reference)))
         hold_slip = worst
         ok = worst <= robot.settings.max_slip_m
