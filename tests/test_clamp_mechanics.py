@@ -70,7 +70,11 @@ def test_measured_jaw_force_matches_configured_clamp(name: str, force: float) ->
     model, data, peak_speed = clamp(config)
     forces = fixture_contact_forces(model, data)
     assert forces.movable_jaw == pytest.approx(force, rel=0.02)
-    assert forces.fixed_jaw == pytest.approx(force, rel=0.02)
+    # The fixed jaw reacts the movable jaw's force less whatever friction the
+    # base carries (static indeterminacy). With torsional friction on the
+    # cylinder's line contacts the base carries up to about 3.4 N at 100 N.
+    base_friction = config.workpiece.friction * forces.base
+    assert abs(forces.fixed_jaw - forces.movable_jaw) <= base_friction + 0.02 * force
     assert vise_state(model, data) is ViseState.CLAMPED
     # Contact stiffness is bounded by the timestep (solref 0.004 = 2 dt). The
     # cylinder's line contact at 300 N is the worst case; see docs/PHYSICS.md.

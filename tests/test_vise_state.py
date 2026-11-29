@@ -45,7 +45,7 @@ def test_irregular_lobe_contact_is_attributed_to_the_fixed_jaw() -> None:
     # Only the lobe spans the +y face, so only it can touch the fixed jaw.
     config = WorkcellConfig(workpiece=replace(
         IRREGULAR, initial_position_m=(VISE.centre_x, VISE.fixed_jaw_face_y - 0.036,
-                            VISE.base_top_z + 0.031)))
+                            VISE.base_top_z + 0.030)))  # resting on the base
     model = build_model(config)
     data = mujoco.MjData(model)
     reset(model, data, config)

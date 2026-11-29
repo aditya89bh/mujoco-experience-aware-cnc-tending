@@ -109,6 +109,10 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
     geom = _named(workpiece, "geom", "workpiece")
     geom.set("mass", _values((config.workpiece.mass_kg,)))
     geom.set("friction", _values((config.workpiece.friction, 0.1, 0.01)))
+    # Torsional friction (condim 4) models the finite contact patch of the
+    # fingertip pads: with condim 3 a part could pivot about the small-pad
+    # contacts and moved up to 8.4 mm in the hand during transfers.
+    geom.set("condim", "4")
     geom.set("rgba", MATERIAL_COLORS[config.workpiece.material])
     dx, dy, dz = config.workpiece.dimensions_m
     if config.workpiece.shape == WorkpieceShape.CYLINDER:
@@ -125,6 +129,7 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
             "pos": _values((dx / 4, 0.0, 0.0)),
             "mass": _values((config.workpiece.mass_kg / 2,)),
             "friction": _values((config.workpiece.friction, 0.1, 0.01)),
+            "condim": "4",
             "rgba": MATERIAL_COLORS[config.workpiece.material],
         })
     else:
