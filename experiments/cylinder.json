@@ -1,0 +1,5 @@
+{
+  "workpiece": {"shape": "cylinder", "dimensions_m": [0.06, 0.06, 0.08], "mass_kg": 0.22, "friction": 0.7, "initial_position_m": [-0.48, -0.18, 0.48], "material": "aluminium"},
+  "seed": 23,
+  "spawn_jitter_m": 0.005
+}
