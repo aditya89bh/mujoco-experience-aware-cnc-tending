@@ -82,11 +82,14 @@ configuration-consistent (see [physics validation](docs/PHYSICS.md)).
 
 Phase 3.1 adds TCP forward kinematics (matching Franka's DH model to 1 µm),
 damped least-squares IK, a collision and clearance checker with held-part
-support, path validation, and a reachability study (`cnc-reachability`). The
-trays are reachable, but **in the current layout no vise seating path keeps
-10 mm clearance**: the machine roof blocks the wrist. Layout options are in the
-[reachability report](docs/REACHABILITY.md) and need approval before
-manipulation work.
+support, path validation, and a reachability study (`cnc-reachability`). In the
+Phase 2 layout the machine roof blocked the wrist at the vise.
+
+Phase 3.2 raised the roof 200 mm and moved the vise 100 mm toward the door;
+all three parts now have validated vise load and unload paths
+([reachability report](docs/REACHABILITY.md)). Phase 3.3 adds limited
+minimum-jerk trajectories and actuator-driven execution with tracking, contact
+and timeout monitoring.
 
 The repository does **not** supply grasp execution, autonomous manipulation, a
 CNC cycle, failure injection, recovery, memory integration, or a benchmark.
