@@ -1,0 +1,121 @@
+"""Compose the untouched Menagerie Panda MJCF with a configurable workcell."""
+
+from __future__ import annotations
+
+import copy
+from importlib.resources import files
+from xml.etree import ElementTree as ET
+
+import mujoco
+
+from cnc_tending.environment.configuration import (
+    Material,
+    WorkcellConfig,
+    WorkpieceShape,
+)
+
+MATERIAL_COLORS: dict[Material, str] = {
+    Material.ALUMINIUM: "0.82 0.56 0.22 1",
+    Material.STEEL: "0.45 0.49 0.54 1",
+    Material.POLYMER: "0.2 0.25 0.3 1",
+}
+
+
+def _values(values: tuple[float, ...]) -> str:
+    return " ".join(format(value, ".12g") for value in values)
+
+
+def _named(root: ET.Element, tag: str, name: str) -> ET.Element:
+    result = root.find(f".//{tag}[@name='{name}']")
+    if result is None:
+        raise ValueError(f"MJCF is missing {tag} {name}")
+    return result
+
+
+def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
+    """Build an independent model; upstream Panda files remain byte-for-byte intact."""
+    config = config or WorkcellConfig()
+    resources = files("cnc_tending.models")
+    root = ET.fromstring(resources.joinpath("workcell.xml").read_text())
+    root.set("model", "cnc_tending_franka_workcell")
+    panda = ET.fromstring(resources.joinpath("franka/panda.xml").read_text())
+
+    # Keep the workcell compiler; copy the Panda's class defaults and model sections.
+    own_default = root.find("default")
+    panda_default = panda.find("default")
+    if own_default is None or panda_default is None:
+        raise ValueError("missing MJCF defaults")
+    for child in panda_default:
+        own_default.append(copy.deepcopy(child))
+    for tag in ("asset", "worldbody", "tendon", "equality", "actuator", "contact"):
+        source = panda.find(tag)
+        if source is None:
+            continue
+        target = root.find(tag)
+        if target is None:
+            target = ET.SubElement(root, tag)
+        for child in source:
+            item = copy.deepcopy(child)
+            if tag == "asset" and item.tag == "mesh" and "file" in item.attrib:
+                item.set("file", "franka/assets/" + item.attrib["file"])
+            if tag == "worldbody" and item.get("name") == "link0":
+                item.set("pos", _values(config.robot_base_m))
+            target.append(item)
+
+    option = root.find("option")
+    if option is None:
+        raise ValueError("workcell option missing")
+    option.set("timestep", _values((config.timestep_s,)))
+    option.set("integrator", "implicitfast")
+    option.set("solver", config.solver.value)
+
+    workpiece = _named(root, "body", "raw_workpiece")
+    workpiece.set("pos", _values(config.workpiece.initial_position_m))
+    workpiece.set("quat", _values(config.workpiece.initial_quaternion))
+    geom = _named(workpiece, "geom", "workpiece")
+    geom.set("mass", _values((config.workpiece.mass_kg,)))
+    geom.set("friction", _values((config.workpiece.friction, 0.1, 0.01)))
+    geom.set("rgba", MATERIAL_COLORS[config.workpiece.material])
+    dx, dy, dz = config.workpiece.dimensions_m
+    if config.workpiece.shape == WorkpieceShape.CYLINDER:
+        geom.set("type", "cylinder")
+        geom.set("size", _values((dx / 2, dz / 2)))
+    elif config.workpiece.shape == WorkpieceShape.IRREGULAR:
+        geom.set("type", "box")
+        geom.set("size", _values((dx / 2, dy / 4, dz / 2)))
+        geom.set("pos", _values((0.0, -dy / 4, 0.0)))
+        geom.set("mass", _values((config.workpiece.mass_kg / 2,)))
+        ET.SubElement(workpiece, "geom", {
+            "name": "workpiece_lobe", "type": "box",
+            "size": _values((dx / 4, dy / 2, dz / 2)),
+            "pos": _values((dx / 4, 0.0, 0.0)),
+            "mass": _values((config.workpiece.mass_kg / 2,)),
+            "friction": _values((config.workpiece.friction, 0.1, 0.01)),
+            "rgba": MATERIAL_COLORS[config.workpiece.material],
+        })
+    else:
+        geom.set("type", "box")
+        geom.set("size", _values((dx / 2, dy / 2, dz / 2)))
+
+    fixture_names = ("fixture_base", "vise_fixed_jaw")
+    for name in fixture_names:
+        item = _named(root, "geom", name)
+        pos = tuple(float(v) for v in item.attrib["pos"].split())
+        item.set("pos", _values((pos[0] + config.fixture.offset_m[0],
+                                 pos[1] + config.fixture.offset_m[1], pos[2])))
+    jaw = _named(root, "body", "vise_movable_jaw")
+    pos = tuple(float(v) for v in jaw.attrib["pos"].split())
+    jaw.set("pos", _values((pos[0] + config.fixture.offset_m[0],
+                             pos[1] + config.fixture.offset_m[1], pos[2])))
+    for name in ("vise_fixed_jaw", "jaw"):
+        _named(root, "geom", name).set(
+            "friction", _values((config.fixture.jaw_friction, 0.1, 0.01))
+        )
+
+    assets = {
+        "franka/assets/" + item.attrib["file"]: resources.joinpath(
+            "franka/assets", item.attrib["file"]
+        ).read_bytes()
+        for item in panda.findall("./asset/mesh") if "file" in item.attrib
+    }
+    return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"), assets)

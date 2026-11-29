@@ -8,8 +8,8 @@ from cnc_tending.simulation import run
 def test_workcell_steps_and_workpiece_stays_on_tray() -> None:
     result = run(500)
     assert result["sim_time_s"] == 1.0
-    assert result["joints"] == 3
-    assert result["actuators"] == 2
+    assert result["joints"] == 12
+    assert result["actuators"] == 10
     x, y, z = result["workpiece_position_m"]
     assert math.isclose(x, -0.48, abs_tol=0.01)
     assert math.isclose(y, -0.18, abs_tol=0.01)

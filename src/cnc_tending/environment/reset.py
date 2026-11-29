@@ -1,0 +1,35 @@
+"""Seeded deterministic initial state for a compiled workcell."""
+
+from __future__ import annotations
+
+import mujoco
+import numpy as np
+
+from cnc_tending.environment.configuration import WorkcellConfig
+
+ARM_HOME = (0.0, 0.0, 0.0, -1.57079, 0.0, 1.57079, -0.7853)
+
+
+def reset(model: mujoco.MjModel, data: mujoco.MjData,
+          config: WorkcellConfig | None = None) -> None:
+    """Reset positions, velocities and controls without hidden RNG state."""
+    config = config or WorkcellConfig()
+    mujoco.mj_resetData(model, data)
+    for index, value in enumerate(ARM_HOME, 1):
+        joint = model.joint(f"joint{index}")
+        data.qpos[joint.qposadr[0]] = value
+        data.ctrl[model.actuator(f"actuator{index}").id] = value
+    for name in ("finger_joint1", "finger_joint2"):
+        joint = model.joint(name)
+        data.qpos[joint.qposadr[0]] = 0.04
+    data.ctrl[model.actuator("actuator8").id] = 255.0
+    free = model.joint("workpiece_free")
+    rng = np.random.default_rng(config.seed)
+    jitter = rng.uniform(-config.spawn_jitter_m, config.spawn_jitter_m, size=2)
+    position = config.workpiece.initial_position_m
+    adr = free.qposadr[0]
+    data.qpos[adr:adr + 3] = (
+        position[0] + jitter[0], position[1] + jitter[1], position[2]
+    )
+    data.qpos[adr + 3:adr + 7] = config.workpiece.initial_quaternion
+    mujoco.mj_forward(model, data)

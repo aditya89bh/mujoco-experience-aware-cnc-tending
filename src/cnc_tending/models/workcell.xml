@@ -9,20 +9,20 @@
     <geom name="floor" type="plane" size="2 2 0.1" rgba="0.42 0.45 0.48 1"/>
     <body name="table" pos="0 0 0.38">
       <geom name="table_top" type="box" size="0.75 0.5 0.03" rgba="0.4 0.43 0.48 1"/>
-      <geom name="input_tray" type="box" pos="-0.48 -0.18 0.045" size="0.16 0.14 0.015" rgba="0.12 0.35 0.7 1"/>
-      <geom name="output_tray" type="box" pos="-0.48 0.22 0.045" size="0.16 0.14 0.015" rgba="0.1 0.55 0.28 1"/>
+      <geom name="input_tray" type="box" pos="-0.48 -0.18 0.045" size="0.16 0.14 0.015" friction="0.2 0.1 0.01" rgba="0.12 0.35 0.7 1"/>
+      <geom name="output_tray" type="box" pos="-0.48 0.22 0.045" size="0.16 0.14 0.015" friction="0.2 0.1 0.01" rgba="0.1 0.55 0.28 1"/>
       <geom name="machine_base" type="box" pos="0.3 0.04 0.06" size="0.26 0.35 0.04" rgba="0.6 0.62 0.65 1"/>
       <geom name="machine_back" type="box" pos="0.3 0.375 0.28" size="0.26 0.015 0.2" rgba="0.65 0.67 0.7 1"/>
       <geom name="machine_left" type="box" pos="0.04 0.04 0.28" size="0.015 0.35 0.2" rgba="0.65 0.67 0.7 1"/>
       <geom name="machine_right" type="box" pos="0.56 0.04 0.28" size="0.015 0.35 0.2" rgba="0.65 0.67 0.7 1"/>
       <geom name="machine_roof" type="box" pos="0.3 0.04 0.49" size="0.26 0.35 0.015" rgba="0.65 0.67 0.7 1"/>
-      <body name="machine_door" pos="0.3 -0.31 0.29">
+      <body name="machine_door" pos="0.3 -0.335 0.29">
         <joint name="door_slide" type="slide" axis="1 0 0" range="0 0.48" damping="5"/>
         <geom name="door_panel" type="box" size="0.23 0.012 0.18" mass="2" rgba="0.15 0.4 0.55 0.45"/>
       </body>
       <geom name="fixture_base" type="box" pos="0.3 0.06 0.115" size="0.12 0.11 0.015" rgba="0.24 0.25 0.27 1"/>
-      <geom name="vise_fixed_jaw" type="box" pos="0.3 0.15 0.15" size="0.12 0.015 0.025" rgba="0.3 0.32 0.35 1"/>
-      <body name="vise_movable_jaw" pos="0.3 -0.035 0.15">
+      <geom name="vise_fixed_jaw" type="box" pos="0.3 0.15 0.16" size="0.12 0.015 0.025" rgba="0.3 0.32 0.35 1"/>
+      <body name="vise_movable_jaw" pos="0.3 0.015 0.16">
         <joint name="jaw_slide" type="slide" axis="0 1 0" range="0 0.06" damping="3"/>
         <geom name="jaw" type="box" size="0.12 0.015 0.025" mass="0.4" rgba="0.3 0.32 0.35 1"/>
       </body>

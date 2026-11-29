@@ -9,10 +9,10 @@ description = "Research workcell foundation for experience-aware CNC tending"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = ["mujoco>=3.8,<5"]
+dependencies = ["mujoco==4.0.1", "numpy==2.5.5"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1"]
 
 [project.scripts]
 cnc-workcell = "cnc_tending.simulation:main"
@@ -21,7 +21,7 @@ cnc-workcell = "cnc_tending.simulation:main"
 packages = ["src/cnc_tending"]
 
 [tool.hatch.build]
-include = ["src/cnc_tending/**/*.xml", "src/cnc_tending/**/*.py"]
+include = ["src/cnc_tending/**"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

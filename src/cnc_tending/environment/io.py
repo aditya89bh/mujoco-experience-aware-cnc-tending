@@ -1,0 +1,67 @@
+"""Load a reproducible workcell configuration from JSON."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from cnc_tending.environment.configuration import (
+    FixtureConfig,
+    Material,
+    Solver,
+    WorkcellConfig,
+    WorkpieceConfig,
+    WorkpieceShape,
+)
+
+
+def _tuple(value: Any, length: int, name: str) -> tuple[float, ...]:
+    if not isinstance(value, list) or len(value) != length:
+        raise ValueError(f"{name} must be a list of {length} numbers")
+    if any(
+        isinstance(item, bool) or not isinstance(item, (int, float))
+        for item in value
+    ):
+        raise ValueError(f"{name} must contain numbers")
+    return tuple(float(item) for item in value)
+
+
+def load_config(path: Path) -> WorkcellConfig:
+    """Parse known keys only; reject typos and invalid physical values."""
+    raw = json.loads(path.read_text())
+    if not isinstance(raw, dict):
+        raise ValueError("configuration must be a JSON object")
+    allowed = {"workpiece", "fixture", "robot_base_m", "timestep_s",
+               "solver", "seed", "spawn_jitter_m"}
+    if set(raw) - allowed:
+        raise ValueError(f"unknown workcell keys: {sorted(set(raw) - allowed)}")
+    workpiece_raw = raw.get("workpiece", {})
+    fixture_raw = raw.get("fixture", {})
+    if not isinstance(workpiece_raw, dict) or not isinstance(fixture_raw, dict):
+        raise ValueError("workpiece and fixture must be JSON objects")
+    wp_allowed = {"shape", "dimensions_m", "mass_kg", "friction", "initial_position_m",
+                  "initial_quaternion", "material"}
+    fx_allowed = {"offset_m", "jaw_friction"}
+    if set(workpiece_raw) - wp_allowed or set(fixture_raw) - fx_allowed:
+        raise ValueError("unknown workpiece or fixture key")
+    wp: dict[str, Any] = dict(workpiece_raw)
+    fx: dict[str, Any] = dict(fixture_raw)
+    top: dict[str, Any] = {k: v for k, v in raw.items()
+                           if k not in {"workpiece", "fixture"}}
+    if "shape" in wp:
+        wp["shape"] = WorkpieceShape(wp["shape"])
+    if "material" in wp:
+        wp["material"] = Material(wp["material"])
+    for key, length in (("dimensions_m", 3), ("initial_position_m", 3),
+                        ("initial_quaternion", 4)):
+        if key in wp:
+            wp[key] = _tuple(wp[key], length, key)
+    if "offset_m" in fx:
+        fx["offset_m"] = _tuple(fx["offset_m"], 2, "offset_m")
+    if "robot_base_m" in top:
+        top["robot_base_m"] = _tuple(top["robot_base_m"], 3, "robot_base_m")
+    if "solver" in top:
+        top["solver"] = Solver(top["solver"])
+    return WorkcellConfig(workpiece=WorkpieceConfig(**wp),
+                          fixture=FixtureConfig(**fx), **top)
