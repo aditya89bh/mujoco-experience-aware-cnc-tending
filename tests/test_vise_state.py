@@ -3,7 +3,6 @@
 from dataclasses import replace
 
 import mujoco
-import pytest
 
 from cnc_tending.environment.builder import build_model
 from cnc_tending.environment.configuration import (
@@ -55,8 +54,12 @@ def test_irregular_lobe_contact_is_attributed_to_the_fixed_jaw() -> None:
     assert any({int(c.geom1), int(c.geom2)} == {lobe, fixed}
                for c in data.contact[:data.ncon])
     forces = fixture_contact_forces(model, data)
-    assert forces.fixed_jaw == pytest.approx(5.0, rel=0.1)
-    assert forces.base == pytest.approx(0.28 * 9.81, rel=0.1)
+    # Sticking friction makes the split statically indeterminate: the fixed
+    # jaw may carry part of the weight by friction, and base friction may add
+    # to the 5 N push. Assert attribution and physically admissible bounds.
+    weight = 0.28 * 9.81
+    assert 5.0 - 0.8 * weight <= forces.fixed_jaw <= 5.0 + 0.8 * weight
+    assert 0.0 < forces.base <= weight * 1.01
     assert forces.movable_jaw == 0.0
 
 

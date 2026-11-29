@@ -100,6 +100,7 @@ class WorkcellConfig:
     solver: Solver = Solver.NEWTON
     seed: int = 0
     spawn_jitter_m: float = 0.0
+    noslip_iterations: int = 10
 
     def __post_init__(self) -> None:
         _finite((*self.robot_base_m, self.timestep_s, self.spawn_jitter_m),
@@ -112,6 +113,10 @@ class WorkcellConfig:
             raise ValueError("seed must be an integer")
         if self.seed < 0:
             raise ValueError("seed must be non-negative")
+        if (isinstance(self.noslip_iterations, bool)
+                or not isinstance(self.noslip_iterations, int)
+                or not 0 <= self.noslip_iterations <= 100):
+            raise ValueError("noslip_iterations must be an integer in [0, 100]")
         if not isinstance(self.solver, Solver):
             raise ValueError("unknown solver")
         x, y, z = self.robot_base_m

@@ -33,7 +33,7 @@ def load_config(path: Path) -> WorkcellConfig:
     if not isinstance(raw, dict):
         raise ValueError("configuration must be a JSON object")
     allowed = {"workpiece", "fixture", "robot_base_m", "timestep_s",
-               "solver", "seed", "spawn_jitter_m"}
+               "solver", "seed", "spawn_jitter_m", "noslip_iterations"}
     if set(raw) - allowed:
         raise ValueError(f"unknown workcell keys: {sorted(set(raw) - allowed)}")
     workpiece_raw = raw.get("workpiece", {})

@@ -169,3 +169,35 @@ def test_timestep_and_solver_remain_stable(solver: Solver, timestep: float) -> N
     assert np.isfinite(data.qvel).all()
     pos = data.xpos[model.body("raw_workpiece").id]
     assert np.linalg.norm(pos - np.array((-0.48, -0.18, 0.475))) < 0.01
+
+
+@pytest.mark.parametrize("iterations", [0, 10])
+def test_noslip_controls_creep_under_sub_friction_load(iterations: int) -> None:
+    # 1 N is about half the static friction limit of the 0.25 kg part (mu 0.8).
+    config = WorkcellConfig(noslip_iterations=iterations)
+    model = build_model(config)
+    assert model.opt.cone == mujoco.mjtCone.mjCONE_ELLIPTIC
+    assert model.opt.noslip_iterations == iterations
+    data = mujoco.MjData(model)
+    reset(model, data, config)
+    body = model.body("raw_workpiece").id
+    for _ in range(250):
+        mujoco.mj_step(model, data)
+    start = data.xpos[body].copy()
+    data.xfrc_applied[body, 0] = 1.0
+    for _ in range(1000):
+        mujoco.mj_step(model, data)
+    creep = float(np.linalg.norm(data.xpos[body] - start))
+    if iterations:
+        assert creep < 1e-4
+    else:
+        assert creep > 1e-4  # documents the soft-contact creep being removed
+
+
+def test_noslip_iterations_are_validated(tmp_path: Path) -> None:
+    for bad in (-1, 101, True, 2.0):
+        with pytest.raises(ValueError):
+            WorkcellConfig(noslip_iterations=bad)  # type: ignore[arg-type]
+    path = tmp_path / "noslip.json"
+    path.write_text('{"noslip_iterations": 0}')
+    assert load_config(path).noslip_iterations == 0

@@ -68,6 +68,12 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
     option.set("timestep", _values((config.timestep_s,)))
     option.set("integrator", "implicitfast")
     option.set("solver", config.solver.value)
+    # Elliptic friction cones plus the noslip post-solver remove the tangential
+    # creep of MuJoCo's soft contacts under sustained sub-friction loads. With
+    # pyramidal cones, low-friction clamps also reported inconsistent normal
+    # forces. See docs/PHYSICS.md for the validation data.
+    option.set("cone", "elliptic")
+    option.set("noslip_iterations", str(config.noslip_iterations))
 
     workpiece = _named(root, "body", "raw_workpiece")
     workpiece.set("pos", _values(config.workpiece.initial_position_m))

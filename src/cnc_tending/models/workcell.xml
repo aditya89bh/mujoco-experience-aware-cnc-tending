@@ -21,11 +21,11 @@
         <geom name="door_panel" type="box" size="0.23 0.012 0.18" mass="2" rgba="0.15 0.4 0.55 0.45"/>
       </body>
       <geom name="fixture_base" type="box" pos="0.3 0.06 0.115" size="0.12 0.11 0.015" rgba="0.24 0.25 0.27 1"/>
-      <geom name="vise_fixed_jaw" type="box" pos="0.3 0.15 0.16" size="0.12 0.015 0.025" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.3 0.32 0.35 1"/>
+      <geom name="vise_fixed_jaw" type="box" pos="0.3 0.15 0.16" size="0.12 0.015 0.025" solref="0.004 1" solimp="0.99 0.999 0.001" rgba="0.3 0.32 0.35 1"/>
       <body name="vise_movable_jaw" pos="0.3 0.015 0.16">
         <!-- damping and forcerange are set from FixtureConfig by the builder -->
         <joint name="jaw_slide" type="slide" axis="0 1 0" range="0 0.06" damping="10000"/>
-        <geom name="jaw" type="box" size="0.12 0.015 0.025" mass="0.4" solref="0.004 1" solimp="0.95 0.99 0.001" rgba="0.3 0.32 0.35 1"/>
+        <geom name="jaw" type="box" size="0.12 0.015 0.025" mass="0.4" solref="0.004 1" solimp="0.99 0.999 0.001" rgba="0.3 0.32 0.35 1"/>
       </body>
     </body>
     <body name="raw_workpiece" pos="-0.48 -0.18 0.465">

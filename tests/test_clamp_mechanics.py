@@ -8,7 +8,11 @@ import numpy as np
 import pytest
 
 from cnc_tending.environment.builder import build_model
-from cnc_tending.environment.configuration import FixtureConfig, WorkcellConfig
+from cnc_tending.environment.configuration import (
+    FixtureConfig,
+    Solver,
+    WorkcellConfig,
+)
 from cnc_tending.environment.io import load_config
 from cnc_tending.environment.reset import reset
 from cnc_tending.fixtures.vise import (
@@ -65,7 +69,9 @@ def test_measured_jaw_force_matches_configured_clamp(name: str, force: float) ->
     assert forces.movable_jaw == pytest.approx(force, rel=0.02)
     assert forces.fixed_jaw == pytest.approx(force, rel=0.02)
     assert vise_state(model, data) is ViseState.CLAMPED
-    assert deepest_penetration(model, data) < 0.003
+    # Contact stiffness is bounded by the timestep (solref 0.004 = 2 dt). The
+    # cylinder's line contact at 300 N is the worst case; see docs/PHYSICS.md.
+    assert deepest_penetration(model, data) < (0.003 if force <= 200 else 0.0045)
     assert peak_speed < 1.5 * config.fixture.jaw_closing_speed_m_s
     assert np.isfinite(data.qacc).all()
 
@@ -96,3 +102,58 @@ def test_builder_applies_force_limit_and_closing_damping() -> None:
 def test_clamp_settings_are_validated(bad: dict[str, float]) -> None:
     with pytest.raises(ValueError):
         FixtureConfig(**bad)
+
+
+DISTURBANCE_N = 20.0
+DISTURBANCE_STEPS = 1000  # 2 s of sustained load
+
+
+@pytest.mark.parametrize("axis", [0, 2], ids=["along_jaws", "upward"])
+@pytest.mark.parametrize("name", ["billet", "cylinder", "irregular"])
+def test_clamped_part_holds_under_sustained_20n_disturbance(name: str,
+                                                            axis: int) -> None:
+    model, data, _ = clamp(seated(name))
+    body = model.body("raw_workpiece").id
+    start = data.xpos[body].copy()
+    data.xfrc_applied[body, axis] = DISTURBANCE_N
+    for _ in range(DISTURBANCE_STEPS):
+        mujoco.mj_step(model, data)
+    assert np.linalg.norm(data.xpos[body] - start) < 0.001
+    assert vise_state(model, data) is ViseState.CLAMPED
+
+
+def test_low_friction_clamp_reports_consistent_force_and_holds() -> None:
+    # With pyramidal cones this case reported ~33 N for a 200 N clamp and
+    # the part was ejected; elliptic cones keep force and holding consistent.
+    config = seated("billet", jaw_friction=0.3)
+    config = replace(config, workpiece=replace(config.workpiece, friction=0.3))
+    model, data, _ = clamp(config)
+    forces = fixture_contact_forces(model, data)
+    assert forces.movable_jaw == pytest.approx(200.0, rel=0.02)
+    body = model.body("raw_workpiece").id
+    start = data.xpos[body].copy()
+    data.xfrc_applied[body, 0] = DISTURBANCE_N
+    for _ in range(DISTURBANCE_STEPS):
+        mujoco.mj_step(model, data)
+    assert np.linalg.norm(data.xpos[body] - start) < 0.001
+
+
+@pytest.mark.parametrize("solver", ["Newton", "CG"])
+@pytest.mark.parametrize("timestep", [0.001, 0.004])
+def test_clamp_is_consistent_across_solver_and_timestep(solver: str,
+                                                        timestep: float) -> None:
+    config = replace(seated("billet"), solver=Solver(solver), timestep_s=timestep)
+    model = build_model(config)
+    data = mujoco.MjData(model)
+    reset(model, data, config)
+    command_jaw(model, data, 0.06)
+    for _ in range(int(5.0 / timestep)):
+        mujoco.mj_step(model, data)
+    forces = fixture_contact_forces(model, data)
+    assert forces.movable_jaw == pytest.approx(200.0, rel=0.02)
+    body = model.body("raw_workpiece").id
+    start = data.xpos[body].copy()
+    data.xfrc_applied[body, 0] = DISTURBANCE_N
+    for _ in range(int(2.0 / timestep)):
+        mujoco.mj_step(model, data)
+    assert np.linalg.norm(data.xpos[body] - start) < 0.001
