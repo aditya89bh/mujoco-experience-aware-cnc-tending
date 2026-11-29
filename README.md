@@ -24,7 +24,9 @@ The command runs headlessly and does not claim to execute manufacturing stages.
 ## Design
 
 Read [technical architecture](docs/ARCHITECTURE.md) and
-[implementation plan](docs/PLAN.md). The scene lives in
+[implementation plan](docs/PLAN.md). The initial
+[environment audit](docs/ENVIRONMENT.md) records the validated host and checks.
+The scene lives in
 `src/cnc_tending/models/workcell.xml`; it uses only original primitive geometry.
 The proposed Franka source, licensing, and vendoring procedure are recorded in
 [third-party assets](docs/THIRD_PARTY_ASSETS.md).
