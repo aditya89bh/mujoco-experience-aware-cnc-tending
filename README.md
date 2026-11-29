@@ -30,6 +30,9 @@ python3 -m venv .venv
 .venv/bin/cnc-workcell --steps 500
 .venv/bin/cnc-workcell --config experiments/cylinder.json --steps 500
 .venv/bin/cnc-reachability --layouts --out results/reachability
+.venv/bin/cnc-pick-place --part billet --seed 0
+.venv/bin/cnc-pick-place --evaluate 20 --out results/pick_place.json
+MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/mypy src
@@ -89,10 +92,15 @@ Phase 3.2 raised the roof 200 mm and moved the vise 100 mm toward the door;
 all three parts now have validated vise load and unload paths
 ([reachability report](docs/REACHABILITY.md)). Phase 3.3 adds limited
 minimum-jerk trajectories and actuator-driven execution with tracking, contact
-and timeout monitoring.
+and timeout monitoring. Phases 3.4–3.5 add physically verified grasp and
+release primitives and an autonomous input-to-output-tray pick-and-place:
+60/60 nominal episodes succeeded, with placement error ≤ 0.84 mm and a cycle
+of about 21 s ([manipulation](docs/MANIPULATION.md)). Part pose comes from
+exact simulator state, not perception.
 
-The repository does **not** supply grasp execution, autonomous manipulation, a
-CNC cycle, failure injection, recovery, memory integration, or a benchmark.
+The repository does **not** yet supply vise loading or unloading execution, a
+CNC machining cycle, failure injection, recovery, memory integration, or a
+benchmark.
 
 ## License
 

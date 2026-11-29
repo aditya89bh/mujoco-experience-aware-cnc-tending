@@ -67,3 +67,13 @@ airborne hold, place back and release.
 
 Overall 60/60. The seed set varies position only, so this is a nominal-
 condition result, not robustness to orientation error or disturbances.
+
+## 3.5 Autonomous pick-and-place and visual demonstration
+
+| Commit | Change |
+| --- | --- |
+| `13a618f` | Step hooks; live-simulation video recorder and viewer |
+| `a3b3a41` | Pick-and-place state machine and `cnc-pick-place` CLI |
+
+Evaluation: 60/60 episodes (seeds 0-19 × 3 parts); placement error ≤ 0.84 mm;
+mean cycle 20.3-21.1 s. See [manipulation](MANIPULATION.md).
