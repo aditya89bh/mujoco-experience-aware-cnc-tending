@@ -137,6 +137,19 @@ def test_loading_interlocks_check_physical_conditions() -> None:
     _expect_rejected(machine, machine.close_door, "robot or loose part")
 
 
+def test_fixture_contact_does_not_mask_bad_seating() -> None:
+    machine = _machine()
+    machine.open_door_for_loading()
+    _seat_part(machine)
+    adr = machine.model.joint("workpiece_free").qposadr[0]
+    machine.data.qpos[adr] += 0.01  # test setup: 10 mm lateral placement error
+    mujoco.mj_forward(machine.model, machine.data)
+    assert machine.part_on_fixture()
+    error, tilt = machine.seating()
+    assert error > 0.002 and tilt < machine.settings.max_tilt_rad
+    _expect_rejected(machine, machine.confirm_loaded, "not seated")
+
+
 def test_occupied_fixture_and_open_door_block_unsafe_requests() -> None:
     machine = _machine()
     _seat_part(machine)

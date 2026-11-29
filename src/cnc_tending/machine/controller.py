@@ -26,6 +26,7 @@ from cnc_tending.fixtures.vise import (
     ViseState,
     command_jaw,
     fixture_contact_forces,
+    fixture_geometry,
     vise_state,
     workpiece_geoms,
 )
@@ -57,10 +58,14 @@ class MachineSettings:
     door_closed_m: float = 0.003
     hazard_margin_m: float = 0.03
     min_grasp_force_n: float = 5.0
+    max_seating_error_m: float = 0.002
+    max_tilt_rad: float = 0.08726646259971647  # 5 degrees
 
     def __post_init__(self) -> None:
         if not 0.0 < self.machining_duration_s <= 600.0:
             raise ValueError("machining duration must be in (0, 600] s")
+        if self.max_seating_error_m <= 0 or self.max_tilt_rad <= 0:
+            raise ValueError("seating tolerances must be positive")
 
 
 @dataclass(frozen=True)
@@ -125,6 +130,8 @@ class MachineController:
         self._robot = _descendants(model, model.body("link0").id)
         self._fingers = (model.body("left_finger").id, model.body("right_finger").id)
         self._part_geoms = workpiece_geoms(model)
+        self._part_body = model.body("raw_workpiece").id
+        self._fixture = fixture_geometry(model)
         self._hazard = self._hazard_box()
         if not self.door_closed() or vise_state(model, self.data) is not ViseState.OPEN:
             raise ValueError("machine must start with the door closed and vise open")
@@ -144,6 +151,43 @@ class MachineController:
 
     def part_on_fixture(self) -> bool:
         return fixture_contact_forces(self.model, self.data).base > 0.0
+
+    def seating(self) -> tuple[float, float]:
+        """Position error and upright tilt from actual part collision geometry."""
+        model, data = self.model, self.data
+        low = np.full(3, np.inf)
+        high = np.full(3, -np.inf)
+        for geom in self._part_geoms:
+            size = model.geom_size[geom]
+            rotation = data.geom_xmat[geom].reshape(3, 3)
+            kind = model.geom_type[geom]
+            if kind == mujoco.mjtGeom.mjGEOM_BOX:
+                extent = np.abs(rotation) @ size
+            elif kind == mujoco.mjtGeom.mjGEOM_CYLINDER:
+                axis = rotation[:, 2]
+                extent = np.abs(axis) * size[1] + size[0] * np.sqrt(
+                    np.maximum(0.0, 1.0 - axis * axis))
+            else:
+                extent = np.full(3, model.geom_rbound[geom])
+            centre = data.geom_xpos[geom]
+            low = np.minimum(low, centre - extent)
+            high = np.maximum(high, centre + extent)
+        actual = data.xpos[self._part_body]
+        fixture = self._fixture
+        target = actual + np.array((
+            fixture.centre_x - (low[0] + high[0]) / 2,
+            fixture.fixed_jaw_face_y - high[1],
+            fixture.base_top_z - low[2],
+        ))
+        part_rotation = data.xmat[self._part_body].reshape(3, 3)
+        tilt = float(np.arccos(np.clip(part_rotation[2, 2], -1.0, 1.0)))
+        return float(np.linalg.norm(actual - target)), tilt
+
+    def correctly_seated(self) -> bool:
+        error, tilt = self.seating()
+        return (self.part_on_fixture()
+                and error <= self.settings.max_seating_error_m
+                and tilt <= self.settings.max_tilt_rad)
 
     def grasp_verified(self) -> bool:
         """Both fingers press the part (measured, not commanded)."""
@@ -273,21 +317,27 @@ class MachineController:
             "confirm_loaded",
             (self.door_open(), "door is not open"),
             (self.vise() is ViseState.OPEN, "vise is not open"),
-            (self.part_on_fixture(), "no part resting on the fixture base"))
+            (self.part_on_fixture(), "no part resting on the fixture base"),
+            (self.correctly_seated(), "part is not seated within position and "
+             "orientation tolerance on the fixture base"))
         self._enter(target, "confirm_loaded")
 
     def clamp(self) -> None:
-        target = self._require("clamp", (self.part_on_fixture(), "no part on fixture"))
+        target = self._require("clamp", (self.correctly_seated(),
+                                         "part is not correctly seated"))
         failure = self._move_jaw(float(self.model.jnt_range[
             self.model.joint("jaw_slide").id, 1]), ViseState.CLAMPED)
         if failure:
             self._fault(failure)
+        elif not self.correctly_seated():
+            self._fault("part shifted out of seating tolerance while clamping")
         else:
             self._enter(target, "clamp")
 
     def close_door(self) -> None:
         self._require("close_door",
                       (self.vise() is ViseState.CLAMPED, "part not clamped"),
+                      (self.correctly_seated(), "part is not correctly seated"),
                       self._robot_clear())
         self._door_then(MachineState.DOOR_CLOSED, "close_door", open_door=False)
 
@@ -295,6 +345,8 @@ class MachineController:
         target = self._require("start_machining",
                                (self.door_closed(), "door is not closed"),
                                (self.vise() is ViseState.CLAMPED, "part not clamped"),
+                               (self.correctly_seated(),
+                                "part is not correctly seated"),
                                self._robot_clear())
         self._enter(target, "start_machining")
 
@@ -310,6 +362,9 @@ class MachineController:
                 return
             if self.vise() is not ViseState.CLAMPED:
                 self._fault("clamp lost during machining")
+                return
+            if not self.correctly_seated():
+                self._fault("part lost fixture seating during machining")
                 return
         self._enter(TRANSITIONS["complete_machining"][1], "complete_machining")
 
