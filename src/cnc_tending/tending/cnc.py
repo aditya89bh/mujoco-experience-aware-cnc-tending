@@ -486,22 +486,31 @@ class CncCell:
                               context.allowed or robot.checker.allowed,
                               monitor_part=True, slip=True)
 
-    def deliver(self) -> list[StageResult]:
-        """Transport, place, release and verify on the output tray, then home."""
-        robot = self.robot
-        target = self.output_target()
-        stages: list[Callable[[], StageResult]] = [
-            self.transport_to_output,
-            lambda: robot.place(target, DESTINATION),
-            lambda: robot.release(DESTINATION),
-            lambda: verify_placement(robot, target),
-            robot.retreat, self.return_home]
+    def _sequence(self, stages: list[Callable[[], StageResult]]) -> list[StageResult]:
         results: list[StageResult] = []
         for stage in stages:
             results.append(stage())
             if not results[-1].ok:
                 break
         return results
+
+    def place_output(self) -> list[StageResult]:
+        """Transport to the output tray, place and release."""
+        robot, target = self.robot, self.output_target()
+        return self._sequence([self.transport_to_output,
+                               lambda: robot.place(target, DESTINATION),
+                               lambda: robot.release(DESTINATION)])
+
+    def deliver_finish(self) -> list[StageResult]:
+        """Verify the placement after settling, retreat and return home."""
+        robot, target = self.robot, self.output_target()
+        return self._sequence([lambda: verify_placement(robot, target),
+                               robot.retreat, self.return_home])
+
+    def deliver(self) -> list[StageResult]:
+        results = self.place_output()
+        return results + self.deliver_finish() if all(r.ok for r in results) \
+            else results
 
     def finish_unloading(self) -> list[StageResult]:
         results = [self._machine_op("confirm_unloaded", "confirm_unloaded")]

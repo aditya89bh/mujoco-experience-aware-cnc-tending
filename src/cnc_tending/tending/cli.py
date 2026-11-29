@@ -99,3 +99,88 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+TEND_EPILOG = """examples:
+  cnc-tend --part billet --seed 0
+  cnc-tend --part cylinder --fixture-offset -0.01 0.02 --out results/cycle.json
+  cnc-tend --benchmark experiments/benchmark_nominal.json --workers 4 \\
+      --out results/benchmark_nominal.json
+  MUJOCO_GL=egl cnc-tend --part billet --record videos/cnc_tending_billet.mp4
+  cnc-tend --part billet --viewer                 # needs a display
+"""
+
+
+def tend_main() -> None:
+    """cnc-tend: run, record, view or benchmark the complete CNC tending cycle."""
+    from cnc_tending.analysis.benchmark import (
+        EpisodeSpec,
+        load_matrix,
+        run_episode,
+        run_matrix,
+        write_results,
+    )
+    from cnc_tending.tending.cycle import new_cell, run_cycle
+
+    parser = argparse.ArgumentParser(description=tend_main.__doc__, epilog=TEND_EPILOG,
+                                     formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--part", choices=PARTS, default="billet")
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--experiments", type=Path, default=Path("experiments"),
+                        help="directory of workpiece configuration files")
+    parser.add_argument("--fixture-offset", type=float, nargs=2, default=(0.0, 0.0),
+                        metavar=("X", "Y"), help="fixture offset in metres")
+    parser.add_argument("--machining-s", type=float, default=5.0)
+    parser.add_argument("--benchmark", type=Path, help="evaluation matrix (JSON)")
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--record", type=Path, help="write an MP4 of the cycle")
+    parser.add_argument("--viewer", action="store_true")
+    parser.add_argument("--out", type=Path, help="write episode results as JSON")
+    args = parser.parse_args()
+
+    if args.benchmark:
+        matrix, specs = load_matrix(args.benchmark)
+        episodes = run_matrix(specs, args.workers)
+        summary = write_results(args.out or Path("results/benchmark.json"), matrix,
+                                specs, episodes)
+        print(json.dumps({k: summary[k] for k in (
+            "episodes", "succeeded", "success_rate", "by_condition",
+            "failure_categories", "failures", "determinism")}, indent=1))
+        return
+    spec = EpisodeSpec(args.part, args.seed, tuple(args.fixture_offset), 0,
+                       args.machining_s, str(args.experiments))
+    if args.record is None and not args.viewer:
+        episode = run_episode(spec)
+    else:
+        config = replace(load_config(args.experiments / f"{args.part}.json"),
+                         seed=args.seed)
+        config = replace(config, fixture=replace(config.fixture,
+                                                 offset_m=tuple(args.fixture_offset)))
+        model = build_model(config)
+        data = mujoco.MjData(model)
+        reset(model, data)
+        cell = new_cell(model, data, args.machining_s)
+        hooks: list[Any] = []
+        if args.record is not None:
+            from cnc_tending.visualization import VideoRecorder
+
+            hooks.append(VideoRecorder(model, args.record))
+        if args.viewer:
+            from cnc_tending.visualization import LiveViewer
+
+            hooks.append(LiveViewer(model, data))
+        cell.robot.arm.step_hooks.extend(hooks)
+        try:
+            episode = run_cycle(cell, args.part, args.seed)
+        finally:
+            for hook in hooks:
+                hook.close()
+    for stage in episode.stages:
+        print(f"{stage.stage:22s} {'ok  ' if stage.ok else 'FAIL'} "
+              f"{stage.start_s:7.2f}-{stage.end_s:7.2f} s  {stage.reason}")
+    print(f"{'SUCCESS' if episode.success else 'FAILED'}: cycle "
+          f"{episode.cycle_time_s:.1f} s simulated, {episode.wall_time_s:.1f} s wall; "
+          f"placement error {episode.placement_error_m * 1e3:.2f} mm")
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps([asdict(episode)], indent=1, default=str))
