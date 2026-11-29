@@ -25,9 +25,30 @@ Experiment configuration + seed
                                                               execution verifier
 ```
 
+## Implemented Phase 2 foundation
+
+`environment.configuration` defines validated immutable workpiece, fixture,
+solver, and workcell settings. `environment.io` loads explicit JSON examples;
+unknown keys are rejected. `environment.builder` composes the unchanged Panda
+MJCF with the primitive workcell in memory and remaps asset paths to bundled
+mesh bytes. `environment.reset` restores a named arm home pose, open fingers,
+zero velocity, and seed-derived workpiece position. The CLI runs this model
+headlessly and reports scene metadata. `robot.franka` reports joint states;
+`fixtures.vise` provides bounded jaw commands and contact-derived fixture
+state/interlock predicates. There is no task controller.
+
+The workcell frame is world XYZ in metres, with Z up. The table top is at
+Z=0.41 m. Default Panda link0 is at (-0.25, -0.42, 0.41) m; the fixture centre
+is near (0.30, 0.06, 0.51) m; the input tray is near (-0.48, -0.18, 0.44) m.
+Door and jaw actuation are positional. `CLAMPED` requires minimum normal
+contact force at both jaws; it is a simulation observation, not a certified
+workholding guarantee. `can_load` and `can_machine` are predicates for future
+machine logic, not an operational state machine.
+
 - **Plant:** MuJoCo owns bodies, joints, contacts, actuator dynamics, and the
-  machine's simulated state. A scene builder will vary part shape, friction,
-  fixture pose, and disturbances from validated configuration files.
+  machine's simulated state. The Phase 2 scene builder varies part shape,
+  friction, fixture pose, solver and timestep from validated configuration;
+  timed disturbances remain future work.
 - **Observation boundary:** a sensor/state-estimator layer converts MuJoCo data
   into measurements with declared noise and visibility. Controller inputs exclude
   injected failure IDs, ground-truth causes, and hidden object properties.

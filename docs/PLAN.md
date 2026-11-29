@@ -25,6 +25,11 @@ when implemented. Dependencies are gates, not estimates of performance.
 5. Add failure scenarios only once the relevant stage can be executed and
    observed, then add recovery and memory comparison.
 
+Phase 2 now covers a pinned Panda, three workpiece geometries, fixture controls,
+seeded reset, and short physics checks. The Phase 3 nominal task machine remains
+future work. See [physics validation](PHYSICS.md) for the exact evidence and
+limits.
+
 ## Risks and decisions to resolve
 
 - **Panda reach and CNC layout:** confirm workspace geometry with inverse

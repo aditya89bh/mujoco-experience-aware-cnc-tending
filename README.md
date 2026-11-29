@@ -1,9 +1,10 @@
 # Experience-aware CNC tending in MuJoCo
 
 Research foundation for Franka Panda CNC tending with persistent experience memory.
-The current executable is a **workcell physics prototype**, not a tending robot or
-evidence of memory-driven improvement. It contains a table, input and output trays,
-a CNC enclosure, sliding door, vise with sliding jaw, and one free workpiece.
+The current executable is a **headless Franka workcell prototype**, not a tending
+robot or evidence of memory-driven improvement. It contains the Menagerie Panda
+arm and parallel gripper, a table, input and output trays, a CNC enclosure,
+sliding door, vise with moving jaw, and one configurable free workpiece.
 
 ## Research goal
 
@@ -19,19 +20,24 @@ and record the outcome. Cutting physics is outside the initial scope.
 
 ## Run
 
-Use Python 3.11 or later. MuJoCo 3.8 or later supports Python 3.14.
+Use Python 3.11 or later. The tested environment pins MuJoCo 4.0.1 and selects
+NumPy 2.4.6 on Python 3.11 or 2.5.5 on Python 3.12+. Python 3.11 and 3.14
+run in CI.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[dev]'
 .venv/bin/cnc-workcell --steps 500
+.venv/bin/cnc-workcell --config experiments/cylinder.json --steps 500
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/mypy src
 ```
 
-The CLI prints JSON with simulation time, model counts, and workpiece position.
+The CLI prints JSON with simulation time, model counts, seed, engine version, and
+workpiece position. Three example configurations are in `experiments/`.
 The command runs headlessly and does not claim to execute manufacturing stages.
+The automated suite currently contains 22 integration and configuration checks.
 
 ## Design
 
@@ -40,33 +46,37 @@ Read [technical architecture](docs/ARCHITECTURE.md) and
 [environment audit](docs/ENVIRONMENT.md) records the validated host and checks.
 The architecture separates MuJoCo plant state, robot-visible observations, task
 control, safety validation, experience translation, and ground-truth evaluation.
-The scene lives in `src/cnc_tending/models/workcell.xml`; it uses only original
-primitive geometry.
-The proposed Franka source, licensing, and vendoring procedure are recorded in
-[third-party assets](docs/THIRD_PARTY_ASSETS.md).
+The scene builder composes the unchanged Panda model and its required meshes
+with `src/cnc_tending/models/workcell.xml` in memory. Workpieces, fixture offset,
+robot base, timestep, solver, and seeded spawn variation are configurable.
+[Asset provenance](docs/THIRD_PARTY_ASSETS.md) and
+[physics validation](docs/PHYSICS.md) record sources and limitations.
 
 The repository intentionally does not copy the external experience-memory
 package. An adapter and its integration tests are planned for Phase 6.
 
 ## Roadmap
 
-1. Foundation and headless workcell prototype (current).
-2. Pinned Franka Panda model, configurable workcell, and nominal tending cycle.
-3. Failure scenarios, physical recovery primitives, and safety gates.
-4. Memory adapter and four-controller comparison.
+1. Foundation and headless workcell prototype (complete).
+2. Pinned Franka Panda model and configurable workcell (current Phase 2).
+3. Nominal tending cycle and motion primitives (Phase 3).
+4. Failure scenarios, recovery, memory adapter, and four-controller comparison.
 5. Reproducible evaluation, generalization studies, and research release.
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
 ## Status
 
-Phase 1 foundation and a minimal Phase 2 workcell scene. No Panda model,
-manipulation controller, CNC cycle, failure injection, recovery, or benchmark
-is implemented yet.
+Phase 2 supplies model compilation, actuator and joint-limit tests, gripper
+opening/closing, initial collision checks, one collision-free sampled fixture
+pose with the door open, three workpiece geometries, contact-based vise state,
+seeded reset, and basic physics sensitivity checks. It does **not** supply a
+collision-free path, grasping, autonomous manipulation, a CNC cycle, failure
+injection, recovery, memory integration, or a benchmark.
 
 ## License
 
-Repository-authored code and primitive scene: [MIT](LICENSE). The proposed
-Menagerie Panda asset is Apache-2.0 and has not been copied into this repository;
-its future import requires upstream attribution and license preservation.
+Repository-authored code and primitive scene: [MIT](LICENSE). The bundled
+Menagerie Panda model and meshes retain their [Apache-2.0 license](src/cnc_tending/models/franka/LICENSE)
+and [upstream attribution](docs/THIRD_PARTY_ASSETS.md).
 
