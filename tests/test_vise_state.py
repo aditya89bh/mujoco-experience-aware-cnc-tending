@@ -1,0 +1,88 @@
+"""Vise contact attribution and state transitions."""
+
+from dataclasses import replace
+
+import mujoco
+import pytest
+
+from cnc_tending.environment.builder import build_model
+from cnc_tending.environment.configuration import (
+    WorkcellConfig,
+    WorkpieceConfig,
+    WorkpieceShape,
+)
+from cnc_tending.environment.reset import reset
+from cnc_tending.fixtures.vise import (
+    ViseState,
+    command_jaw,
+    fixture_contact_forces,
+    vise_state,
+    workpiece_geoms,
+)
+
+IRREGULAR = WorkpieceConfig(shape=WorkpieceShape.IRREGULAR,
+                            dimensions_m=(0.08, 0.07, 0.06), mass_kg=0.28)
+
+
+def _states(model: mujoco.MjModel, data: mujoco.MjData, steps: int) -> list[str]:
+    seen: list[str] = []
+    for _ in range(steps):
+        mujoco.mj_step(model, data)
+        state = vise_state(model, data).value
+        if not seen or seen[-1] != state:
+            seen.append(state)
+    return seen
+
+
+def test_workpiece_geoms_cover_every_collision_geom_of_the_part() -> None:
+    model = build_model(WorkcellConfig(workpiece=IRREGULAR))
+    names = {model.geom(i).name for i in workpiece_geoms(model)}
+    assert names == {"workpiece", "workpiece_lobe"}
+
+
+def test_irregular_lobe_contact_is_attributed_to_the_fixed_jaw() -> None:
+    # Only the lobe spans the +y face, so only it can touch the fixed jaw.
+    config = WorkcellConfig(workpiece=replace(
+        IRREGULAR, initial_position_m=(0.3, 0.099, 0.541)))
+    model = build_model(config)
+    data = mujoco.MjData(model)
+    reset(model, data, config)
+    data.xfrc_applied[model.body("raw_workpiece").id, 1] = 5.0
+    for _ in range(300):
+        mujoco.mj_step(model, data)
+    lobe = model.geom("workpiece_lobe").id
+    fixed = model.geom("vise_fixed_jaw").id
+    assert any({int(c.geom1), int(c.geom2)} == {lobe, fixed}
+               for c in data.contact[:data.ncon])
+    forces = fixture_contact_forces(model, data)
+    assert forces.fixed_jaw == pytest.approx(5.0, rel=0.1)
+    assert forces.base == pytest.approx(0.28 * 9.81, rel=0.1)
+    assert forces.movable_jaw == 0.0
+
+
+def test_empty_vise_transitions_open_moving_closed_empty_and_back() -> None:
+    model = build_model()
+    data = mujoco.MjData(model)
+    reset(model, data)
+    assert vise_state(model, data) is ViseState.OPEN
+    command_jaw(model, data, 0.06)
+    # The Phase 2 jaw servo is underdamped and rings across the closed band
+    # before settling, so only the order and the settled state are asserted.
+    states = _states(model, data, 3000)
+    assert states[:3] == ["open", "moving", "closed_empty"]
+    assert states[-1] == "closed_empty"
+    command_jaw(model, data, 0.0)
+    assert _states(model, data, 3000) == ["closed_empty", "moving", "open"]
+
+
+def test_loaded_vise_transitions_open_moving_clamped_and_back() -> None:
+    config = WorkcellConfig(workpiece=WorkpieceConfig(
+        initial_position_m=(0.3, 0.085, 0.546)))
+    model = build_model(config)
+    data = mujoco.MjData(model)
+    reset(model, data, config)
+    assert vise_state(model, data) is ViseState.OPEN
+    command_jaw(model, data, 0.06)
+    assert _states(model, data, 3000) == ["open", "moving", "clamped"]
+    command_jaw(model, data, 0.0)
+    assert _states(model, data, 3000) == ["moving", "open"]

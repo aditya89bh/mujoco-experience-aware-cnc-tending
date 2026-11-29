@@ -2,16 +2,63 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import StrEnum
 
 import mujoco
 import numpy as np
+
+WORKPIECE_BODY = "raw_workpiece"
+MOVABLE_JAW_GEOM = "jaw"
+FIXED_JAW_GEOM = "vise_fixed_jaw"
+FIXTURE_BASE_GEOM = "fixture_base"
+OPEN_LIMIT_M = 0.005
+CLOSED_TOLERANCE_M = 0.002
+MIN_CLAMP_FORCE_N = 0.5
 
 
 class ViseState(StrEnum):
     OPEN = "open"
     MOVING = "moving"
     CLAMPED = "clamped"
+    CLOSED_EMPTY = "closed_empty"
+
+
+@dataclass(frozen=True)
+class FixtureContactForces:
+    """Summed normal forces (N) between the workpiece body and fixture parts."""
+
+    movable_jaw: float
+    fixed_jaw: float
+    base: float
+
+
+def workpiece_geoms(model: mujoco.MjModel) -> frozenset[int]:
+    """All collision geoms attached to the workpiece body, whatever their names."""
+    body = model.body(WORKPIECE_BODY).id
+    return frozenset(int(i) for i in np.flatnonzero(model.geom_bodyid == body))
+
+
+def fixture_contact_forces(
+    model: mujoco.MjModel, data: mujoco.MjData
+) -> FixtureContactForces:
+    """Measure contact normal forces; this is not the commanded actuator force."""
+    part = workpiece_geoms(model)
+    targets = {
+        model.geom(MOVABLE_JAW_GEOM).id: "movable_jaw",
+        model.geom(FIXED_JAW_GEOM).id: "fixed_jaw",
+        model.geom(FIXTURE_BASE_GEOM).id: "base",
+    }
+    forces = dict.fromkeys(targets.values(), 0.0)
+    wrench = np.zeros(6)
+    for index in range(data.ncon):
+        contact = data.contact[index]
+        pair = (int(contact.geom1), int(contact.geom2))
+        for own, other in (pair, pair[::-1]):
+            if own in part and other in targets:
+                mujoco.mj_contactForce(model, data, index, wrench)
+                forces[targets[other]] += max(0.0, float(wrench[0]))
+    return FixtureContactForces(**forces)
 
 
 def command_jaw(model: mujoco.MjModel, data: mujoco.MjData, target_m: float) -> None:
@@ -24,20 +71,23 @@ def command_jaw(model: mujoco.MjModel, data: mujoco.MjData, target_m: float) -> 
 
 
 def vise_state(model: mujoco.MjModel, data: mujoco.MjData) -> ViseState:
-    """Classify supported part contact using both jaw normal forces."""
-    forces = {"jaw": 0.0, "vise_fixed_jaw": 0.0}
-    for index, contact in enumerate(data.contact):
-        names = {model.geom(contact.geom1).name, model.geom(contact.geom2).name}
-        for jaw in forces:
-            if jaw in names and "workpiece" in names:
-                wrench = np.zeros(6)
-                mujoco.mj_contactForce(model, data, index, wrench)
-                forces[jaw] += max(0.0, float(wrench[0]))
-    if min(forces.values()) >= 0.5:
+    """Classify the vise from measured jaw contacts and jaw position.
+
+    CLAMPED: both jaws press the workpiece with at least the clamp threshold.
+    CLOSED_EMPTY: the jaw is at its closed stop and touches no workpiece geom.
+    OPEN: the jaw is within the open band and the part is not clamped.
+    MOVING: any other intermediate condition, including partial contact.
+    """
+    forces = fixture_contact_forces(model, data)
+    if min(forces.movable_jaw, forces.fixed_jaw) >= MIN_CLAMP_FORCE_N:
         return ViseState.CLAMPED
     joint = model.joint("jaw_slide")
     position = float(data.qpos[joint.qposadr[0]])
-    if position <= 0.005:
+    upper = float(model.jnt_range[joint.id, 1])
+    if (position >= upper - CLOSED_TOLERANCE_M
+            and forces.movable_jaw == 0.0 and forces.fixed_jaw == 0.0):
+        return ViseState.CLOSED_EMPTY
+    if position <= OPEN_LIMIT_M:
         return ViseState.OPEN
     return ViseState.MOVING
 
