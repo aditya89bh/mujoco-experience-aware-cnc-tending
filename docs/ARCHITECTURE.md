@@ -1,0 +1,89 @@
+# Technical architecture
+
+## Research contract
+
+The independent variable is controller memory policy. Fixed, reactive,
+structured-memory, and hybrid-memory controllers must share the same plant,
+observation model, motion primitives, recovery action vocabulary, and safety
+gate. Only information retrieval and action selection may differ. Training
+episodes must be disjoint from evaluation episodes and results must carry seed,
+scene configuration, controller version, and memory corpus identifier.
+
+## Components and boundaries
+
+```text
+Experiment configuration + seed
+        -> MuJoCo scene / plant -> sensor and state estimator -> task state machine
+                 |                            |                       |
+                 | ground truth               | robot observations    v
+                 v                            v                 controller policy
+           evaluator only                 experience adapter          |
+                                                                     v
+                                                      safety gate -> motion primitives
+                                                                     |
+                                                                     v
+                                                              execution verifier
+```
+
+- **Plant:** MuJoCo owns bodies, joints, contacts, actuator dynamics, and the
+  machine's simulated state. A scene builder will vary part shape, friction,
+  fixture pose, and disturbances from validated configuration files.
+- **Observation boundary:** a sensor/state-estimator layer converts MuJoCo data
+  into measurements with declared noise and visibility. Controller inputs exclude
+  injected failure IDs, ground-truth causes, and hidden object properties.
+- **Task machine:** explicit stage enum, transition guards, entry/exit results,
+  timestamps, and observations for each of the 13 workflow stages. Machining is
+  a state/timer transition; no cutting physics is asserted.
+- **Motion and safety:** a common primitive interface for grasp, transport,
+  insertion, and retract. Candidate actions pass joint, workspace, collision,
+  fixture, and retry-limit checks before execution. Failed checks are logged.
+- **Recovery:** detection/classification, proposal, safety validation, execute,
+  verify, then escalate. Memory retrieval suggests actions but cannot invoke
+  actuators directly or override guards.
+- **Evaluation:** separate ground-truth event stream scores outcomes and failure
+  causes. Reports include denominators, confidence intervals, per-scenario
+  breakdowns, and paired seed comparisons. No performance claim precedes data.
+
+## Experience-memory integration
+
+The existing [robot-experience-memory](https://github.com/aditya89bh/robot-experience-memory)
+repository is MIT-licensed, Python 3.11+, version 0.2.0 in its project metadata,
+and depends on Pydantic 2. It already supplies `StateSnapshot`, `ActionRecord`,
+`OutcomeRecord`, `Metadata`, `ExperienceRecorder`, `InMemoryStore`, `JSONLStore`,
+`SQLiteStore`, `RetrievalEngine`, `RetrievalQuery`, and `RecoveryEngine`. Thus this
+project should not recreate stores, generic recording, retrieval ranking, or
+suggestion logic.
+
+Define a small local `ExperiencePort` protocol for `record(observed transition)`
+and `retrieve(observed failure context)` so the simulator can run with a no-op or
+in-memory test implementation. The production adapter converts named Panda joint
+positions and *observed* pose/sensors into `StateSnapshot`; a task primitive and
+parameters into `ActionRecord`; verified result/error/metrics into
+`OutcomeRecord`; and robot/workcell IDs plus tags into `Metadata`. Keep geometry,
+fixture settings, confidence, and recovery trace in documented metadata or
+parameters only after checking the upstream model's serialization and query
+semantics. Persist source episode IDs and schema version for traceability.
+
+The upstream `RecoveryEngine` offers retry/fallback/escalation suggestions. The
+local recovery subsystem still owns physical action definitions, safety, and
+verification. Assess whether structured/hybrid retrieval is supported by the
+upstream scoring API before implementing new similarity; reuse its
+`RetrievalWeights` and scoring hooks where suitable. Pin a tested upstream commit
+or release and add contract tests before enabling memory controllers.
+
+## Package layout evolution
+
+Keep code under `src/cnc_tending/` for import and wheel consistency. Add focused
+subpackages as functionality arrives: `environment`, `robot`, `manipulation`,
+`machine`, `failures`, `controllers`, `recovery`, `experience`, and `evaluation`.
+Do not create empty modules solely to mirror the long-term directory diagram.
+Put experiments in versioned config files and generated results outside source.
+
+## Reproducibility and acceptance
+
+Use explicit config schema and a single seed sequence for scene sampling,
+sensor noise, and disturbances; record derived seeds. Each controller receives
+the same scenario sequence and initial conditions. Verify deterministic resets
+on pinned MuJoCo/platform versions before claiming repeatability across hosts.
+Commit experiment manifests and analysis scripts, not fabricated results.
+

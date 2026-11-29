@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mujoco-experience-aware-cnc-tending"
+version = "0.1.0"
+description = "Research workcell foundation for experience-aware CNC tending"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = ["mujoco>=3.8,<5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8", "mypy>=1.13"]
+
+[project.scripts]
+cnc-workcell = "cnc_tending.simulation:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cnc_tending"]
+
+[tool.hatch.build]
+include = ["src/cnc_tending/**/*.xml", "src/cnc_tending/**/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+packages = ["cnc_tending"]
+
+[[tool.mypy.overrides]]
+module = ["mujoco", "mujoco.*"]
+ignore_missing_imports = true
+
