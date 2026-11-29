@@ -115,3 +115,35 @@ def can_machine(model: mujoco.MjModel, data: mujoco.MjData) -> bool:
         float(data.qpos[door.qposadr[0]]) <= 0.01
         and vise_state(model, data) is ViseState.CLAMPED
     )
+
+
+@dataclass(frozen=True)
+class FixtureGeometry:
+    """World-frame vise features measured from the compiled model (metres)."""
+
+    centre_x: float
+    fixed_jaw_face_y: float
+    open_jaw_face_y: float
+    base_top_z: float
+    jaw_top_z: float
+
+
+def fixture_geometry(model: mujoco.MjModel) -> FixtureGeometry:
+    """Measure the vise at its open position, so callers need no layout constants."""
+    data = mujoco.MjData(model)
+    mujoco.mj_kinematics(model, data)
+
+    def box(name: str) -> tuple[np.ndarray, np.ndarray]:
+        geom = model.geom(name).id
+        return data.geom_xpos[geom], model.geom_size[geom]
+
+    base, base_size = box(FIXTURE_BASE_GEOM)
+    fixed, fixed_size = box(FIXED_JAW_GEOM)
+    movable, movable_size = box(MOVABLE_JAW_GEOM)
+    return FixtureGeometry(
+        centre_x=float(base[0]),
+        fixed_jaw_face_y=float(fixed[1] - fixed_size[1]),
+        open_jaw_face_y=float(movable[1] + movable_size[1]),
+        base_top_z=float(base[2] + base_size[2]),
+        jaw_top_z=float(fixed[2] + fixed_size[2]),
+    )

@@ -1,5 +1,6 @@
 """Reachability study structure and invariants on a reduced sample."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -15,9 +16,12 @@ from cnc_tending.analysis.reachability import (
     grasp_width,
     summarise,
     targets_for,
+    world_extents,
 )
 from cnc_tending.environment.builder import build_model
+from cnc_tending.environment.configuration import FixtureConfig, WorkcellConfig
 from cnc_tending.environment.io import load_config
+from cnc_tending.fixtures.vise import fixture_geometry
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +46,9 @@ def test_orientations_tilt_and_close_along_the_named_axis() -> None:
 def test_fixture_targets_only_use_fingers_clear_of_the_jaws() -> None:
     config = load_config(Path("experiments") / "billet.json")
     for name in ORIENTATIONS:
-        stations = {t.station for t in targets_for(config, Layout("baseline"), name)}
+        vise = fixture_geometry(build_model(config))
+        stations = {t.station
+                    for t in targets_for(config, Layout("baseline"), name, vise)}
         assert ("fixture" in stations) == (name in FIXTURE_ORIENTATIONS)
 
 
@@ -75,3 +81,34 @@ def test_study_reports_consistent_counts(billet: ScenarioResult) -> None:
     trays = [r for r in billet.targets if r.station == "input_tray"]
     assert sum(r.path_valid for r in trays) > 0
     assert "| baseline | billet |" in summarise([billet])
+
+
+def test_world_extents_follow_tray_yaw() -> None:
+    config = load_config(Path("experiments") / "irregular.json")
+    turned = replace(config, workpiece=replace(
+        config.workpiece, initial_quaternion=(0.7071067811865476, 0.0, 0.0,
+                                              0.7071067811865476)))
+    assert np.allclose(world_extents(turned), (0.07, 0.08, 0.06))
+    assert grasp_width(turned, ORIENTATIONS["close_x"]) == pytest.approx(0.07)
+
+
+def test_roof_opening_shortens_roof_from_the_front() -> None:
+    model = build_model()
+    roof = model.geom("machine_roof").id
+    front = model.geom_pos[roof, 1] - model.geom_size[roof, 1]
+    back = model.geom_pos[roof, 1] + model.geom_size[roof, 1]
+    apply_layout(model, Layout("t", roof_front_opening_m=0.2))
+    pos, size = model.geom_pos[roof, 1], model.geom_size[roof, 1]
+    assert pos - size == pytest.approx(front + 0.2)
+    assert pos + size == pytest.approx(back)
+
+
+def test_fixture_geometry_tracks_offsets_and_layout_edits() -> None:
+    nominal = fixture_geometry(build_model())
+    shifted = build_model(WorkcellConfig(fixture=FixtureConfig(offset_m=(0.01, -0.02))))
+    apply_layout(shifted, Layout("t", fixture_shift_m=(0.0, -0.05)))
+    moved = fixture_geometry(shifted)
+    assert moved.centre_x == pytest.approx(nominal.centre_x + 0.01)
+    assert moved.fixed_jaw_face_y == pytest.approx(nominal.fixed_jaw_face_y - 0.07)
+    assert moved.open_jaw_face_y == pytest.approx(nominal.open_jaw_face_y - 0.07)
+    assert moved.base_top_z == pytest.approx(nominal.base_top_z)

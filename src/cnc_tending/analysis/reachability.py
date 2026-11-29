@@ -30,6 +30,7 @@ from cnc_tending.environment.builder import build_model
 from cnc_tending.environment.configuration import WorkcellConfig
 from cnc_tending.environment.io import load_config
 from cnc_tending.environment.reset import reset
+from cnc_tending.fixtures.vise import FixtureGeometry, fixture_geometry
 from cnc_tending.robot.collision import CollisionChecker, CollisionReport, HeldObject
 from cnc_tending.robot.ik import IKResult, IKSolver
 from cnc_tending.robot.kinematics import ArmKinematics, FloatArray, Pose
@@ -44,9 +45,6 @@ OPEN_FINGER_M = 0.04
 DOOR_OPEN_M = 0.48
 OUTPUT_TRAY_XY = (-0.48, 0.22)
 TRAY_TOP_Z = 0.44
-FIXTURE_XY = (0.30, 0.06)
-FIXED_JAW_FACE_Y = 0.135
-FIXTURE_TOP_Z = 0.51
 DOOR_VIA_Y = -0.42
 PARKED_PART = (2.0, 2.0, 0.1)
 
@@ -84,6 +82,7 @@ class Layout:
     base_shift_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
     fixture_shift_m: tuple[float, float] = (0.0, 0.0)
     roof_raise_m: float = 0.0
+    roof_front_opening_m: float = 0.0
     description: str = "Phase 2 default layout"
 
 
@@ -143,20 +142,36 @@ def apply_layout(model: mujoco.MjModel, layout: Layout) -> None:
     for geom in ("fixture_base", "vise_fixed_jaw"):
         model.geom_pos[model.geom(geom).id, :2] += shift
     model.body_pos[model.body("vise_movable_jaw").id, :2] += shift
-    model.geom_pos[model.geom("machine_roof").id, 2] += layout.roof_raise_m
+    roof = model.geom("machine_roof").id
+    model.geom_pos[roof, 2] += layout.roof_raise_m
+    # A wrap-over door: the front strip of the roof opens with the door.
+    model.geom_size[roof, 1] -= layout.roof_front_opening_m / 2
+    model.geom_pos[roof, 1] += layout.roof_front_opening_m / 2
+
+
+def part_rotation(config: WorkcellConfig) -> FloatArray:
+    matrix = np.zeros(9)
+    mujoco.mju_quat2Mat(matrix, np.asarray(config.workpiece.initial_quaternion, float))
+    return matrix.reshape(3, 3)
+
+
+def world_extents(config: WorkcellConfig) -> FloatArray:
+    """Axis-aligned world extents of the part in its tray orientation."""
+    return np.asarray(np.abs(part_rotation(config)) @ config.workpiece.dimensions_m,
+                      dtype=float)
 
 
 def grasp_width(config: WorkcellConfig, rotation: FloatArray) -> float:
-    dx, dy, _ = config.workpiece.dimensions_m
-    closing = rotation[:, 1]
-    return float(abs(closing[0]) * dx + abs(closing[1]) * dy)
+    closing = np.abs(rotation[:, 1])
+    return float(closing @ world_extents(config))
 
 
-def targets_for(config: WorkcellConfig, layout: Layout,
-                orientation: str) -> list[Target]:
+def targets_for(config: WorkcellConfig, layout: Layout, orientation: str,
+                vise: FixtureGeometry) -> list[Target]:
+    """``vise`` is measured from the model after layout edits (fixture offset
+    and any study shift already included)."""
     rotation = ORIENTATIONS[orientation]
-    dz = config.workpiece.dimensions_m[2]
-    dy = config.workpiece.dimensions_m[1]
+    _, dy, dz = world_extents(config)
     rise = np.array((0.0, 0.0, dz / 2 - PAD_ENGAGEMENT_M))
     up = np.array((0.0, 0.0, APPROACH_HEIGHT_M))
 
@@ -177,22 +192,20 @@ def targets_for(config: WorkcellConfig, layout: Layout,
     ]
     if orientation not in FIXTURE_ORIENTATIONS:
         return targets
-    offset = np.array(config.fixture.offset_m) + layout.fixture_shift_m
-    seated = np.array((FIXTURE_XY[0] + offset[0],
-                       FIXED_JAW_FACE_Y + offset[1] - 0.001 - dy / 2,
-                       FIXTURE_TOP_Z + dz / 2 + 0.001))
+    seated = np.array((vise.centre_x, vise.fixed_jaw_face_y - 0.001 - dy / 2,
+                       vise.base_top_z + dz / 2 + 0.001))
     seat = seated + rise
     outside = np.array((seat[0], DOOR_VIA_Y, seat[2] + APPROACH_HEIGHT_M))
-    vise = frozenset({"fixture_base", "vise_fixed_jaw", "jaw"})
+    jaws = frozenset({"fixture_base", "vise_fixed_jaw", "jaw"})
     targets += [
         Target("fixture", "seat_loaded", pose(seat), True,
                (Segment("approach_reversed", pose(seat + up), True),
                 Segment("door_reversed", pose(outside), True)),
-               tuple(seated), vise),
+               tuple(seated), jaws),
         Target("fixture", "release_and_retreat", pose(seat), False,
                (Segment("retreat", pose(seat + up), False),
                 Segment("exit_door", pose(outside), False)),
-               tuple(seated), vise),
+               tuple(seated), jaws),
     ]
     return targets
 
@@ -263,7 +276,7 @@ def _evaluate_target(config: WorkcellConfig, target: Target, orientation: str,
     # The part stays world-aligned; express its centre in the TCP frame.
     rise = config.workpiece.dimensions_m[2] / 2 - PAD_ENGAGEMENT_M
     below = np.array((0.0, 0.0, -rise))
-    held = HeldObject(Pose(rotation.T @ below, rotation.T))
+    held = HeldObject(Pose(rotation.T @ below, rotation.T @ part_rotation(config)))
     width = grasp_width(config, rotation)
     obstructions: Counter[str] = Counter()
     failures: Counter[str] = Counter()
@@ -309,7 +322,8 @@ def _evaluate_target(config: WorkcellConfig, target: Target, orientation: str,
 
 
 def evaluate_scenario(config: WorkcellConfig, layout: Layout, seeds: int,
-                      rng_seed: int, name: str | None = None) -> ScenarioResult:
+                      rng_seed: int, name: str | None = None,
+                      stations: frozenset[str] | None = None) -> ScenarioResult:
     model = build_model(config)
     apply_layout(model, layout)
     data = mujoco.MjData(model)
@@ -318,10 +332,13 @@ def evaluate_scenario(config: WorkcellConfig, layout: Layout, seeds: int,
     data.qpos[model.joint("door_slide").qposadr[0]] = DOOR_OPEN_M
     solver = IKSolver(ArmKinematics(model))
     checker = CollisionChecker(model)
+    vise = fixture_geometry(model)
     result = ScenarioResult(layout.name, name or config.workpiece.shape.value,
                             config.fixture.offset_m)
     for orientation in ORIENTATIONS:
-        for target in targets_for(config, layout, orientation):
+        for target in targets_for(config, layout, orientation, vise):
+            if stations is not None and target.station not in stations:
+                continue
             scene = data.qpos.copy()
             scene[part:part + 3] = PARKED_PART if target.held else target.part_position
             checker.set_scene(scene)
