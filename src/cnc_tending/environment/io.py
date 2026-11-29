@@ -9,6 +9,7 @@ from typing import Any
 
 from cnc_tending.environment.configuration import (
     FixtureConfig,
+    GripperConfig,
     Material,
     Solver,
     WorkcellConfig,
@@ -47,14 +48,18 @@ def config_from_dict(raw: Any) -> WorkcellConfig:
     """Validate a decoded JSON object into a configuration."""
     if not isinstance(raw, dict):
         raise ValueError("configuration must be a JSON object")
-    allowed = {"workpiece", "fixture", "robot_base_m", "timestep_s",
+    allowed = {"workpiece", "fixture", "gripper", "robot_base_m", "timestep_s",
                "solver", "seed", "spawn_jitter_m", "noslip_iterations"}
     if set(raw) - allowed:
         raise ValueError(f"unknown workcell keys: {sorted(set(raw) - allowed)}")
     workpiece_raw = raw.get("workpiece", {})
     fixture_raw = raw.get("fixture", {})
-    if not isinstance(workpiece_raw, dict) or not isinstance(fixture_raw, dict):
-        raise ValueError("workpiece and fixture must be JSON objects")
+    gripper_raw = raw.get("gripper", {})
+    if not all(isinstance(part, dict)
+               for part in (workpiece_raw, fixture_raw, gripper_raw)):
+        raise ValueError("workpiece, fixture and gripper must be JSON objects")
+    if set(gripper_raw) - {"force_n", "closing_speed_m_s"}:
+        raise ValueError("unknown gripper key")
     wp_allowed = {"shape", "dimensions_m", "mass_kg", "friction", "initial_position_m",
                   "initial_quaternion", "material"}
     fx_allowed = {"offset_m", "jaw_friction", "clamp_force_n",
@@ -64,7 +69,7 @@ def config_from_dict(raw: Any) -> WorkcellConfig:
     wp: dict[str, Any] = dict(workpiece_raw)
     fx: dict[str, Any] = dict(fixture_raw)
     top: dict[str, Any] = {k: v for k, v in raw.items()
-                           if k not in {"workpiece", "fixture"}}
+                           if k not in {"workpiece", "fixture", "gripper"}}
     if "shape" in wp:
         wp["shape"] = WorkpieceShape(wp["shape"])
     if "material" in wp:
@@ -80,4 +85,5 @@ def config_from_dict(raw: Any) -> WorkcellConfig:
     if "solver" in top:
         top["solver"] = Solver(top["solver"])
     return WorkcellConfig(workpiece=WorkpieceConfig(**wp),
-                          fixture=FixtureConfig(**fx), **top)
+                          fixture=FixtureConfig(**fx),
+                          gripper=GripperConfig(**gripper_raw), **top)

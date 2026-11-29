@@ -67,6 +67,23 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
                 item.set("pos", _values(config.robot_base_m))
             target.append(item)
 
+    # Force-limited finger servo. The Menagerie tendon servo (kp 100 N/m)
+    # squeezed a 70 mm part with 1.75 N per finger, about its weight. The
+    # control convention is kept: ctrl 0 closes, ctrl 255 opens to 40 mm per
+    # finger. The tendon splits force 0.5/0.5, so its limit is twice the
+    # per-finger force. Saturation clips servo damping; joint damping sets
+    # the closing speed instead, as for the vise.
+    grip = config.gripper
+    kp = 1.0e4
+    _named(root, "general", "actuator8").attrib.update({
+        "gainprm": _values((kp * 0.04 / 255.0, 0.0, 0.0)),
+        "biasprm": _values((0.0, -kp, 0.0)),
+        "forcerange": _values((-2.0 * grip.force_n, 2.0 * grip.force_n)),
+    })
+    for name in ("finger_joint1", "finger_joint2"):
+        _named(root, "joint", name).set(
+            "damping", _values((grip.force_n / grip.closing_speed_m_s,)))
+
     # Tool centre point between the fingertip pads, in the hand (flange) frame.
     ET.SubElement(_named(root, "body", "hand"), "site", {
         "name": TCP_SITE, "pos": _values((0.0, 0.0, TCP_OFFSET_M)),

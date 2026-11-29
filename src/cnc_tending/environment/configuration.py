@@ -92,9 +92,30 @@ class FixtureConfig:
 
 
 @dataclass(frozen=True)
+class GripperConfig:
+    """Parallel-gripper squeeze model replacing the Menagerie tendon servo.
+
+    ``force_n`` is the normal force each finger applies to a blocked part
+    (the Menagerie servo gave 1.5-1.75 N). The validated range is limited
+    by contact stability on the 15 g fingers, not by the real Franka Hand.
+    """
+
+    force_n: float = 20.0
+    closing_speed_m_s: float = 0.05
+
+    def __post_init__(self) -> None:
+        _finite((self.force_n, self.closing_speed_m_s), "gripper values")
+        if not 15.0 <= self.force_n <= 25.0:
+            raise ValueError("gripper force outside validated range [15, 25] N")
+        if not 0.01 <= self.closing_speed_m_s <= 0.1:
+            raise ValueError("finger closing speed outside [0.01, 0.1] m/s")
+
+
+@dataclass(frozen=True)
 class WorkcellConfig:
     workpiece: WorkpieceConfig = field(default_factory=WorkpieceConfig)
     fixture: FixtureConfig = field(default_factory=FixtureConfig)
+    gripper: GripperConfig = field(default_factory=GripperConfig)
     robot_base_m: tuple[float, float, float] = (-0.25, -0.42, 0.41)
     timestep_s: float = 0.002
     solver: Solver = Solver.NEWTON
