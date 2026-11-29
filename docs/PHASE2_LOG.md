@@ -26,3 +26,7 @@ python -m pip wheel --no-deps . -w dist
 The local physics checks use macOS arm64, Python 3.14.5 and MuJoCo 4.0.1.
 CI passed on the dependency correction commit. The final documentation commit
 must pass the same matrix before Phase 2 is declared complete.
+
+Post-entry verification (Phase 3 audit): GitHub Actions passed on Python 3.11
+and 3.14 for `89f62e6` and `5516ba5`. The red runs on `fe368fa`, `8e05576` and
+`1d1a643` were the NumPy/Python 3.11 incompatibility fixed in `41a5c41`.

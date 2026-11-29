@@ -25,23 +25,28 @@ Experiment configuration + seed
                                                               execution verifier
 ```
 
-## Implemented Phase 2 foundation
+## Implemented foundation (Phase 2 and Phase 3.0)
 
 `environment.configuration` defines validated immutable workpiece, fixture,
-solver, and workcell settings. `environment.io` loads explicit JSON examples;
+gripper, solver, and workcell settings. `environment.io` loads explicit JSON examples;
 unknown keys are rejected. `environment.builder` composes the unchanged Panda
 MJCF with the primitive workcell in memory and remaps asset paths to bundled
-mesh bytes. `environment.reset` restores a named arm home pose, open fingers,
-zero velocity, and seed-derived workpiece position. The CLI runs this model
+mesh bytes, adds the `tcp` site and the force-limited vise and gripper servos,
+and embeds the configuration in the model (`model_config`). `environment.reset`
+restores a named arm home pose, open fingers,
+zero velocity, and seed-derived workpiece position, and rejects a configuration
+that differs from the compiled one in anything but seed or spawn jitter. The CLI runs this model
 headlessly and reports scene metadata. `robot.franka` reports joint states;
-`fixtures.vise` provides bounded jaw commands and contact-derived fixture
-state/interlock predicates. There is no task controller.
+`fixtures.vise` provides bounded jaw commands, measured fixture contact forces,
+the `OPEN`/`MOVING`/`CLAMPED`/`CLOSED_EMPTY` state, and interlock predicates. There is no task controller.
 
-The workcell frame is world XYZ in metres, with Z up. The table top is at
+See [coordinate frames](FRAMES.md). The workcell frame is world XYZ in metres,
+with Z up. The table top is at
 Z=0.41 m. Default Panda link0 is at (-0.25, -0.42, 0.41) m; the fixture centre
 is near (0.30, 0.06, 0.51) m; the input tray is near (-0.48, -0.18, 0.44) m.
-Door and jaw actuation are positional. `CLAMPED` requires minimum normal
-contact force at both jaws; it is a simulation observation, not a certified
+Door actuation is positional. The jaw is a force-limited servo; `CLAMPED`
+requires a measured normal force of at least half the configured clamp force
+at both jaws; it is a simulation observation, not a certified
 workholding guarantee. `can_load` and `can_machine` are predicates for future
 machine logic, not an operational state machine.
 
@@ -53,7 +58,8 @@ machine logic, not an operational state machine.
   into measurements with declared noise and visibility. Controller inputs exclude
   injected failure IDs, ground-truth causes, and hidden object properties.
 - **Task machine:** explicit stage enum, transition guards, entry/exit results,
-  timestamps, and observations for each of the 13 workflow stages. Machining is
+  timestamps, and observations for each workflow stage (17 are planned for the
+Phase 3 nominal cycle). Machining is
   a state/timer transition; no cutting physics is asserted.
 - **Motion and safety:** a common primitive interface for grasp, transport,
   insertion, and retract. Candidate actions pass joint, workspace, collision,

@@ -37,7 +37,8 @@ python3 -m venv .venv
 The CLI prints JSON with simulation time, model counts, seed, engine version, and
 workpiece position. Three example configurations are in `experiments/`.
 The command runs headlessly and does not claim to execute manufacturing stages.
-The automated suite currently contains 22 integration and configuration checks.
+The automated suite covers configuration, model composition, contact physics,
+fixture state, gripper holding, and reset consistency.
 
 ## Design
 
@@ -58,8 +59,8 @@ package. An adapter and its integration tests are planned for Phase 6.
 ## Roadmap
 
 1. Foundation and headless workcell prototype (complete).
-2. Pinned Franka Panda model and configurable workcell (current Phase 2).
-3. Nominal tending cycle and motion primitives (Phase 3).
+2. Pinned Franka Panda model and configurable workcell (complete).
+3. Nominal tending cycle and motion primitives (Phase 3, in progress).
 4. Failure scenarios, recovery, memory adapter, and four-controller comparison.
 5. Reproducible evaluation, generalization studies, and research release.
 
@@ -70,9 +71,13 @@ See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 Phase 2 supplies model compilation, actuator and joint-limit tests, gripper
 opening/closing, initial collision checks, one collision-free sampled fixture
 pose with the door open, three workpiece geometries, contact-based vise state,
-seeded reset, and basic physics sensitivity checks. It does **not** supply a
-collision-free path, grasping, autonomous manipulation, a CNC cycle, failure
-injection, recovery, memory integration, or a benchmark.
+seeded reset, and basic physics sensitivity checks. Phase 3.0 replaced the
+~1 N vise and ~1.75 N gripper with validated force-limited servos, enabled
+elliptic friction cones with the noslip solver, fixed vise contact
+classification, added a `tcp` site, and made reset configuration-consistent
+(see [physics validation](docs/PHYSICS.md)). The repository does **not** supply a
+collision-free path, grasp execution, autonomous manipulation, a CNC cycle,
+failure injection, recovery, memory integration, or a benchmark.
 
 ## License
 
