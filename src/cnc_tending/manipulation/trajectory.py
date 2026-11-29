@@ -22,7 +22,7 @@ import numpy as np
 
 from cnc_tending.robot.collision import AllowedPairs, CollisionChecker, HeldObject
 from cnc_tending.robot.ik import IKSolver
-from cnc_tending.robot.kinematics import FloatArray, Pose
+from cnc_tending.robot.kinematics import ArmKinematics, FloatArray, Pose
 from cnc_tending.robot.paths import PathValidation, cartesian_path, validate_path
 
 # Franka Emika Panda datasheet joint limits.
@@ -38,7 +38,8 @@ class MotionLimits:
 
     velocity_scale: float = 0.3
     acceleration_scale: float = 0.2
-    max_tcp_speed_m_s: float = 0.15
+    max_tcp_speed_m_s: float = 0.5
+    max_tcp_acceleration_m_s2: float = 2.0
     min_segment_s: float = 0.2
 
     @property
@@ -48,6 +49,11 @@ class MotionLimits:
     @property
     def acceleration(self) -> FloatArray:
         return np.array(FRANKA_MAX_ACCELERATION) * self.acceleration_scale
+
+
+# Carrying a part: in the tilted grasp the part shifts in the hand roughly in
+# proportion to TCP speed (8.6 mm at 0.8 m/s, 2.4 mm at 0.15 m/s).
+HELD_LIMITS = MotionLimits(max_tcp_speed_m_s=0.15, max_tcp_acceleration_m_s2=0.5)
 
 
 @dataclass(frozen=True)
@@ -117,17 +123,43 @@ def _duration(path_q: FloatArray, path_s: FloatArray, limits: MotionLimits,
     return max(limits.min_segment_s, t_velocity, t_acceleration, t_tcp)
 
 
+def _tcp_peaks(segment: Trajectory, kin: ArmKinematics) -> tuple[float, float]:
+    """Peak TCP speed and acceleration along a sampled segment."""
+    tcp = np.array([kin.forward(q).position for q in segment.q])
+    dt = np.diff(segment.times)
+    velocity = np.diff(tcp, axis=0) / dt[:, None]
+    speed = float(np.max(np.linalg.norm(velocity, axis=1), initial=0.0))
+    if len(velocity) < 2:
+        return speed, 0.0
+    acceleration = np.diff(velocity, axis=0) / dt[1:, None]
+    return speed, float(np.max(np.linalg.norm(acceleration, axis=1)))
+
+
 def joint_trajectory(waypoints: Sequence[FloatArray], limits: MotionLimits,
-                     dt: float, label: str = "joint") -> Trajectory:
-    """Rest-to-rest straight joint-space segments through ``waypoints``."""
+                     dt: float, label: str = "joint",
+                     kin: ArmKinematics | None = None) -> Trajectory:
+    """Rest-to-rest straight joint-space segments through ``waypoints``.
+
+    With ``kin``, each segment is also slowed until the TCP stays within the
+    linear speed and acceleration limits: joint limits alone allowed TCP
+    speeds of 0.8 m/s on long swings, and a held part slipped up to 8.6 mm
+    in the grasp while the same grasp held still to within 0.05 mm.
+    """
     if len(waypoints) < 2:
         raise ValueError("a joint trajectory needs at least two waypoints")
     result: Trajectory | None = None
     for index in range(len(waypoints) - 1):
         path = np.vstack((waypoints[index], waypoints[index + 1])).astype(float)
         path_s = np.array((0.0, 1.0))
-        segment = _sample(path, path_s, _duration(path, path_s, limits), dt,
-                          f"{label}[{index}]")
+        duration = _duration(path, path_s, limits)
+        segment = _sample(path, path_s, duration, dt, f"{label}[{index}]")
+        if kin is not None:
+            speed, acceleration = _tcp_peaks(segment, kin)
+            scale = max(1.0, speed / limits.max_tcp_speed_m_s,
+                        math.sqrt(acceleration / limits.max_tcp_acceleration_m_s2))
+            if scale > 1.0:  # min-jerk: speed ~ 1/T, acceleration ~ 1/T^2
+                segment = _sample(path, path_s, duration * scale * 1.01, dt,
+                                  f"{label}[{index}]")
         result = segment if result is None else result.then(segment)
     assert result is not None
     return result

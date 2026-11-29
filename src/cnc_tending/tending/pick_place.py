@@ -144,7 +144,7 @@ class PickAndPlace:
         robot.checker.set_scene(self.data.qpos)
         context = MotionContext(finger_opening_m=0.04)
         try:
-            trajectory = robot.planner.joint_move(robot.arm.q, np.array(HOME_POSTURE),
+            trajectory = robot.planner.joint_route(robot.arm.q, np.array(HOME_POSTURE),
                                                   context, "return home")
         except MotionError as error:
             start = float(self.data.time)

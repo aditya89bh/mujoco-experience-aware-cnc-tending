@@ -65,7 +65,8 @@ def test_slip_during_lift_is_detected() -> None:
     # External disturbance well above the 2 x 20 N x 0.8 friction capacity.
     data.xfrc_applied[model.body("raw_workpiece").id, 2] = -60.0
     result = robot.lift()
-    assert not result.ok and "slipped" in result.reason
+    assert not result.ok
+    assert "slipped" in result.reason or "lost two-finger contact" in result.reason
 
 
 def test_fingers_pushing_the_part_are_detected() -> None:

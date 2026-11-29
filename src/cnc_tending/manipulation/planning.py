@@ -9,7 +9,7 @@ the reason.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -24,6 +24,7 @@ from cnc_tending.manipulation.trajectory import (
 from cnc_tending.robot.collision import AllowedPairs, CollisionChecker, HeldObject
 from cnc_tending.robot.ik import IKSolver
 from cnc_tending.robot.kinematics import FloatArray, Pose
+from cnc_tending.robot.rrt import RRTSettings, rrt_connect
 
 
 class MotionError(RuntimeError):
@@ -38,6 +39,7 @@ class MotionContext:
     finger_opening_m: float | None = None
     allowed: AllowedPairs | None = None
     clearance_m: float = 0.01
+    limits: MotionLimits | None = None  # overrides the planner's limits
 
 
 class MotionPlanner:
@@ -74,7 +76,8 @@ class MotionPlanner:
         return best.q
 
     def _checked(self, trajectory: Trajectory, context: MotionContext) -> Trajectory:
-        check = validate(trajectory, self.checker, self.limits, self.solver.kin.lower,
+        limits = context.limits or self.limits
+        check = validate(trajectory, self.checker, limits, self.solver.kin.lower,
                          self.solver.kin.upper, context.clearance_m,
                          held=context.held, finger_opening_m=context.finger_opening_m,
                          allowed=context.allowed)
@@ -85,13 +88,45 @@ class MotionPlanner:
     def joint_move(self, start: FloatArray, goal: FloatArray, context: MotionContext,
                    label: str = "joint move") -> Trajectory:
         return self._checked(
-            joint_trajectory([start, goal], self.limits, self.dt, label), context)
+            joint_trajectory([start, goal], context.limits or self.limits, self.dt,
+                             label,
+                             self.solver.kin), context)
 
     def linear_move(self, start: FloatArray, goal: Pose, context: MotionContext,
                     label: str = "linear move") -> Trajectory:
         try:
-            trajectory = cartesian_trajectory(self.solver, start, goal, self.limits,
+            trajectory = cartesian_trajectory(self.solver, start, goal,
+                                              context.limits or self.limits,
                                               self.dt, label)
         except TrajectoryError as error:
             raise MotionError(str(error)) from error
         return self._checked(trajectory, context)
+
+    def joint_route(self, start: FloatArray, goal: FloatArray, context: MotionContext,
+                    label: str = "joint route",
+                    rrt: RRTSettings | None = None) -> Trajectory:
+        """A straight joint move if it validates, otherwise a seeded RRT-Connect
+        path (shortcut-smoothed) through rest-to-rest waypoints."""
+        try:
+            return self.joint_move(start, goal, context, label)
+        except MotionError as direct:
+            reason = str(direct)
+
+        # A 2 mm margin over the requested clearance: RRT edges are checked
+        # at 0.02 rad, the final trajectory at 0.01 rad, and an edge that
+        # only just clears could otherwise fail the final validation.
+        margin = replace(context, clearance_m=context.clearance_m + 0.002)
+
+        def valid(q: FloatArray) -> bool:
+            return bool(np.all(q >= self.solver.kin.lower)
+                        and np.all(q <= self.solver.kin.upper)
+                        and self._clear(q, margin))
+
+        path = rrt_connect(np.asarray(start, float), np.asarray(goal, float),
+                           self.solver.kin.lower, self.solver.kin.upper, valid,
+                           np.random.default_rng(self.rng_seed), rrt)
+        if path is None:
+            raise MotionError(f"{label}: no route found (direct move: {reason})")
+        limits = context.limits or self.limits
+        return self._checked(joint_trajectory(path, limits, self.dt, label,
+                                              self.solver.kin), context)

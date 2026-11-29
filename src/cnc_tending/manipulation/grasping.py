@@ -13,6 +13,7 @@ commands.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import mujoco
@@ -22,7 +23,7 @@ from cnc_tending.environment.builder import model_config
 from cnc_tending.manipulation.execution import ArmController, ExecutionResult
 from cnc_tending.manipulation.gripper import Gripper
 from cnc_tending.manipulation.planning import MotionContext, MotionError, MotionPlanner
-from cnc_tending.manipulation.trajectory import MotionLimits, Trajectory
+from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits, Trajectory
 from cnc_tending.robot.collision import (
     AllowedPairs,
     CollisionChecker,
@@ -33,6 +34,10 @@ from cnc_tending.robot.kinematics import FloatArray, Pose
 
 PART = "raw_workpiece"
 FINGER_PAIRS = (("left_finger", PART), ("right_finger", PART))
+# Gripping a part's top places the hand within about 8 mm of it by design, so
+# near-part motions treat the hand like the fingers. Part displacement is
+# verified separately (align push check, release and stability checks).
+NEAR_PART_PAIRS = FINGER_PAIRS + (("hand", PART),)
 
 
 def _down(closing: FloatArray) -> FloatArray:
@@ -42,6 +47,16 @@ def _down(closing: FloatArray) -> FloatArray:
     return np.column_stack((np.cross(y, z), y, z))
 
 
+def tilted_down(closing: FloatArray, degrees: float) -> FloatArray:
+    """``_down`` rotated about world x (the closing axis of x-closing grasps):
+    the pads stay flat on the part's x faces while the wrist leans toward the
+    machine door (-y). Phase 3.2 reachability found vise loading feasible for
+    all parts only with the 30-degree tilt."""
+    angle = np.radians(degrees)
+    c, s = float(np.cos(angle)), float(np.sin(angle))
+    return np.array([[1.0, 0, 0], [0, c, -s], [0, s, c]]) @ _down(closing)
+
+
 @dataclass(frozen=True)
 class GraspSettings:
     engagement_m: float = 0.015  # TCP depth below the part's top face
@@ -49,7 +64,10 @@ class GraspSettings:
     lift_height_m: float = 0.10
     min_force_fraction: float = 0.5
     width_tolerance_m: float = 0.004
-    max_slip_m: float = 0.003
+    # Measured in-hand motion in the tilted machine-loading grasp is up to
+    # 2.3 mm (cylinder); 5 mm leaves margin while still flagging a slipping
+    # grasp. Loss of two-finger contact is checked separately at every step.
+    max_slip_m: float = 0.005
     max_align_push_m: float = 0.002
     drop_height_m: float = 0.002
     release_settle_s: float = 0.5
@@ -131,10 +149,16 @@ class Manipulator:
         reference = self.part_in_tcp()
         observer = None
         if slip:
+            lost_steps = [0]
+
             def observer() -> str | None:
                 moved = float(np.linalg.norm(self.part_in_tcp() - reference))
                 if moved > self.settings.max_slip_m:
                     return f"part slipped {moved * 1e3:.1f} mm in the grasp"
+                # Sustained loss (50 ms), not single-step contact chatter.
+                lost_steps[0] = 0 if self.gripper.contact().both else lost_steps[0] + 1
+                if lost_steps[0] >= 25:
+                    return "lost two-finger contact with the part"
                 return None
         result: ExecutionResult = self.arm.execute(
             trajectory, allowed=allowed, monitor_workpiece=monitor_part,
@@ -146,10 +170,12 @@ class Manipulator:
         return self._stage(name, result.succeeded, result.reason, start, **metrics)
 
     def _held_context(self, *supports: str) -> MotionContext:
-        pairs = FINGER_PAIRS + tuple((PART, s) for s in supports)
+        # The hand holding the part moves rigidly with it: like the fingers,
+        # it is part of the grasp rather than an obstacle needing clearance.
+        pairs = NEAR_PART_PAIRS + tuple((PART, s) for s in supports)
         return MotionContext(held=self.held,
                              finger_opening_m=self.gripper.separation_m / 2,
-                             allowed=AllowedPairs.of(*pairs))
+                             allowed=AllowedPairs.of(*pairs), limits=HELD_LIMITS)
 
     def _grasp_pose(self, part: FloatArray, rotation: FloatArray) -> Pose:
         top = part[2] + self.part_extents()[2] / 2
@@ -166,8 +192,9 @@ class Manipulator:
                            f"fingers opened only to {separation * 1e3:.1f} mm",
                            start, separation_m=separation)
 
-    def approach(self) -> StageResult:
-        """Move above the part with the fingers across its narrower side."""
+    def approach(self, rotations: Sequence[FloatArray] | None = None) -> StageResult:
+        """Move above the part. By default the fingers close across the part's
+        narrower side, vertically; ``rotations`` gives explicit candidates."""
         start = float(self.data.time)
         self.checker.set_scene(self.data.qpos)
         extents = self.part_extents()
@@ -176,8 +203,9 @@ class Manipulator:
         part = self.part_pose().position
         free = MotionContext(finger_opening_m=0.04)
         failures = []
-        for closing in (axis, -axis):
-            rotation = _down(closing)
+        candidates = rotations if rotations is not None else (_down(axis),
+                                                              _down(-axis))
+        for rotation in candidates:
             above = self._grasp_pose(part, rotation)
             above = Pose(above.position + (0, 0, self.settings.approach_height_m),
                          rotation)
@@ -199,13 +227,13 @@ class Manipulator:
         assert self.grasp_rotation is not None
         before = self.part_pose().position
         context = MotionContext(finger_opening_m=0.04,
-                                allowed=AllowedPairs.of(*FINGER_PAIRS))
+                                allowed=AllowedPairs.of(*NEAR_PART_PAIRS))
         self.checker.set_scene(self.data.qpos)
         goal = self._grasp_pose(before, self.grasp_rotation)
         result = self._execute(
             "align", lambda: self.planner.linear_move(self.arm.q, goal, context,
                                                       "align"),
-            AllowedPairs.of(*FINGER_PAIRS))
+            AllowedPairs.of(*NEAR_PART_PAIRS))
         pushed = float(np.linalg.norm(self.part_pose().position - before))
         if pushed > self.settings.max_align_push_m:
             reason = f"fingers pushed the part {pushed * 1e3:.1f} mm"
@@ -281,6 +309,19 @@ class Manipulator:
         return self._execute("transport", build, context.allowed or AllowedPairs(),
                              monitor_part=True, slip=True)
 
+    def refresh_held(self) -> None:
+        """Re-measure the part's pose in the hand (simulator-state observation).
+
+        The tilted grasp lets the part shift up to about 2.5 mm in the hand
+        during transfers, so placements use the measured pose instead of the
+        pose recorded at grasp time.
+        """
+        if self.held is None:
+            return
+        rotation = self.data.site_xmat[self._tcp].reshape(3, 3)
+        self.held = HeldObject(Pose(self.part_in_tcp(),
+                                    rotation.T @ self.part_pose().rotation))
+
     def _place_tcp(self, part_target: FloatArray) -> Pose:
         assert self.held is not None
         rotation = self.arm.kin.forward(self.arm.q).rotation
@@ -289,6 +330,7 @@ class Manipulator:
 
     def place(self, part_target: FloatArray, support: str) -> StageResult:
         """Lower the part until it is ``drop_height_m`` above ``part_target``."""
+        self.refresh_held()
         context = self._held_context(support)
         self.checker.set_scene(self.data.qpos)
         target = np.array(part_target) + (0, 0, self.settings.drop_height_m)
@@ -321,10 +363,43 @@ class Manipulator:
                                f"({speed * 1e3:.1f} mm/s)", start, **metrics)
         return self._stage("release", True, "ok", start, **metrics)
 
+    def _context(self, supports: Sequence[str]) -> MotionContext:
+        if self.held is not None:
+            return self._held_context(*supports)
+        return MotionContext(finger_opening_m=0.04,
+                             allowed=AllowedPairs.of(*NEAR_PART_PAIRS))
+
+    def move_to(self, pose: Pose, label: str,
+                supports: Sequence[str] = ()) -> StageResult:
+        """Joint-space move to the clear IK solution nearest the current one."""
+        context = self._context(supports)
+        self.checker.set_scene(self.data.qpos)
+
+        def build() -> Trajectory:
+            goal = self.planner.configuration(pose, self.arm.q, context)
+            return self.planner.joint_move(self.arm.q, goal, context, label)
+
+        return self._execute(label, build, context.allowed or AllowedPairs(),
+                             monitor_part=self.held is not None,
+                             slip=self.held is not None)
+
+    def move_linear(self, pose: Pose, label: str,
+                    supports: Sequence[str] = ()) -> StageResult:
+        """Straight TCP line to ``pose``, carrying the part if one is held."""
+        context = self._context(supports)
+        self.checker.set_scene(self.data.qpos)
+        return self._execute(
+            label, lambda: self.planner.linear_move(self.arm.q, pose, context, label),
+            context.allowed or AllowedPairs(), monitor_part=self.held is not None,
+            slip=self.held is not None)
+
+    def tcp_pose(self) -> Pose:
+        return self.arm.kin.forward(self.arm.q)
+
     def retreat(self) -> StageResult:
         """Move the open gripper straight up, clear of the released part."""
         context = MotionContext(finger_opening_m=0.04,
-                                allowed=AllowedPairs.of(*FINGER_PAIRS))
+                                allowed=AllowedPairs.of(*NEAR_PART_PAIRS))
         self.checker.set_scene(self.data.qpos)
         tcp = self.arm.kin.forward(self.arm.q)
         goal = Pose(tcp.position + (0, 0, self.settings.approach_height_m),
@@ -332,4 +407,4 @@ class Manipulator:
         return self._execute(
             "retreat", lambda: self.planner.linear_move(self.arm.q, goal, context,
                                                         "retreat"),
-            AllowedPairs.of(*FINGER_PAIRS))
+            AllowedPairs.of(*NEAR_PART_PAIRS))
