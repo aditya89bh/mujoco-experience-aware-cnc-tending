@@ -9,7 +9,11 @@ description = "Research workcell foundation for experience-aware CNC tending"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-dependencies = ["mujoco==4.0.1", "numpy==2.5.5"]
+dependencies = [
+  "mujoco==4.0.1",
+  "numpy==2.4.6; python_version < '3.12'",
+  "numpy==2.5.5; python_version >= '3.12'",
+]
 
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "ruff==0.17.6", "mypy==2.4.1"]
