@@ -42,7 +42,8 @@ def load_config(path: Path) -> WorkcellConfig:
         raise ValueError("workpiece and fixture must be JSON objects")
     wp_allowed = {"shape", "dimensions_m", "mass_kg", "friction", "initial_position_m",
                   "initial_quaternion", "material"}
-    fx_allowed = {"offset_m", "jaw_friction"}
+    fx_allowed = {"offset_m", "jaw_friction", "clamp_force_n",
+                  "jaw_closing_speed_m_s"}
     if set(workpiece_raw) - wp_allowed or set(fixture_raw) - fx_allowed:
         raise ValueError("unknown workpiece or fixture key")
     wp: dict[str, Any] = dict(workpiece_raw)

@@ -112,6 +112,12 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
             "friction", _values((config.fixture.jaw_friction, 0.1, 0.01))
         )
 
+    clamp = config.fixture.clamp_force_n
+    _named(root, "general", "jaw_position").set(
+        "forcerange", _values((-clamp, clamp)))
+    _named(root, "joint", "jaw_slide").set(
+        "damping", _values((clamp / config.fixture.jaw_closing_speed_m_s,)))
+
     assets = {
         "franka/assets/" + item.attrib["file"]: resources.joinpath(
             "franka/assets", item.attrib["file"]

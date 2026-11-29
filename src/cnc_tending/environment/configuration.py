@@ -64,11 +64,27 @@ class WorkpieceConfig:
 
 @dataclass(frozen=True)
 class FixtureConfig:
+    """Vise placement and clamp behaviour.
+
+    ``clamp_force_n`` is the actuator force limit; the jaw servo saturates at
+    this value once a part blocks it, so the measured jaw contact force equals
+    it at rest. ``jaw_closing_speed_m_s`` sets the free-travel speed through
+    jaw damping (damping = force / speed), which prevents the jaw from striking
+    the part at high speed.
+    """
+
     offset_m: tuple[float, float] = (0.0, 0.0)
     jaw_friction: float = 0.8
+    clamp_force_n: float = 200.0
+    jaw_closing_speed_m_s: float = 0.02
 
     def __post_init__(self) -> None:
-        _finite((*self.offset_m, self.jaw_friction), "fixture values")
+        _finite((*self.offset_m, self.jaw_friction, self.clamp_force_n,
+                 self.jaw_closing_speed_m_s), "fixture values")
+        if not 50.0 <= self.clamp_force_n <= 500.0:
+            raise ValueError("clamp force outside validated range [50, 500] N")
+        if not 0.005 <= self.jaw_closing_speed_m_s <= 0.1:
+            raise ValueError("jaw closing speed outside [0.005, 0.1] m/s")
         if any(abs(v) > 0.03 for v in self.offset_m):
             raise ValueError("fixture offset exceeds validated range")
         if self.jaw_friction <= 0:

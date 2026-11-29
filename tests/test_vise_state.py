@@ -66,11 +66,7 @@ def test_empty_vise_transitions_open_moving_closed_empty_and_back() -> None:
     reset(model, data)
     assert vise_state(model, data) is ViseState.OPEN
     command_jaw(model, data, 0.06)
-    # The Phase 2 jaw servo is underdamped and rings across the closed band
-    # before settling, so only the order and the settled state are asserted.
-    states = _states(model, data, 3000)
-    assert states[:3] == ["open", "moving", "closed_empty"]
-    assert states[-1] == "closed_empty"
+    assert _states(model, data, 3000) == ["open", "moving", "closed_empty"]
     command_jaw(model, data, 0.0)
     assert _states(model, data, 3000) == ["closed_empty", "moving", "open"]
 

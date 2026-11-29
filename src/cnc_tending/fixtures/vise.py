@@ -14,7 +14,7 @@ FIXED_JAW_GEOM = "vise_fixed_jaw"
 FIXTURE_BASE_GEOM = "fixture_base"
 OPEN_LIMIT_M = 0.005
 CLOSED_TOLERANCE_M = 0.002
-MIN_CLAMP_FORCE_N = 0.5
+CLAMP_FORCE_FRACTION = 0.5
 
 
 class ViseState(StrEnum):
@@ -61,6 +61,12 @@ def fixture_contact_forces(
     return FixtureContactForces(**forces)
 
 
+def clamp_threshold_n(model: mujoco.MjModel) -> float:
+    """Minimum measured force per jaw for CLAMPED: half the actuator limit."""
+    limit = float(model.actuator_forcerange[model.actuator("jaw_position").id, 1])
+    return CLAMP_FORCE_FRACTION * limit
+
+
 def command_jaw(model: mujoco.MjModel, data: mujoco.MjData, target_m: float) -> None:
     """Set a bounded jaw target. This is not a machining safety interlock."""
     joint = model.joint("jaw_slide")
@@ -73,13 +79,14 @@ def command_jaw(model: mujoco.MjModel, data: mujoco.MjData, target_m: float) -> 
 def vise_state(model: mujoco.MjModel, data: mujoco.MjData) -> ViseState:
     """Classify the vise from measured jaw contacts and jaw position.
 
-    CLAMPED: both jaws press the workpiece with at least the clamp threshold.
+    CLAMPED: both jaws press the workpiece with at least half the configured
+    clamp force, measured from contacts rather than from the actuator.
     CLOSED_EMPTY: the jaw is at its closed stop and touches no workpiece geom.
     OPEN: the jaw is within the open band and the part is not clamped.
     MOVING: any other intermediate condition, including partial contact.
     """
     forces = fixture_contact_forces(model, data)
-    if min(forces.movable_jaw, forces.fixed_jaw) >= MIN_CLAMP_FORCE_N:
+    if min(forces.movable_jaw, forces.fixed_jaw) >= clamp_threshold_n(model):
         return ViseState.CLAMPED
     joint = model.joint("jaw_slide")
     position = float(data.qpos[joint.qposadr[0]])
