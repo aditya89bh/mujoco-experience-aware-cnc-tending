@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from importlib.resources import files
 from pathlib import Path
 
 import mujoco
@@ -13,11 +12,6 @@ from cnc_tending.environment.builder import build_model
 from cnc_tending.environment.configuration import WorkcellConfig
 from cnc_tending.environment.io import load_config
 from cnc_tending.environment.reset import reset
-
-
-def scene_path() -> Path:
-    """Return the package-owned MJCF scene."""
-    return Path(str(files("cnc_tending.models").joinpath("workcell.xml")))
 
 
 def run(steps: int = 500, config: WorkcellConfig | None = None) -> dict[str, object]:

@@ -1,8 +1,9 @@
-"""Load a reproducible workcell configuration from JSON."""
+"""Load, serialise and compare reproducible workcell configurations."""
 
 from __future__ import annotations
 
 import json
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +30,21 @@ def _tuple(value: Any, length: int, name: str) -> tuple[float, ...]:
 
 def load_config(path: Path) -> WorkcellConfig:
     """Parse known keys only; reject typos and invalid physical values."""
-    raw = json.loads(path.read_text())
+    return config_from_dict(json.loads(path.read_text()))
+
+
+def config_to_dict(config: WorkcellConfig) -> dict[str, Any]:
+    """JSON-compatible representation accepted by ``config_from_dict``."""
+    return json.loads(json.dumps(asdict(config)))  # type: ignore[no-any-return]
+
+
+def model_affecting(config: WorkcellConfig) -> WorkcellConfig:
+    """Drop fields that only ``reset`` uses, leaving those compiled into a model."""
+    return replace(config, seed=0, spawn_jitter_m=0.0)
+
+
+def config_from_dict(raw: Any) -> WorkcellConfig:
+    """Validate a decoded JSON object into a configuration."""
     if not isinstance(raw, dict):
         raise ValueError("configuration must be a JSON object")
     allowed = {"workpiece", "fixture", "robot_base_m", "timestep_s",

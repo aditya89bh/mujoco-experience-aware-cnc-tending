@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from importlib.resources import files
 from xml.etree import ElementTree as ET
 
@@ -13,7 +14,10 @@ from cnc_tending.environment.configuration import (
     WorkcellConfig,
     WorkpieceShape,
 )
+from cnc_tending.environment.io import config_from_dict, config_to_dict
 from cnc_tending.robot.franka import TCP_OFFSET_M, TCP_SITE
+
+CONFIG_TEXT = "cnc_workcell_config"
 
 MATERIAL_COLORS: dict[Material, str] = {
     Material.ALUMINIUM: "0.82 0.56 0.22 1",
@@ -131,6 +135,13 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
     _named(root, "joint", "jaw_slide").set(
         "damping", _values((clamp / config.fixture.jaw_closing_speed_m_s,)))
 
+    # Embed the configuration so reset and experiment records can recover it.
+    custom = ET.SubElement(root, "custom")
+    ET.SubElement(custom, "text", {
+        "name": CONFIG_TEXT,
+        "data": json.dumps(config_to_dict(config), sort_keys=True),
+    })
+
     assets = {
         "franka/assets/" + item.attrib["file"]: resources.joinpath(
             "franka/assets", item.attrib["file"]
@@ -138,3 +149,13 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
         for item in panda.findall("./asset/mesh") if "file" in item.attrib
     }
     return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"), assets)
+
+
+def model_config(model: mujoco.MjModel) -> WorkcellConfig:
+    """Return the configuration a model was built from."""
+    index = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_TEXT, CONFIG_TEXT)
+    if index < 0:
+        raise ValueError("model was not built by cnc_tending.build_model")
+    start = int(model.text_adr[index])
+    raw = bytes(model.text_data[start:start + int(model.text_size[index]) - 1])
+    return config_from_dict(json.loads(raw.decode()))
