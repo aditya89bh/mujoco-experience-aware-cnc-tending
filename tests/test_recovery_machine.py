@@ -13,6 +13,7 @@ from cnc_tending.recovery.machine import (
     assess_clamp,
     retry_clamp,
     retry_door_opening,
+    wait_for_readiness,
 )
 from cnc_tending.recovery.results import ActionStatus
 from cnc_tending.tending.cycle import Stage
@@ -92,3 +93,26 @@ def test_a_door_stall_that_clears_is_recovered() -> None:
     result = retry_door_opening(c, "prepare_machine")
     assert result.status is ActionStatus.VERIFIED, result.reason
     assert c.machine.state is MachineState.READY_FOR_LOADING
+
+
+def test_waiting_for_readiness_recovers_a_temporary_fault() -> None:
+    c, injector, hooks = armed(FailureId.F15, Severity.MEDIUM)
+    enter(Stage.PREPARE_MACHINE, c, hooks)
+    assert not c.open_for_loading().ok  # refused after the machine's 2 s wait
+    result = wait_for_readiness(c, "prepare_machine")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert 2.5 < result.measurements["waited_s"] < 3.5  # the 5 s signal clears
+    assert c.machine.state is MachineState.READY_FOR_LOADING
+    injector.finish()
+
+
+def test_a_machine_that_stays_unavailable_suspends_the_task_safely() -> None:
+    c, injector, hooks = armed(FailureId.F15, Severity.HIGH)
+    enter(Stage.PREPARE_MACHINE, c, hooks)
+    assert not c.open_for_loading().ok
+    result = wait_for_readiness(c, "prepare_machine")
+    assert result.status is ActionStatus.COMPLETED
+    assert "still not ready" in result.reason
+    assert c.machine.state is MachineState.IDLE and c.machine.door_closed()
+    assert c.machine.not_ready_reason  # never overridden
+    injector.finish()

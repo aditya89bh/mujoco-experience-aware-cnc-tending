@@ -145,3 +145,38 @@ def retry_door_opening(cell: CncCell, stage: str) -> ActionResult:
     return ActionResult(RecoveryAction.RETRY_DOOR, stage, ActionStatus.COMPLETED,
                         opened.reason, start_s=start, end_s=end,
                         retry_eligible=True, measurements=measurements)
+
+
+READINESS_WAIT_S = 10.0
+
+
+def wait_for_readiness(cell: CncCell, stage: str,
+                       max_wait_s: float = READINESS_WAIT_S) -> ActionResult:
+    """Wait, holding safely, for the machine's own readiness signal to
+    clear (bounded), then request loading again. Never overrides the
+    signal. Verified when the machine is ready for loading with the door
+    open; if readiness does not return in time the task stays suspended
+    (arm holding, door closed) and the caller must escalate."""
+    start = float(cell.data.time)
+    machine, robot = cell.machine, cell.robot
+    robot.arm.hold()
+    while machine.not_ready_reason and cell.data.time - start < max_wait_s:
+        robot.arm.step()
+    waited = float(cell.data.time) - start
+    if machine.not_ready_reason:
+        return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage,
+                            ActionStatus.COMPLETED,
+                            f"machine still not ready after {waited:.1f} s: "
+                            f"{machine.not_ready_reason}", start_s=start,
+                            end_s=float(cell.data.time),
+                            measurements={"waited_s": waited})
+    opened = cell.open_for_loading()
+    end = float(cell.data.time)
+    if opened.ok and machine.state is MachineState.READY_FOR_LOADING:
+        return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage,
+                            ActionStatus.VERIFIED, "ok", start_s=start, end_s=end,
+                            resume_stage="transport_to_machine",
+                            measurements={"waited_s": waited})
+    return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage, ActionStatus.COMPLETED,
+                        opened.reason, start_s=start, end_s=end,
+                        measurements={"waited_s": waited})
