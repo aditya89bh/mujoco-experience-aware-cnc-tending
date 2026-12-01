@@ -16,6 +16,7 @@ from cnc_tending.recovery.transport import (
     GraspState,
     assess_slip,
     regrasp,
+    replan_transport,
     stabilise,
 )
 
@@ -93,3 +94,22 @@ def test_a_lost_part_is_not_chased() -> None:
     result = regrasp(c, "transport_to_machine", [])
     assert result.status is ActionStatus.ATTEMPTED
     assert "not retrievable" in result.reason
+
+
+def test_transport_is_replanned_from_the_current_state_at_reduced_speed() -> None:
+    nominal = cell()
+    assert nominal.open_for_loading().ok and all(r.ok for r in nominal.acquire())
+    base = replan_transport(nominal, "transport_to_machine")
+    assert base.status is ActionStatus.VERIFIED, base.reason
+    assert base.resume_stage == "align_with_fixture"
+    careful = cell()
+    assert careful.open_for_loading().ok and all(r.ok for r in careful.acquire())
+    assert stabilise(careful, "transport_to_machine").verified
+    slow = replan_transport(careful, "transport_to_machine")
+    assert slow.status is ActionStatus.VERIFIED, slow.reason
+    assert slow.duration_s > 1.3 * base.duration_s
+
+
+def test_replanning_needs_a_held_part() -> None:
+    result = replan_transport(cell(), "transport_to_machine")
+    assert result.status is ActionStatus.ATTEMPTED

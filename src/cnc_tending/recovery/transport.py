@@ -192,3 +192,37 @@ def regrasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionResult:
                         retry_eligible=retry.retry_eligible,
                         resume_stage="verify_grasp" if retry.verified else "",
                         measurements=retry.measurements)
+
+
+def replan_transport(cell: CncCell, stage: str) -> ActionResult:
+    """Plan and execute a new carry to the machine door from the current
+    state: the in-hand pose is re-measured first, and the route is planned
+    from the arm's present configuration with RRT-Connect, the nominal
+    collision checks, and the current held-transfer limits (halved after a
+    slip). Verified when the arm is at the door with the part still held
+    securely; the task can then continue with the fixture alignment."""
+    start = float(cell.data.time)
+    robot = cell.robot
+    if not robot.gripper.contact().both or robot.held is None:
+        return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.ATTEMPTED,
+                            "no part held to carry", start_s=start, end_s=start)
+    robot.refresh_held()
+    route = cell._route_to_door(True, robot.tcp_pose().rotation)
+    end = float(cell.data.time)
+    if not route.ok:
+        robot.arm.hold()
+        status = ActionStatus.ATTEMPTED if route.reason.startswith("planning") \
+            else ActionStatus.COMPLETED
+        return ActionResult(RecoveryAction.REPLAN, stage, status,
+                            f"{route.stage}: {route.reason}", start_s=start, end_s=end,
+                            retry_eligible=status is ActionStatus.COMPLETED)
+    assessment = assess_slip(cell)
+    measurements = {k: v for k, v in assessment.to_measurements().items()
+                    if math.isfinite(v)}
+    if assessment.state is not GraspState.SECURE:
+        return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.COMPLETED,
+                            f"arrived with the part {assessment.state.value}",
+                            start_s=start, end_s=end, measurements=measurements)
+    return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.VERIFIED, "ok",
+                        start_s=start, end_s=end, resume_stage="align_with_fixture",
+                        measurements=measurements)
