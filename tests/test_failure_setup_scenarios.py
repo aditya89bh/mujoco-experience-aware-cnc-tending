@@ -66,3 +66,22 @@ def test_f02_rotates_the_part_about_z_in_place(part: str) -> None:
 def test_f02_is_rejected_for_the_rotationally_symmetric_cylinder() -> None:
     with pytest.raises(ValueError, match="cylinder"):
         armed(FailureId.F02, Severity.LOW, "cylinder")
+
+
+def test_f03_moves_tray_and_part_together_and_restores_the_tray() -> None:
+    nominal = cell()
+    tray = nominal.model.geom("input_tray").id
+    c, injector, _ = armed(FailureId.F03, Severity.MEDIUM, direction_deg=180.0)
+    expected = np.array((-0.03, 0.0))
+    assert np.allclose(c.data.geom_xpos[tray][:2] - nominal.data.geom_xpos[tray][:2],
+                       expected, atol=1e-9)
+    assert np.allclose(_part_xy(c) - _part_xy(nominal), expected, atol=1e-9)
+    for _ in range(200):  # the part rests on the moved tray
+        c.robot.arm.step()
+    assert np.allclose(_part_xy(c) - _part_xy(nominal), expected, atol=1e-4)
+    assert c.robot.touching("input_tray")
+    # The controller's planning model keeps the designed tray position.
+    assert np.allclose(c.robot.checker.model.geom_pos[tray],
+                       nominal.model.geom_pos[tray])
+    injector.finish()
+    assert np.array_equal(c.model.geom_pos[tray], nominal.model.geom_pos[tray])

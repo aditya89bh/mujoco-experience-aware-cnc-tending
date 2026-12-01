@@ -76,3 +76,35 @@ class PartOrientation(Injection):
             yaw_deg=math.degrees(yaw_of(part_pose(ctx)[1])))
         self.record.consequences.append(
             f"part starts rotated {self.parameters['yaw_deg']:.1f} deg about z")
+
+
+TRAY_GEOM = "input_tray"
+
+
+class TrayDisplacement(Injection):
+    """F03: the input tray, with the part on it, sits away from its
+    designed position.
+
+    The live model's tray geom moves (a restorable override) and the part
+    is placed at rest on it at the same offset. The controller's planning
+    model keeps the designed tray position: its static world map is stale,
+    as it would be after a tray was set down in the wrong place.
+    """
+
+    def activate(self, ctx: InjectionContext) -> None:
+        angle = direction_rad(self, ctx)
+        distance = self.parameters["displacement_m"]
+        shift = distance * np.array((math.cos(angle), math.sin(angle), 0.0))
+        model = ctx.cell.model
+        tray = model.geom(TRAY_GEOM).id
+        ctx.physics.override("geom_pos", TRAY_GEOM, tuple(model.geom_pos[tray] + shift))
+        position, quaternion = part_pose(ctx)
+        ctx.physics.place_free_body(PART_JOINT, tuple(position + shift),
+                                    tuple(quaternion))
+        self.record.measurements.update(
+            shift_x_m=float(shift[0]), shift_y_m=float(shift[1]),
+            tray_x_m=float(ctx.cell.data.geom_xpos[tray][0]),
+            tray_y_m=float(ctx.cell.data.geom_xpos[tray][1]))
+        self.record.consequences.append(
+            f"input tray and part start {distance * 1e3:.1f} mm from their "
+            "designed position; the planning model is not updated")
