@@ -49,6 +49,18 @@ def _home(cell: CncCell, label: str) -> StageResult:
                           monitor_part=held, slip=held)
 
 
+NEAR_PART_M = 0.1
+
+
+def _near_part(cell: CncCell) -> bool:
+    """The TCP is within the approach height above the part's top."""
+    robot = cell.robot
+    top = robot.part_pose().position[2] + robot.part_extents()[2] / 2
+    tcp = robot.tcp_pose().position
+    horizontal = float(np.linalg.norm(tcp[:2] - robot.part_pose().position[:2]))
+    return horizontal < NEAR_PART_M and tcp[2] - top < robot.settings.approach_height_m
+
+
 def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
             ) -> ActionResult:
     """Withdraw to the home posture: out of the machine first (up to the
@@ -74,6 +86,10 @@ def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
             via = cell.door_via(rotation)
             via.position[2] = height
             steps.append(robot.move_linear(via, "retreat_exit"))
+    elif not holding and _near_part(cell):
+        # Down beside a part it is not holding: lift the open gripper
+        # straight up first, so the route home cannot drag through the part.
+        steps.append(robot.retreat())
     if not steps or steps[-1].ok:
         steps.append(_home(cell, "retreat_home"))
     end = float(cell.data.time)

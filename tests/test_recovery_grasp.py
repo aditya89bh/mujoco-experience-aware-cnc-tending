@@ -3,6 +3,7 @@
 import math
 from dataclasses import replace
 
+import mujoco
 import numpy as np
 from failure_helpers import armed, cell
 
@@ -108,15 +109,19 @@ def test_missed_grasp_recovery_with_a_new_grasp() -> None:
 
 
 def test_a_part_knocked_onto_its_side_is_not_grasped_for_seating() -> None:
-    # The fixed grasp on a billet yawed 45 degrees (F02 high) knocks it over.
-    c, injector, hooks = armed(FailureId.F02, Severity.HIGH)
-    assert not all(r.ok for r in c.acquire())
+    c = cell()
+    adr = c.model.joint("workpiece_free").qposadr[0]
+    # Test setup: the billet lies on a side face (90 deg about x) on the tray.
+    c.data.qpos[adr + 3:adr + 7] = (math.cos(math.pi / 4), math.sin(math.pi / 4),
+                                    0.0, 0.0)
+    mujoco.mj_forward(c.model, c.data)
+    for _ in range(300):
+        c.robot.arm.step()
+    candidates = grasp_candidates(c, estimate_part(c))
+    assert all(any("not upright" in r for r in k.reasons) for k in candidates)
     result = retry_grasp(c, "acquire_workpiece", [])
     assert result.status is ActionStatus.ATTEMPTED
     assert "no untried valid grasp" in result.reason
-    candidates = grasp_candidates(c, estimate_part(c))
-    assert all(any("not upright" in r for r in k.reasons) for k in candidates)
-    injector.finish()
 
 
 def test_a_retry_never_repeats_a_failed_grasp_on_an_unmoved_part() -> None:
