@@ -67,3 +67,40 @@ def reobserve(cell: CncCell, stage: str,
     return ActionResult(RecoveryAction.REOBSERVE, stage, status, reason,
                         start_s=start, end_s=float(cell.data.time),
                         measurements=estimate.to_measurements())
+
+
+def _wrap(angle: float, period: float) -> float:
+    """``angle`` reduced to (-period/2, period/2]."""
+    reduced = math.remainder(angle, period)
+    return period / 2 if math.isclose(reduced, -period / 2) else reduced
+
+
+def yaw_period(shape: str) -> float | None:
+    """The part's yaw symmetry for grasping and seating: the square billet
+    repeats every 90 degrees, the cylinder is rotationally symmetric (None)
+    and the irregular part (lobe on one side) only every 360 degrees."""
+    return {"billet": math.pi / 2, "cylinder": None}.get(shape, 2 * math.pi)
+
+
+def grasp_yaw_offset(cell: CncCell, estimate: PartEstimate) -> float:
+    """How far to turn the nominal grasp about the vertical so the fingers
+    close across the part's faces as it actually lies: the observed yaw
+    relative to the designed orientation, reduced by the part's symmetry."""
+    period = yaw_period(cell.robot.config.workpiece.shape.value)
+    if period is None:
+        return 0.0
+    expected = math.atan2(cell.expected_rotation[1, 0], cell.expected_rotation[0, 0])
+    return _wrap(estimate.yaw_rad - expected, period)
+
+
+def turned(rotation: np.ndarray, yaw: float) -> np.ndarray:
+    c, s = math.cos(yaw), math.sin(yaw)
+    turn = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    return np.asarray(turn @ rotation, dtype=float)
+
+
+def oriented_grasp_rotations(cell: CncCell, estimate: PartEstimate
+                             ) -> tuple[np.ndarray, ...]:
+    """The nominal tilted grasp rotations turned by the part's yaw offset."""
+    offset = grasp_yaw_offset(cell, estimate)
+    return tuple(turned(r, offset) for r in cell.grasp_rotations)

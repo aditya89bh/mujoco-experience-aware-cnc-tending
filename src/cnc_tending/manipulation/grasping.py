@@ -250,8 +250,13 @@ class Manipulator:
         assert self.grasp_rotation is not None
         self.gripper.close()
         contact = self.gripper.contact()
-        closing = np.abs(self.grasp_rotation[:, 1])
-        expected = float(closing @ self.part_extents())
+        # Width the parallel fingers measure: the part's projection on the
+        # closing direction, from its own dimensions in its own frame (for
+        # a closing direction along a world axis this equals the world
+        # extent along it).
+        closing = self.part_pose().rotation.T @ self.grasp_rotation[:, 1]
+        expected = float(np.abs(closing) @ np.asarray(
+            self.config.workpiece.dimensions_m, dtype=float))
         minimum = self.settings.min_force_fraction * self.config.gripper.force_n
         metrics = {"left_force_n": contact.left_force_n,
                    "right_force_n": contact.right_force_n,
