@@ -15,6 +15,7 @@ from cnc_tending.recovery.transport import (
     CAREFUL_LIMITS,
     GraspState,
     assess_slip,
+    regrasp,
     stabilise,
 )
 
@@ -58,3 +59,37 @@ def test_a_part_that_falls_out_is_not_stabilised() -> None:
     assert assess_slip(c).state is GraspState.LOST_ON_SUPPORT
     assert c.robot.held is None
     injector.finish()
+
+
+def test_a_part_dropped_back_on_the_tray_is_regrasped() -> None:
+    config = FailureScenarioConfig(FailureId.F06, Severity.HIGH)
+    c = cell()
+    injector = FailureInjector([plan(config, "billet")])
+    hooks = injector.attach(c, "billet", 0)
+    assert all(r.ok for r in load(c, hooks, until="lift"))
+    assert not all(r.ok for r in c.enter_machine())
+    assert not stabilise(c, "transport_to_machine").verified
+    result = regrasp(c, "transport_to_machine", [])
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert result.resume_stage == "verify_grasp"
+    assert assess_slip(c).state is GraspState.SECURE
+    injector.finish()
+
+
+def test_a_shifted_part_is_set_down_and_regrasped() -> None:
+    c = cell()
+    assert all(r.ok for r in c.acquire())
+    result = regrasp(c, "transport_to_machine", [])
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert c.robot.gripper.contact().both and not c.robot.touching("input_tray")
+
+
+def test_a_lost_part_is_not_chased() -> None:
+    c = cell()
+    adr = c.model.joint("workpiece_free").qposadr[0]
+    c.data.qpos[adr:adr + 3] = (-0.1, -0.35, 0.50)  # test setup: on the bare table
+    for _ in range(300):
+        c.robot.arm.step()
+    result = regrasp(c, "transport_to_machine", [])
+    assert result.status is ActionStatus.ATTEMPTED
+    assert "not retrievable" in result.reason

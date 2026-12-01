@@ -9,13 +9,16 @@ settle, and then continues, regrasps from a support, or escalates.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
 import numpy as np
 
+from cnc_tending.manipulation.grasping import StageResult
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.recovery.actions import RecoveryAction
+from cnc_tending.recovery.grasp import TriedGrasp, retry_grasp
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import SUPPORTS
@@ -120,3 +123,72 @@ def stabilise(cell: CncCell, stage: str,
                         f"part {assessment.state.value}", start_s=start, end_s=end,
                         measurements={k: v for k, v in measurements.items()
                                       if math.isfinite(v)})
+
+
+SET_DOWN_SUPPORT = "input_tray"
+
+
+def _tray_target(cell: CncCell) -> np.ndarray:
+    """Part centre resting at the middle of the input tray."""
+    model, data = cell.model, cell.data
+    tray = model.geom(SET_DOWN_SUPPORT).id
+    centre = data.geom_xpos[tray].copy()
+    centre[2] += model.geom_size[tray][2] + cell.robot.part_extents()[2] / 2
+    return np.asarray(centre, dtype=float)
+
+
+def set_down(cell: CncCell, stage: str) -> ActionResult:
+    """Carry a part held by both fingers to the input tray and set it down
+    (planned carry, placement and release, then a vertical retreat)."""
+    start = float(cell.data.time)
+    robot = cell.robot
+    robot.refresh_held()
+    if robot.grasp_rotation is None:
+        robot.grasp_rotation = robot.tcp_pose().rotation
+    target = _tray_target(cell)
+    steps = [robot.transport(target)]
+    sequence: list[Callable[[], StageResult]] = [
+        lambda: robot.place(target, SET_DOWN_SUPPORT),
+        lambda: robot.release(SET_DOWN_SUPPORT), robot.retreat]
+    for step in sequence:
+        if not steps[-1].ok:
+            break
+        steps.append(step())
+    failed = next((s for s in steps if not s.ok), None)
+    end = float(cell.data.time)
+    if failed is not None:
+        robot.arm.hold()
+        return ActionResult(RecoveryAction.REGRASP, stage, ActionStatus.COMPLETED,
+                            f"set-down {failed.stage}: {failed.reason}",
+                            start_s=start, end_s=end)
+    return ActionResult(RecoveryAction.REGRASP, stage, ActionStatus.VERIFIED,
+                        "set down on the input tray", start_s=start, end_s=end)
+
+
+def regrasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionResult:
+    """Get a secure grasp again after a slip.
+
+    A part still held by both fingers is first set down on the input tray;
+    a part that has fallen onto a known support is picked up from there.
+    A part hanging from one finger is never released in mid-air, and a part
+    on no known support is not chased: both need escalation."""
+    start = float(cell.data.time)
+    assessment = assess_slip(cell)
+    if assessment.state is GraspState.PARTIAL:
+        return ActionResult(RecoveryAction.REGRASP, stage, ActionStatus.ATTEMPTED,
+                            "part held by one finger: will not release it in "
+                            "mid-air", start_s=start, end_s=start)
+    if assessment.state is GraspState.LOST:
+        return ActionResult(RecoveryAction.REGRASP, stage, ActionStatus.ATTEMPTED,
+                            "part on no known support: not retrievable",
+                            start_s=start, end_s=start)
+    if assessment.state in HELD_STATES:
+        placed = set_down(cell, stage)
+        if not placed.verified:
+            return placed
+    retry = retry_grasp(cell, stage, tried)
+    return ActionResult(RecoveryAction.REGRASP, stage, retry.status, retry.reason,
+                        start_s=start, end_s=retry.end_s,
+                        retry_eligible=retry.retry_eligible,
+                        resume_stage="verify_grasp" if retry.verified else "",
+                        measurements=retry.measurements)
