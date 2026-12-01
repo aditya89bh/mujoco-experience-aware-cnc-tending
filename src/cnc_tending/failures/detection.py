@@ -12,10 +12,12 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterable, Mapping
+from dataclasses import replace
 from typing import Any
 
 from cnc_tending.failures.symptoms import Symptom, SymptomKind
 from cnc_tending.manipulation.grasping import StageResult
+from cnc_tending.tending.cycle import CycleEpisode
 
 # Controller failure messages and the symptom each one evidences. A
 # message can evidence several symptoms ("tracking error ...; fingers
@@ -31,7 +33,10 @@ PATTERNS: tuple[tuple[re.Pattern[str], SymptomKind], ...] = tuple(
         (r"finger force", SymptomKind.GRASP_FORCE_LOW),
         (r"still touching its support", SymptomKind.LIFT_FAILED),
         (r"slipped", SymptomKind.IN_HAND_SLIP),
-        (r"lost two-finger contact|dropped", SymptomKind.GRASP_LOST),
+        (r"lost two-finger contact|dropped|not held by both fingers"
+         r"|grasp not verified", SymptomKind.GRASP_LOST),
+        (r"part not on ", SymptomKind.SUPPORT_MISSING),
+        (r"exceeded .* budget", SymptomKind.TIMEOUT),
     ))
 
 
@@ -55,4 +60,19 @@ def symptoms(steps: Iterable[StageResult | Mapping[str, Any]]) -> list[Symptom]:
             continue
         for kind in [kind for pattern, kind in PATTERNS if pattern.search(reason)]:
             found.append(Symptom(kind, max(time_s, 0.0), name, reason, metrics))
+    return found
+
+
+def episode_symptoms(episode: CycleEpisode) -> list[Symptom]:
+    """Symptoms from a recorded episode: every failed step, and the failed
+    stage's own verdict (entry or completion condition, budget) when no
+    step explains it. Sources read ``stage/step``."""
+    found: list[Symptom] = []
+    for stage in episode.stages:
+        from_steps = [replace(s, source=f"{stage.stage}/{s.source}")
+                      for s in symptoms(stage.steps)]
+        found += from_steps
+        if not stage.ok and not from_steps:
+            found += symptoms([{"name": stage.stage, "ok": False,
+                                "reason": stage.reason, "end_s": stage.end_s}])
     return found
