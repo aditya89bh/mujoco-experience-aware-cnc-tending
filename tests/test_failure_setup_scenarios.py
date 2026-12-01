@@ -51,3 +51,18 @@ def test_f01_part_rests_on_the_tray_and_the_controller_acquires_it() -> None:
     assert all(r.ok for r in results), [r.reason for r in results if not r.ok]
     log = injector.finish()
     assert log.injections[0].status == "completed"
+
+
+@pytest.mark.parametrize("part", ["billet", "irregular"])
+def test_f02_rotates_the_part_about_z_in_place(part: str) -> None:
+    nominal = cell(part)
+    c, injector, _ = armed(FailureId.F02, Severity.MEDIUM, part)
+    record = injector.log.injections[0]
+    turned = record.measurements["yaw_deg"] - record.measurements["nominal_yaw_deg"]
+    assert math.isclose(turned, 15.0, abs_tol=1e-6)
+    assert np.allclose(_part_xy(c), _part_xy(nominal), atol=1e-12)
+
+
+def test_f02_is_rejected_for_the_rotationally_symmetric_cylinder() -> None:
+    with pytest.raises(ValueError, match="cylinder"):
+        armed(FailureId.F02, Severity.LOW, "cylinder")

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 
+import mujoco
 import numpy as np
 
 from cnc_tending.failures.injector import Injection, InjectionContext
@@ -51,3 +52,27 @@ class PartDisplacement(Injection):
             shift_x_m=float(shift[0]), shift_y_m=float(shift[1]))
         self.record.consequences.append(
             f"part starts {distance * 1e3:.1f} mm from its nominal position")
+
+
+def yaw_of(quaternion: np.ndarray) -> float:
+    """Rotation of the part's x axis about world z (rad)."""
+    matrix = np.zeros(9)
+    mujoco.mju_quat2Mat(matrix, quaternion)
+    return math.atan2(matrix[3], matrix[0])
+
+
+class PartOrientation(Injection):
+    """F02: the raw part starts rotated about the vertical axis."""
+
+    def activate(self, ctx: InjectionContext) -> None:
+        yaw = math.radians(self.parameters["yaw_deg"])
+        position, quaternion = part_pose(ctx)
+        turn = np.array((math.cos(yaw / 2), 0.0, 0.0, math.sin(yaw / 2)))
+        rotated = np.zeros(4)
+        mujoco.mju_mulQuat(rotated, turn, quaternion)
+        ctx.physics.place_free_body(PART_JOINT, tuple(position), tuple(rotated))
+        self.record.measurements.update(
+            nominal_yaw_deg=math.degrees(yaw_of(quaternion)),
+            yaw_deg=math.degrees(yaw_of(part_pose(ctx)[1])))
+        self.record.consequences.append(
+            f"part starts rotated {self.parameters['yaw_deg']:.1f} deg about z")
