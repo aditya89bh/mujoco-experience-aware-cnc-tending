@@ -194,6 +194,15 @@ def regrasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionResult:
                         measurements=retry.measurements)
 
 
+def carry_rotation(cell: CncCell) -> np.ndarray:
+    """TCP orientation for carrying the held part: the grasp's own rotation
+    (as in nominal transport), not wherever a retreat left the wrist."""
+    robot = cell.robot
+    rotation = robot.grasp_rotation if robot.grasp_rotation is not None \
+        else robot.tcp_pose().rotation
+    return np.asarray(rotation, dtype=float)
+
+
 def replan_transport(cell: CncCell, stage: str) -> ActionResult:
     """Plan and execute a new carry to the machine door from the current
     state: the in-hand pose is re-measured first, and the route is planned
@@ -207,7 +216,7 @@ def replan_transport(cell: CncCell, stage: str) -> ActionResult:
         return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.ATTEMPTED,
                             "no part held to carry", start_s=start, end_s=start)
     robot.refresh_held()
-    route = cell._route_to_door(True, robot.tcp_pose().rotation)
+    route = cell._route_to_door(True, carry_rotation(cell))
     end = float(cell.data.time)
     if not route.ok:
         robot.arm.hold()

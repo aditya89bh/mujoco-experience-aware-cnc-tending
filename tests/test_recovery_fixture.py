@@ -9,7 +9,11 @@ from failure_helpers import armed, cell, load
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.machine.controller import MachineState
-from cnc_tending.recovery.fixture import recalibrate_fixture
+from cnc_tending.recovery.fixture import (
+    ENTRY_RAISES_M,
+    recalibrate_fixture,
+    reroute_entry,
+)
 from cnc_tending.recovery.results import ActionStatus
 
 
@@ -35,4 +39,25 @@ def test_a_moved_vise_is_measured_and_loading_succeeds(severity: Severity) -> No
     results = load(c, hooks)
     assert all(r.ok for r in results), [r.reason for r in results if not r.ok]
     assert c.machine.state is MachineState.CLAMPED
+    injector.finish()
+
+
+def test_a_blocked_entry_is_rerouted_over_the_obstacle() -> None:
+    c, injector, hooks = armed(FailureId.F08, Severity.HIGH)
+    results = load(c, hooks, until="enter_machine")
+    assert not results[-1].ok and "fault_obstacle" in results[-1].reason
+    outcome = None
+    for raise_m in ENTRY_RAISES_M:
+        outcome = reroute_entry(c, "align_with_fixture", raise_m)
+        if outcome.verified:
+            break
+    assert outcome is not None and outcome.status is ActionStatus.VERIFIED, \
+        outcome.reason if outcome else ""
+    assert outcome.resume_stage == "seat_workpiece"
+    # The obstacle is still there, untouched by recovery.
+    geom = c.model.geom("fault_obstacle").id
+    assert c.data.geom_xpos[geom][2] > 0.4
+    rest = [c.insert(), c.verify_contact(), c.release_on_fixture(),
+            c.verify_seating(), c.clamp()]
+    assert all(r.ok for r in rest), [r.reason for r in rest if not r.ok]
     injector.finish()

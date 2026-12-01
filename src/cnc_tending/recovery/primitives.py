@@ -50,6 +50,22 @@ def _home(cell: CncCell, label: str) -> StageResult:
 
 
 NEAR_PART_M = 0.1
+CLEAR_LIFT_M = 0.03
+
+
+def _part_touches_world(cell: CncCell) -> tuple[str, ...]:
+    """Names of the geoms other than the robot that the part touches."""
+    model, data, arm = cell.model, cell.data, cell.robot.arm
+    part = arm.workpiece_body
+    found = []
+    for contact in data.contact[:data.ncon]:
+        geoms = (int(contact.geom1), int(contact.geom2))
+        bodies = tuple(int(model.geom_bodyid[g]) for g in geoms)
+        if part in bodies:
+            other = geoms[1] if bodies[0] == part else geoms[0]
+            if int(model.geom_bodyid[other]) not in arm.robot_bodies:
+                found.append(model.geom(other).name)
+    return tuple(sorted(set(n for n in found if n)))
 
 
 def _near_part(cell: CncCell) -> bool:
@@ -61,14 +77,16 @@ def _near_part(cell: CncCell) -> bool:
     return horizontal < NEAR_PART_M and tcp[2] - top < robot.settings.approach_height_m
 
 
-def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
-            ) -> ActionResult:
+def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S,
+            home: bool = True) -> ActionResult:
     """Withdraw to the home posture: out of the machine first (up to the
     approach height, then out through the door), then a planned joint route
     home. A held part is carried with slip monitoring. Verified when the
     robot is clear of the machine, at home and still in control of anything
     it was holding. If no safe motion exists the result says so, and the
-    caller must escalate rather than assume retreat is possible."""
+    caller must escalate rather than assume retreat is possible. With
+    ``home=False`` it stops outside the door, keeping the wrist orientation
+    (for re-entering the machine)."""
     start = float(cell.data.time)
     robot = cell.robot
     robot.arm.hold()
@@ -78,10 +96,15 @@ def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
         rotation = robot.tcp_pose().rotation
         tcp = robot.tcp_pose().position
         height = max(float(tcp[2]), float(cell.above_seat(rotation).position[2]))
+        touching = _part_touches_world(cell) if holding else ()
+        if touching:
+            # The held part rests against something: lift it clear first,
+            # allowing only that existing contact while it separates.
+            height = max(height, float(tcp[2]) + CLEAR_LIFT_M)
         if height > tcp[2] + 1e-3:
             up = robot.tcp_pose()
             up.position[2] = height
-            steps.append(robot.move_linear(up, "retreat_lift"))
+            steps.append(robot.move_linear(up, "retreat_lift", touching))
         if not steps or steps[-1].ok:
             via = cell.door_via(rotation)
             via.position[2] = height
@@ -90,7 +113,7 @@ def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
         # Down beside a part it is not holding: lift the open gripper
         # straight up first, so the route home cannot drag through the part.
         steps.append(robot.retreat())
-    if not steps or steps[-1].ok:
+    if home and (not steps or steps[-1].ok):
         steps.append(_home(cell, "retreat_home"))
     end = float(cell.data.time)
     failed = next((s for s in steps if not s.ok), None)
@@ -104,8 +127,13 @@ def retreat(cell: CncCell, stage: str, timeout_s: float = RETREAT_TIMEOUT_S
     safety = safety_context(cell)
     at_home = float(np.max(np.abs(robot.arm.q - np.array(HOME_POSTURE))))
     problems = [p for ok, p in (
-        (safety.robot_clear_of_machine, "robot still inside the machine"),
-        (at_home <= HOME_TOLERANCE_RAD, f"{at_home:.3f} rad from home"),
+        # Going home must leave the hazard region; stopping at the door only
+        # needs the exit through it to have completed (the door waypoint is
+        # within the region's safety margin).
+        (safety.robot_clear_of_machine if home else
+         any(s.stage == "retreat_exit" for s in steps) or
+         safety.robot_clear_of_machine, "robot still inside the machine"),
+        (not home or at_home <= HOME_TOLERANCE_RAD, f"{at_home:.3f} rad from home"),
         (not holding or safety.part_control is PartControl.HELD,
          "lost the part during retreat"),
         (end - start <= timeout_s, f"took {end - start:.1f} s")) if not ok]
