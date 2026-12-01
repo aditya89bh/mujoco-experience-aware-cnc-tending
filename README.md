@@ -127,7 +127,8 @@ Phase 4 adds a failure injection framework (`cnc_tending.failures`).
   nominal controls. In Run 1 every injection activated. 60 episodes were
   tolerated, 84 detected and none missed, with no false alarms and no
   unsafe termination. Run 1 also exposed a spurious-symptom defect in 2
-  tolerated episodes, since fixed; a labelled rerun follows (see
+  tolerated episodes. After the fix, Run 2 reproduced every outcome
+  exactly with no spurious symptoms (see
   [failure injection](docs/FAILURE_INJECTION.md) and
   [failure benchmark](docs/FAILURE_BENCHMARK.md)).
 

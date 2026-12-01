@@ -72,8 +72,8 @@ milestone boundary.
 | 47 | `d3004f4` | Benchmark Run 1 |
 | extra | `1205954` | Clamped part held by both jaws counts as supported (Run 1 defect) |
 | **J** | | **Release** |
-| 49 | this commit | Documentation: framework guide, this log, README |
-| 50 | to follow | Benchmark Run 2 (post-remediation), failure videos, release validation |
+| 49 | `43efd21` | Documentation: framework guide, this log, README |
+| 50 | this commit | Benchmark Run 2 (post-remediation), failure videos, release validation |
 
 ## Deviations
 

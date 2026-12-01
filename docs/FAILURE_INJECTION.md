@@ -127,6 +127,21 @@ cnc-failures --benchmark experiments/benchmark_failures.json --workers 4 --out r
 
 For results, see [failure benchmark](FAILURE_BENCHMARK.md).
 
+## Failure videos
+
+These are real-time recordings of the billet on development seed 0,
+rendered from the live simulation with OSMesa. `videos/` is git-ignored;
+regenerate them with `MUJOCO_GL=osmesa cnc-failures --scenario ID
+--severity LEVEL --seed 0 --record videos/failure_ID_LEVEL.mp4`.
+
+| Video | What happens | Detected at |
+| --- | --- | --- |
+| `failure_F05_high.mp4` (5.9 s) | A 3 N push slides the part as the fingers descend | `acquire_workpiece` (tracking error, part pushed) |
+| `failure_F06_high.mp4` (11.7 s) | A 60 N downward load makes the part slip in the grasp | `transport_to_machine` (in-hand slip) |
+| `failure_F08_high.mp4` (35.5 s) | The held part meets the red box on the machine bed | `align_with_fixture` (unexpected contact) |
+| `failure_F13_medium.mp4` (12.1 s) | The door stalls on a block at 0.25 m | `prepare_machine` (machine fault, door) |
+| `failure_F15_medium.mp4` (10.1 s) | The machine reports low air pressure and refuses to load | `prepare_machine` (machine rejected) |
+
 ## Limitations
 
 - **Observations** are exact simulator state, with no sensor noise or

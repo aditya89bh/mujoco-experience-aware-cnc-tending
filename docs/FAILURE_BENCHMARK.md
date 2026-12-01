@@ -87,3 +87,36 @@ activation, so it does not capture these. Under its definitions the
 targets above are met. Still, 2 of 60 tolerated episodes contain a
 spurious symptom, which a recovery policy could act on. The fix and a
 labelled post-remediation rerun follow; Run 1 stays as reported.
+
+## Run 2 (post-remediation, code at `1205954`)
+
+This run uses the same pre-declared matrix after `1205954`. In clamped
+stages, the fix accepts the part as supported when both jaws hold it.
+Compact records: [`data/failure_benchmark_run2.json`](data/failure_benchmark_run2.json).
+
+| Measure | Run 1 | Run 2 |
+| --- | --- | --- |
+| Injections activated | 144/144 | 144/144 |
+| Nominal controls | 6/6 | 6/6 |
+| Verdicts (tolerated / detected / missed) | 60 / 84 / 0 | 60 / 84 / 0 |
+| False alarms before activation | 0 | 0 |
+| Tolerated episodes carrying a symptom | 2 (not measured in Run 1, counted afterwards) | 0 |
+| Unsafe terminations | 0 | 0 |
+| Detection latency | mean 16.8 s, 0.01-47.2 s | identical |
+
+**Simulation is unchanged.** All 150 episodes reproduced Run 1 exactly in
+outcome, failed stage, reason, cycle time, verdict and detection latency.
+The fix changes only detection, so the per-scenario table above holds for
+both runs.
+
+**Symptoms changed in four episodes:**
+
+- **Two tolerated episodes** (F04 low and F07 low, seed 202) lost their
+  spurious symptoms.
+- **Two detected F04 episodes** (medium and high, seed 201) each lost one
+  spurious `support_missing`. Each kept the correct first symptom: a pose
+  error, the machine's seating fault after clamping.
+
+**How to read Run 2.** It evaluates the same conditions after a fix
+motivated by Run 1, so it is not an independent held-out test. Both runs
+are reported.

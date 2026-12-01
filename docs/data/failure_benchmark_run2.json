@@ -1,0 +1,4857 @@
+{
+ "run": "Run 2 (same pre-declared matrix, post-remediation, code at 1205954)",
+ "matrix": {
+  "name": "phase4-failure-benchmark",
+  "description": "Pre-declared failure injection benchmark, committed before any evaluation episode was run. Every scenario F01-F16 at every severity on the billet with evaluation seeds 201-203, which were never used in development (development used seed 0 only, plus calibration sweeps on seed 0). Severity levels were final before this declaration (F05, F08 and F12 were recalibrated on seed 0 and documented in their commits). F14 targets the held part. Nominal controls run the unchanged cycle with no injector on seeds 201-206. Spawn jitter (+/-5 mm) comes from the experiment file. No recovery is attempted; every episode is recorded and scored by the evaluator.",
+  "scenarios": [
+   "F01",
+   "F02",
+   "F03",
+   "F04",
+   "F05",
+   "F06",
+   "F07",
+   "F08",
+   "F09",
+   "F10",
+   "F11",
+   "F12",
+   "F13",
+   "F14",
+   "F15",
+   "F16"
+  ],
+  "severities": [
+   "low",
+   "medium",
+   "high"
+  ],
+  "parts": [
+   "billet"
+  ],
+  "seeds": [
+   201,
+   202,
+   203
+  ],
+  "control_seeds": [
+   201,
+   202,
+   203,
+   204,
+   205,
+   206
+  ],
+  "options": {
+   "F14": {
+    "target": "raw_workpiece"
+   }
+  },
+  "machining_s": 5.0,
+  "experiments": "experiments",
+  "measures": {
+   "primary": "per scenario and severity: verdict counts (tolerated, detected, missed, not_triggered)",
+   "secondary": [
+    "activation rate",
+    "detection latency from activation to first symptom",
+    "first symptom kind and source",
+    "false alarms (symptoms before activation)",
+    "safe termination (no dropped part or unintended contact)",
+    "failed stage",
+    "nominal control success"
+   ],
+   "targets": "every injection activates; nominal controls 6/6; no missed failures; no false alarms; every stopped episode terminates safely. Targets are reported as met or not; they are not tuned towards."
+  }
+ },
+ "mujoco_version": "4.0.1",
+ "summary": {
+  "episodes": 150,
+  "injected": 144,
+  "activated": 144,
+  "verdicts": {
+   "tolerated": 60,
+   "detected": 84
+  },
+  "detection_rate_of_harmful": 1.0,
+  "detection_latency_s": {
+   "mean": 16.756452380950346,
+   "min": 0.013999999998162593,
+   "max": 47.19,
+   "n": 84.0
+  },
+  "false_alarms": 0,
+  "tolerated_with_symptoms": 0,
+  "unsafe_terminations": 0,
+  "nominal_controls": {
+   "episodes": 6,
+   "succeeded": 6
+  },
+  "by_scenario_severity": {
+   "F01/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F01/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F01/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F02/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 5.749333333333333,
+     "min": 5.714,
+     "max": 5.818,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "tracking_error": 3
+    },
+    "failed_stages": {
+     "acquire_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F02/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 6.504666666666666,
+     "min": 6.472,
+     "max": 6.568,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "finger_separation_invalid": 3
+    },
+    "failed_stages": {
+     "acquire_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F02/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 6.343333333333334,
+     "min": 6.31,
+     "max": 6.408,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "finger_separation_invalid": 3
+    },
+    "failed_stages": {
+     "acquire_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F03/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F03/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F03/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F04/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 40.614666666666665,
+     "min": 39.006,
+     "max": 43.164,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "pose_error": 1,
+     "in_hand_slip": 2
+    },
+    "failed_stages": {
+     "clamp": 1,
+     "seat_workpiece": 2
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F04/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 2,
+     "tolerated": 1
+    },
+    "detection_latency_s": {
+     "mean": 42.172,
+     "min": 41.19,
+     "max": 43.154,
+     "n": 2.0
+    },
+    "first_symptoms": {
+     "pose_error": 2
+    },
+    "failed_stages": {
+     "clamp": 2
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F04/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 41.123333333333335,
+     "min": 39.688,
+     "max": 43.158,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "pose_error": 2,
+     "in_hand_slip": 1
+    },
+    "failed_stages": {
+     "clamp": 2,
+     "seat_workpiece": 1
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F05/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 0.44400000000036616,
+     "min": 0.4240000000003743,
+     "max": 0.46000000000036234,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "tracking_error": 3
+    },
+    "failed_stages": {
+     "acquire_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F05/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 1,
+     "tolerated": 2
+    },
+    "detection_latency_s": {
+     "mean": 0.6600000000003625,
+     "min": 0.6600000000003625,
+     "max": 0.6600000000003625,
+     "n": 1.0
+    },
+    "first_symptoms": {
+     "part_pushed": 1
+    },
+    "failed_stages": {
+     "acquire_workpiece": 1
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F05/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 0.6000000000003661,
+     "min": 0.4860000000003737,
+     "max": 0.7340000000003624,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "part_pushed": 1,
+     "tracking_error": 2
+    },
+    "failed_stages": {
+     "acquire_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F06/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 0.016666666665856884,
+     "min": 0.013999999998162593,
+     "max": 0.01799999999970403,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "in_hand_slip": 3
+    },
+    "failed_stages": {
+     "transport_to_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F06/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F06/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 0.36399999999919014,
+     "min": 0.29399999999816373,
+     "max": 0.3999999999997037,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "in_hand_slip": 3
+    },
+    "failed_stages": {
+     "transport_to_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F07/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F07/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F07/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F08/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 34.89533333333333,
+     "min": 34.45,
+     "max": 35.124,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "unexpected_contact": 3
+    },
+    "failed_stages": {
+     "align_with_fixture": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F08/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F08/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F09/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 39.79533333333333,
+     "min": 39.354,
+     "max": 40.022,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "unexpected_contact": 3
+    },
+    "failed_stages": {
+     "seat_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F09/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 39.89,
+     "min": 39.45,
+     "max": 40.116,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "unexpected_contact": 3
+    },
+    "failed_stages": {
+     "seat_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F09/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 39.844,
+     "min": 39.404,
+     "max": 40.07,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "unexpected_contact": 3
+    },
+    "failed_stages": {
+     "seat_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F10/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 1.5966666666645253,
+     "min": 1.5959999999975807,
+     "max": 1.5979999999984003,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "orientation_error": 3
+    },
+    "failed_stages": {
+     "seat_workpiece": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F10/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F10/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F11/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 46.964,
+     "min": 46.524,
+     "max": 47.19,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "vise_state": 3
+    },
+    "failed_stages": {
+     "clamp": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F11/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 43.252,
+     "min": 42.812,
+     "max": 43.478,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "clamp_force_low": 3
+    },
+    "failed_stages": {
+     "clamp": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F11/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 44.797333333333334,
+     "min": 44.36,
+     "max": 45.022,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "clamp_force_low": 3
+    },
+    "failed_stages": {
+     "clamp": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F12/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 2.0746666666625635,
+     "min": 1.989999999996435,
+     "max": 2.1259999999956207,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "pose_error": 3
+    },
+    "failed_stages": {
+     "clamp": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F12/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F12/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 1.9759999999958993,
+     "min": 1.9739999999956197,
+     "max": 1.9779999999956388,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "pose_error": 3
+    },
+    "failed_stages": {
+     "clamp": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F13/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 11.996,
+     "min": 11.964,
+     "max": 12.06,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_fault": 3
+    },
+    "failed_stages": {
+     "prepare_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F13/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 11.996,
+     "min": 11.964,
+     "max": 12.06,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_fault": 3
+    },
+    "failed_stages": {
+     "prepare_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F13/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 11.996,
+     "min": 11.964,
+     "max": 12.06,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_fault": 3
+    },
+    "failed_stages": {
+     "prepare_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F14/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 0.016666666665856294,
+     "min": 0.015999999998161485,
+     "max": 0.01799999999970403,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "in_hand_slip": 3
+    },
+    "failed_stages": {
+     "transport_to_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F14/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F14/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F15/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 2.00000000000065,
+     "min": 2.0000000000006395,
+     "max": 2.0000000000006555,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_rejected": 3
+    },
+    "failed_stages": {
+     "prepare_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F15/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F15/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 2.00000000000065,
+     "min": 2.0000000000006395,
+     "max": 2.0000000000006555,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_rejected": 3
+    },
+    "failed_stages": {
+     "prepare_machine": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F16/high": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 1.9979999999768197,
+     "min": 1.9979999999765425,
+     "max": 1.9979999999773597,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_fault": 3
+    },
+    "failed_stages": {
+     "machining": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F16/low": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "tolerated": 3
+    },
+    "detection_latency_s": {},
+    "first_symptoms": {},
+    "failed_stages": {},
+    "false_alarms": 0,
+    "unsafe": 0
+   },
+   "F16/medium": {
+    "episodes": 3,
+    "activated": 3,
+    "verdicts": {
+     "detected": 3
+    },
+    "detection_latency_s": {
+     "mean": 1.9979999999768197,
+     "min": 1.9979999999765425,
+     "max": 1.9979999999773597,
+     "n": 3.0
+    },
+    "first_symptoms": {
+     "machine_fault": 3
+    },
+    "failed_stages": {
+     "machining": 3
+    },
+    "false_alarms": 0,
+    "unsafe": 0
+   }
+  },
+  "wall_time_s": {
+   "mean": 33.12672224844665,
+   "min": 1.5739576070000112,
+   "max": 67.72854311999981,
+   "n": 150.0
+  }
+ },
+ "episodes": [
+  {
+   "failure_id": "F01",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.526,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "nominal_x_m": -0.47509266255120847,
+    "nominal_y_m": -0.17963366672132644,
+    "shift_x_m": 0.00348568222142254,
+    "shift_y_m": 0.0035846923788881565
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.682,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "nominal_x_m": -0.48153712500076257,
+    "nominal_y_m": -0.1805634409202559,
+    "shift_x_m": -0.004759743985645349,
+    "shift_y_m": -0.0015312861232026273
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.294,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "nominal_x_m": -0.47719056950575234,
+    "nominal_y_m": -0.1815569197131714,
+    "shift_x_m": -0.0029463082371357268,
+    "shift_y_m": -0.004039711347582419
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.684,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "nominal_x_m": -0.47509266255120847,
+    "nominal_y_m": -0.17963366672132644,
+    "shift_x_m": 0.01045704666426762,
+    "shift_y_m": 0.010754077136664469
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.622,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "nominal_x_m": -0.48153712500076257,
+    "nominal_y_m": -0.1805634409202559,
+    "shift_x_m": -0.014279231956936044,
+    "shift_y_m": -0.004593858369607882
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.666,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "nominal_x_m": -0.47719056950575234,
+    "nominal_y_m": -0.1815569197131714,
+    "shift_x_m": -0.00883892471140718,
+    "shift_y_m": -0.012119134042747257
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "high",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.564,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "nominal_x_m": -0.47509266255120847,
+    "nominal_y_m": -0.17963366672132644,
+    "shift_x_m": 0.02091409332853524,
+    "shift_y_m": 0.021508154273328937
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "high",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.658,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "nominal_x_m": -0.48153712500076257,
+    "nominal_y_m": -0.1805634409202559,
+    "shift_x_m": -0.02855846391387209,
+    "shift_y_m": -0.009187716739215764
+   }
+  },
+  {
+   "failure_id": "F01",
+   "severity": "high",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.738,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "nominal_x_m": -0.47719056950575234,
+    "nominal_y_m": -0.1815569197131714,
+    "shift_x_m": -0.01767784942281436,
+    "shift_y_m": -0.024238268085494515
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 70.0 mm, expected 75.4",
+   "cycle_time_s": 6.474,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.474,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 5.0
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "low",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 70.0 mm, expected 75.4",
+   "cycle_time_s": 6.568,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.568,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 5.0
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "low",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 70.0 mm, expected 75.4",
+   "cycle_time_s": 6.472,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.472,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 5.0
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 74.9 mm, expected 85.1",
+   "cycle_time_s": 6.31,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.31,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 15.000000000000002
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 74.9 mm, expected 85.1",
+   "cycle_time_s": 6.408,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.408,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 15.000000000000002
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "close_and_verify: finger width 74.9 mm, expected 85.1",
+   "cycle_time_s": 6.312,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 6.312,
+   "first_symptom": [
+    "finger_separation_invalid",
+    "acquire_workpiece/close_and_verify"
+   ],
+   "symptom_kinds": [
+    "finger_separation_invalid"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 15.000000000000002
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.2 mm at t=1.002 s; fingers pushed the part 6.7 mm",
+   "cycle_time_s": 5.714,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 5.714,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 45.00000000000001
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.1 mm at t=0.990 s; fingers pushed the part 6.8 mm",
+   "cycle_time_s": 5.818,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 5.818,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 45.00000000000001
+   }
+  },
+  {
+   "failure_id": "F02",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.2 mm at t=1.000 s; fingers pushed the part 6.7 mm",
+   "cycle_time_s": 5.716,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 5.716,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "nominal_yaw_deg": 0.0,
+    "yaw_deg": 45.00000000000001
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.3,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.00697136444284508,
+    "shift_y_m": 0.007169384757776313,
+    "tray_x_m": -0.4730286355571549,
+    "tray_y_m": -0.17283061524222368
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.564,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.009519487971290697,
+    "shift_y_m": -0.0030625722464052547,
+    "tray_x_m": -0.4895194879712907,
+    "tray_y_m": -0.18306257224640524
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 120.556,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.0058926164742714535,
+    "shift_y_m": -0.008079422695164838,
+    "tray_x_m": -0.48589261647427145,
+    "tray_y_m": -0.18807942269516484
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.564,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.02091409332853524,
+    "shift_y_m": 0.021508154273328937,
+    "tray_x_m": -0.45908590667146476,
+    "tray_y_m": -0.15849184572667105
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.658,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.02855846391387209,
+    "shift_y_m": -0.009187716739215764,
+    "tray_x_m": -0.508558463913872,
+    "tray_y_m": -0.18918771673921575
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.738,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.01767784942281436,
+    "shift_y_m": -0.024238268085494515,
+    "tray_x_m": -0.49767784942281434,
+    "tray_y_m": -0.2042382680854945
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "high",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.318,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.04182818665707048,
+    "shift_y_m": 0.043016308546657875,
+    "tray_x_m": -0.4381718133429295,
+    "tray_y_m": -0.1369836914533421
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "high",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.092,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.05711692782774418,
+    "shift_y_m": -0.018375433478431527,
+    "tray_x_m": -0.5371169278277441,
+    "tray_y_m": -0.1983754334784315
+   }
+  },
+  {
+   "failure_id": "F03",
+   "severity": "high",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 121.744,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.03535569884562872,
+    "shift_y_m": -0.04847653617098903,
+    "tray_x_m": -0.5153556988456287,
+    "tray_y_m": -0.228476536170989
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 2.25 mm",
+   "cycle_time_s": 43.154,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 43.154,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.001394272888569016,
+    "shift_y_m": 0.0014338769515552625
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.6,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.0019038975942581393,
+    "shift_y_m": -0.0006125144492810509
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "low",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+   "cycle_time_s": 41.19,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 41.19,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_rejected",
+    "pose_error",
+    "vise_state"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.0011785232948542908,
+    "shift_y_m": -0.0016158845390329677
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 5.08 mm",
+   "cycle_time_s": 43.158,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 43.158,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.004182818665707048,
+    "shift_y_m": 0.004301630854665788
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+   "cycle_time_s": 40.524,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.524,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_rejected",
+    "pose_error",
+    "vise_state"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.005711692782774418,
+    "shift_y_m": -0.0018375433478431528
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: part slipped 5.1 mm in the grasp",
+   "cycle_time_s": 39.688,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.688,
+   "first_symptom": [
+    "in_hand_slip",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip",
+    "support_missing"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.0035355698845628723,
+    "shift_y_m": -0.004847653617098904
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 11.53 mm",
+   "cycle_time_s": 43.164,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 43.164,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "shift_x_m": 0.01045704666426762,
+    "shift_y_m": 0.010754077136664469
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: part slipped 5.0 mm in the grasp",
+   "cycle_time_s": 39.006,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.006,
+   "first_symptom": [
+    "in_hand_slip",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip",
+    "support_missing"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "shift_x_m": -0.014279231956936044,
+    "shift_y_m": -0.004593858369607882
+   }
+  },
+  {
+   "failure_id": "F04",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: part slipped 5.0 mm in the grasp",
+   "cycle_time_s": 39.674,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.674,
+   "first_symptom": [
+    "in_hand_slip",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip",
+    "support_missing"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "shift_x_m": -0.00883892471140718,
+    "shift_y_m": -0.012119134042747257
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: fingers pushed the part 2.0 mm",
+   "cycle_time_s": 5.966,
+   "verdict": "detected",
+   "activation_time_s": 5.305999999999638,
+   "detection_latency_s": 0.6600000000003625,
+   "first_symptom": [
+    "part_pushed",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 1.3942728885690159,
+    "force_y_n": 1.4338769515552625,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.478,
+   "verdict": "tolerated",
+   "activation_time_s": 5.411999999999626,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -1.9038975942581393,
+    "force_y_n": -0.6125144492810509,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.068,
+   "verdict": "tolerated",
+   "activation_time_s": 5.3079999999996375,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -1.1785232948542907,
+    "force_y_n": -1.6158845390329677,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: fingers pushed the part 15.9 mm",
+   "cycle_time_s": 6.04,
+   "verdict": "detected",
+   "activation_time_s": 5.305999999999638,
+   "detection_latency_s": 0.7340000000003624,
+   "first_symptom": [
+    "part_pushed",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 1.7428411107112698,
+    "force_y_n": 1.7923461894440782,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.0 mm at t=1.070 s; fingers pushed the part 18.0 mm",
+   "cycle_time_s": 5.898,
+   "verdict": "detected",
+   "activation_time_s": 5.411999999999626,
+   "detection_latency_s": 0.4860000000003737,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -2.3798719928226744,
+    "force_y_n": -0.7656430616013137,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.0 mm at t=1.172 s; fingers pushed the part 13.0 mm",
+   "cycle_time_s": 5.888,
+   "verdict": "detected",
+   "activation_time_s": 5.3079999999996375,
+   "detection_latency_s": 0.5800000000003624,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -1.4731541185678634,
+    "force_y_n": -2.0198556737912097,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.1 mm at t=1.042 s; fingers pushed the part 37.7 mm",
+   "cycle_time_s": 5.754,
+   "verdict": "detected",
+   "activation_time_s": 5.305999999999638,
+   "detection_latency_s": 0.4480000000003619,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 2.091409332853524,
+    "force_y_n": 2.1508154273328937,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.1 mm at t=1.008 s; fingers pushed the part 33.2 mm",
+   "cycle_time_s": 5.836,
+   "verdict": "detected",
+   "activation_time_s": 5.411999999999626,
+   "detection_latency_s": 0.4240000000003743,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -2.855846391387209,
+    "force_y_n": -0.9187716739215763,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F05",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: TCP tracking error 20.0 mm at t=1.052 s; fingers pushed the part 30.9 mm",
+   "cycle_time_s": 5.768,
+   "verdict": "detected",
+   "activation_time_s": 5.3079999999996375,
+   "detection_latency_s": 0.46000000000036234,
+   "first_symptom": [
+    "tracking_error",
+    "acquire_workpiece/align"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "part_pushed",
+    "tracking_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -1.7677849422814362,
+    "force_y_n": -2.4238268085494514,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.264,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -10.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.752,
+   "verdict": "tolerated",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -10.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -10.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.0 mm in the grasp",
+   "cycle_time_s": 11.26,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.39799999999970304,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -30.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.0 mm in the grasp",
+   "cycle_time_s": 16.608,
+   "verdict": "detected",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": 0.29399999999816373,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -30.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.0 mm in the grasp",
+   "cycle_time_s": 11.262,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.3999999999997037,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -30.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 6.5 mm in the grasp",
+   "cycle_time_s": 10.88,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.01799999999970403,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "in_hand_slip"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -60.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.3 mm in the grasp",
+   "cycle_time_s": 16.328,
+   "verdict": "detected",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": 0.013999999998162593,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "in_hand_slip"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -60.0
+   }
+  },
+  {
+   "failure_id": "F06",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 6.5 mm in the grasp",
+   "cycle_time_s": 10.88,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.01799999999970403,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "in_hand_slip"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": -60.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.288,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.5,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.748,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.5,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.3,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.5,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.286,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.3,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.598,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.3,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.298,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.3,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "high",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.416,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.12,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "high",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.738,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.12,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F07",
+   "severity": "high",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.426,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "friction": 0.12,
+    "geoms_changed": 16.0
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.262,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.56,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.56,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.56,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.262,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6000000000000001,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6000000000000001,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 0.0,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6000000000000001,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "align_with_fixture",
+   "reason": "enter_machine: unexpected contact fault_obstacle/workpiece (depth 0.1 mm) at t=1.540 s",
+   "cycle_time_s": 35.112,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 35.112,
+   "first_symptom": [
+    "unexpected_contact",
+    "align_with_fixture/enter_machine"
+   ],
+   "symptom_kinds": [
+    "unexpected_contact"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6399999999999999,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "align_with_fixture",
+   "reason": "enter_machine: unexpected contact fault_obstacle/workpiece (depth 0.0 mm) at t=1.542 s",
+   "cycle_time_s": 34.45,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 34.45,
+   "first_symptom": [
+    "unexpected_contact",
+    "align_with_fixture/enter_machine"
+   ],
+   "symptom_kinds": [
+    "unexpected_contact"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6399999999999999,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F08",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "align_with_fixture",
+   "reason": "enter_machine: unexpected contact fault_obstacle/workpiece (depth 0.1 mm) at t=1.540 s",
+   "cycle_time_s": 35.124,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 35.124,
+   "first_symptom": [
+    "unexpected_contact",
+    "align_with_fixture/enter_machine"
+   ],
+   "symptom_kinds": [
+    "unexpected_contact"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "obstacle_top_z_m": 0.6399999999999999,
+    "obstacle_y_m": -0.2365
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.096 s",
+   "cycle_time_s": 40.104,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.104,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.001
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "low",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.106 s",
+   "cycle_time_s": 39.45,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.45,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.001
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "low",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.096 s",
+   "cycle_time_s": 40.116,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.116,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.001
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.050 s",
+   "cycle_time_s": 40.058,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.058,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.003
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.060 s",
+   "cycle_time_s": 39.404,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.404,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.003
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.050 s",
+   "cycle_time_s": 40.07,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.07,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.003
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.1 mm) at t=1.002 s",
+   "cycle_time_s": 40.01,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.01,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.006
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.0 mm) at t=1.010 s",
+   "cycle_time_s": 39.354,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 39.354,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.006
+   }
+  },
+  {
+   "failure_id": "F09",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "insert: unexpected contact fault_debris/workpiece (depth 0.1 mm) at t=1.002 s",
+   "cycle_time_s": 40.022,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 40.022,
+   "first_symptom": [
+    "unexpected_contact",
+    "seat_workpiece/insert"
+   ],
+   "symptom_kinds": [
+    "support_missing",
+    "unexpected_contact"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "debris_x_m": 0.3175,
+    "debris_y_m": -0.0010000000000000009,
+    "debris_height_m": 0.006
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.262,
+   "verdict": "tolerated",
+   "activation_time_s": 39.578000000002405,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "torque_z_nm": 0.1,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "tolerated",
+   "activation_time_s": 38.9220000000016,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -0.1,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.274,
+   "verdict": "tolerated",
+   "activation_time_s": 39.59000000000242,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -0.1,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.264,
+   "verdict": "tolerated",
+   "activation_time_s": 39.578000000002405,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "torque_z_nm": 0.4,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.608,
+   "verdict": "tolerated",
+   "activation_time_s": 38.9220000000016,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -0.4,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.274,
+   "verdict": "tolerated",
+   "activation_time_s": 39.59000000000242,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -0.4,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "verify_seating: part yawed 2.89 deg",
+   "cycle_time_s": 41.174,
+   "verdict": "detected",
+   "activation_time_s": 39.578000000002405,
+   "detection_latency_s": 1.595999999997595,
+   "first_symptom": [
+    "orientation_error",
+    "seat_workpiece/verify_seating"
+   ],
+   "symptom_kinds": [
+    "orientation_error"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "torque_z_nm": 1.5,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "verify_seating: part yawed 3.79 deg",
+   "cycle_time_s": 40.52,
+   "verdict": "detected",
+   "activation_time_s": 38.9220000000016,
+   "detection_latency_s": 1.5979999999984003,
+   "first_symptom": [
+    "orientation_error",
+    "seat_workpiece/verify_seating"
+   ],
+   "symptom_kinds": [
+    "orientation_error"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -1.5,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F10",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "seat_workpiece",
+   "reason": "verify_seating: part yawed 3.66 deg",
+   "cycle_time_s": 41.186,
+   "verdict": "detected",
+   "activation_time_s": 39.59000000000242,
+   "detection_latency_s": 1.5959999999975807,
+   "first_symptom": [
+    "orientation_error",
+    "seat_workpiece/verify_seating"
+   ],
+   "symptom_kinds": [
+    "orientation_error"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "torque_z_nm": -1.5,
+    "force_x_n": 0.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 160/158 N below 90 % of 200 N",
+   "cycle_time_s": 43.466,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 43.466,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 170.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "low",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 160/158 N below 90 % of 200 N",
+   "cycle_time_s": 42.812,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 42.812,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 170.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "low",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 160/158 N below 90 % of 200 N",
+   "cycle_time_s": 43.478,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 43.478,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 170.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 101/100 N below 90 % of 200 N",
+   "cycle_time_s": 45.01,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 45.01,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 100.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 102/100 N below 90 % of 200 N",
+   "cycle_time_s": 44.36,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 44.36,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 100.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: jaw forces 101/100 N below 90 % of 200 N",
+   "cycle_time_s": 45.022,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 45.022,
+   "first_symptom": [
+    "clamp_force_low",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "clamp_force_low"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 100.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: vise did not reach clamped within 6.0 s (now moving)",
+   "cycle_time_s": 47.178,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 47.178,
+   "first_symptom": [
+    "vise_state",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "vise_state"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 30.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: vise did not reach clamped within 6.0 s (now moving)",
+   "cycle_time_s": 46.524,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 46.524,
+   "first_symptom": [
+    "vise_state",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "vise_state"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 30.0
+   }
+  },
+  {
+   "failure_id": "F11",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: vise did not reach clamped within 6.0 s (now moving)",
+   "cycle_time_s": 47.19,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 47.19,
+   "first_symptom": [
+    "vise_state",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "vise_state"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "rated_force_n": 200.0,
+    "available_force_n": 30.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.262,
+   "verdict": "tolerated",
+   "activation_time_s": 41.18000000000436,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "force_x_n": 1.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "tolerated",
+   "activation_time_s": 40.52600000000356,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -1.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 41.19200000000438,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -1.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 5.20 mm",
+   "cycle_time_s": 43.158,
+   "verdict": "detected",
+   "activation_time_s": 41.18000000000436,
+   "detection_latency_s": 1.9779999999956388,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "force_x_n": 2.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 5.17 mm",
+   "cycle_time_s": 42.502,
+   "verdict": "detected",
+   "activation_time_s": 40.52600000000356,
+   "detection_latency_s": 1.9759999999964393,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -2.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 5.17 mm",
+   "cycle_time_s": 43.166,
+   "verdict": "detected",
+   "activation_time_s": 41.19200000000438,
+   "detection_latency_s": 1.9739999999956197,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -2.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 48.27 mm",
+   "cycle_time_s": 43.288,
+   "verdict": "detected",
+   "activation_time_s": 41.18000000000436,
+   "detection_latency_s": 2.1079999999956343,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "orientation_error",
+    "pose_error"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": 1.0,
+    "force_x_n": 150.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 5.83 mm",
+   "cycle_time_s": 42.516,
+   "verdict": "detected",
+   "activation_time_s": 40.52600000000356,
+   "detection_latency_s": 1.989999999996435,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "pose_error"
+   ],
+   "symptom_count": 3,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -150.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F12",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: machine fault: part out of seating tolerance after clamping: seating error 32.07 mm",
+   "cycle_time_s": 43.318,
+   "verdict": "detected",
+   "activation_time_s": 41.19200000000438,
+   "detection_latency_s": 2.1259999999956207,
+   "first_symptom": [
+    "pose_error",
+    "clamp/clamp"
+   ],
+   "symptom_kinds": [
+    "machine_fault",
+    "orientation_error",
+    "pose_error"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "sign": -1.0,
+    "force_x_n": -150.0,
+    "force_y_n": 0.0,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "low",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.4,
+    "block_x_m": 0.9500000000000001
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "low",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 12.06,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 12.06,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.4,
+    "block_x_m": 0.9500000000000001
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "low",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.4,
+    "block_x_m": 0.9500000000000001
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.25,
+    "block_x_m": 0.8
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 12.06,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 12.06,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.25,
+    "block_x_m": 0.8
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.25,
+    "block_x_m": 0.8
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.08,
+    "block_x_m": 0.63
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 12.06,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 12.06,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.08,
+    "block_x_m": 0.63
+   }
+  },
+  {
+   "failure_id": "F13",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: machine fault: door did not reach 0.480 m within 4.0 s",
+   "cycle_time_s": 11.964,
+   "verdict": "detected",
+   "activation_time_s": 0.0,
+   "detection_latency_s": 11.964,
+   "first_symptom": [
+    "machine_fault",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_obstructed",
+    "door_position",
+    "machine_fault"
+   ],
+   "symptom_count": 4,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "blocked_at_m": 0.08,
+    "block_x_m": 0.63
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.264,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 3.4856822214225396,
+    "force_y_n": 3.5846923788881564,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "tolerated",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -4.759743985645349,
+    "force_y_n": -1.5312861232026274,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -2.9463082371357268,
+    "force_y_n": -4.039711347582419,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "medium",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.264,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 13.942728885690158,
+    "force_y_n": 14.338769515552626,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "medium",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.608,
+   "verdict": "tolerated",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -19.038975942581395,
+    "force_y_n": -6.125144492810509,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "medium",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "tolerated",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -11.785232948542907,
+    "force_y_n": -16.158845390329677,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 6.1 mm in the grasp",
+   "cycle_time_s": 10.88,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.01799999999970403,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 45.802290359745506,
+    "force_x_n": 41.828186657070475,
+    "force_y_n": 43.016308546657875,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.3 mm in the grasp",
+   "cycle_time_s": 16.33,
+   "verdict": "detected",
+   "activation_time_s": 16.314000000001837,
+   "detection_latency_s": 0.015999999998161485,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "grasp_lost",
+    "in_hand_slip"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 197.83381754507573,
+    "force_x_n": -57.11692782774418,
+    "force_y_n": -18.37543347843153,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F14",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "transport_to_machine",
+   "reason": "to_door: part slipped 5.5 mm in the grasp",
+   "cycle_time_s": 10.878,
+   "verdict": "detected",
+   "activation_time_s": 10.862000000000297,
+   "detection_latency_s": 0.015999999999703363,
+   "first_symptom": [
+    "in_hand_slip",
+    "transport_to_machine/to_door"
+   ],
+   "symptom_kinds": [
+    "in_hand_slip"
+   ],
+   "symptom_count": 1,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {
+    "direction_deg": 233.89537004612097,
+    "force_x_n": -35.35569884562872,
+    "force_y_n": -48.47653617098903,
+    "force_z_n": 0.0
+   }
+  },
+  {
+   "failure_id": "F15",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.762,
+   "verdict": "tolerated",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.102,
+   "verdict": "tolerated",
+   "activation_time_s": 8.059999999999361,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.776,
+   "verdict": "tolerated",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 9.964,
+   "verdict": "detected",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": 2.0000000000006555,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 10.06,
+   "verdict": "detected",
+   "activation_time_s": 8.059999999999361,
+   "detection_latency_s": 2.0000000000006395,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 9.964,
+   "verdict": "detected",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": 2.0000000000006555,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 9.964,
+   "verdict": "detected",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": 2.0000000000006555,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 10.06,
+   "verdict": "detected",
+   "activation_time_s": 8.059999999999361,
+   "detection_latency_s": 2.0000000000006395,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F15",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "prepare_machine",
+   "reason": "open_door_for_loading: interlock: open_door_for_loading rejected: machine not ready: air pressure low",
+   "cycle_time_s": 9.964,
+   "verdict": "detected",
+   "activation_time_s": 7.963999999999345,
+   "detection_latency_s": 2.0000000000006555,
+   "first_symptom": [
+    "machine_rejected",
+    "prepare_machine/open_door_for_loading"
+   ],
+   "symptom_kinds": [
+    "door_position",
+    "machine_rejected"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "low",
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.762,
+   "verdict": "tolerated",
+   "activation_time_s": 56.79200000002344,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "low",
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.102,
+   "verdict": "tolerated",
+   "activation_time_s": 56.13600000002264,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "low",
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.776,
+   "verdict": "tolerated",
+   "activation_time_s": 56.80400000002346,
+   "detection_latency_s": null,
+   "first_symptom": [
+    null,
+    null
+   ],
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "medium",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.79,
+   "verdict": "detected",
+   "activation_time_s": 56.79200000002344,
+   "detection_latency_s": 1.9979999999765568,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "medium",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.134,
+   "verdict": "detected",
+   "activation_time_s": 56.13600000002264,
+   "detection_latency_s": 1.9979999999773597,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "medium",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.802,
+   "verdict": "detected",
+   "activation_time_s": 56.80400000002346,
+   "detection_latency_s": 1.9979999999765425,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "high",
+   "seed": 201,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.79,
+   "verdict": "detected",
+   "activation_time_s": 56.79200000002344,
+   "detection_latency_s": 1.9979999999765568,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "high",
+   "seed": 202,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.134,
+   "verdict": "detected",
+   "activation_time_s": 56.13600000002264,
+   "detection_latency_s": 1.9979999999773597,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": "F16",
+   "severity": "high",
+   "seed": 203,
+   "success": false,
+   "failed_stage": "machining",
+   "reason": "run_machining: machine fault: machining held longer than 2.0 s: coolant alarm",
+   "cycle_time_s": 58.802,
+   "verdict": "detected",
+   "activation_time_s": 56.80400000002346,
+   "detection_latency_s": 1.9979999999765425,
+   "first_symptom": [
+    "machine_fault",
+    "machining/run_machining"
+   ],
+   "symptom_kinds": [
+    "machine_fault"
+   ],
+   "symptom_count": 2,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 201,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.262,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 202,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.602,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 203,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.276,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 204,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 118.698,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 205,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 120.132,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  },
+  {
+   "failure_id": null,
+   "severity": null,
+   "seed": 206,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "cycle_time_s": 119.274,
+   "verdict": "nominal_control",
+   "activation_time_s": null,
+   "detection_latency_s": null,
+   "first_symptom": null,
+   "symptom_kinds": [],
+   "symptom_count": 0,
+   "false_alarms": 0,
+   "safe_termination": true,
+   "measurements": {}
+  }
+ ]
+}
