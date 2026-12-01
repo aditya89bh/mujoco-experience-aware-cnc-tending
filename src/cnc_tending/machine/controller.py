@@ -100,6 +100,11 @@ TRANSITIONS: dict[str, tuple[frozenset[MachineState], MachineState]] = {
                          MachineState.READY_FOR_LOADING),
     "close_door_empty": (frozenset({MachineState.READY_FOR_LOADING}),
                          MachineState.IDLE),
+    # Correction before machining: open the vise on a part the robot holds,
+    # e.g. after a clamp fault, to reseat it.
+    "release_for_reseat": (frozenset({MachineState.LOADED, MachineState.CLAMPED,
+                                      MachineState.FAULT}),
+                           MachineState.READY_FOR_LOADING),
 }
 
 
@@ -471,6 +476,28 @@ class MachineController:
             self._fault(failure)
         else:
             self._enter(target, "unclamp")
+
+    def release_for_reseat(self) -> None:
+        """Open the vise before machining so the robot can reseat the part.
+
+        Allowed from LOADED, CLAMPED or a FAULT before machining, only with
+        the door open and the robot's grasp on the part measured by the
+        machine (as for unclamping). A fault is cleared once the vise has
+        opened, with the part still on the fixture base under robot control.
+        """
+        target = self._require("release_for_reseat",
+                               (self.door_open(), "door is not open"),
+                               (self.grasp_verified(),
+                                "robot grasp on the part is not verified"),
+                               (not any(t.event == "start_machining"
+                                        for t in self.history),
+                                "machining has already started"))
+        failure = self._move_jaw(0.0, ViseState.OPEN)
+        if failure:
+            self._fault(failure)
+            return
+        self.fault_reason = ""
+        self._enter(target, "release_for_reseat")
 
     def confirm_unloaded(self) -> None:
         target = self._require("confirm_unloaded",

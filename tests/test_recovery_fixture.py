@@ -8,10 +8,11 @@ from failure_helpers import armed, cell, load
 
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
-from cnc_tending.machine.controller import MachineState
+from cnc_tending.machine.controller import InterlockError, MachineState
 from cnc_tending.recovery.fixture import (
     ENTRY_RAISES_M,
     recalibrate_fixture,
+    recover_clamp_displacement,
     reorient_seat_target,
     reroute_entry,
     reseat,
@@ -153,3 +154,27 @@ def test_the_irregular_part_keeps_its_designed_seat_orientation() -> None:
     turn = reorient_seat_target(c, "seat_workpiece")
     assert turn.measurements["turn_rad"] == 0.0
     assert np.array_equal(c.expected_rotation, designed)
+
+
+def test_a_part_pushed_out_of_tolerance_while_clamping_is_reseated() -> None:
+    # F12 medium: a 2 N push as the vise closes clamps the billet 5 mm out
+    # of tolerance and the machine faults. Recovery grasps it, the machine
+    # opens the vise once it measures the grasp, and the part is reseated.
+    c, injector, hooks = armed(FailureId.F12, Severity.MEDIUM)
+    results = load(c, hooks)
+    assert results[-1].stage == "clamp" and not results[-1].ok
+    assert c.machine.state is MachineState.FAULT
+    result = recover_clamp_displacement(c, "clamp")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert c.machine.state is MachineState.READY_FOR_LOADING
+    assert result.resume_stage == "clamp" and c.clamp().ok
+    injector.finish()
+
+
+def test_the_machine_releases_a_clamp_only_for_a_measured_grasp() -> None:
+    c, injector, hooks = armed(FailureId.F12, Severity.MEDIUM)
+    load(c, hooks)
+    with pytest.raises(InterlockError, match="grasp"):
+        c.machine.release_for_reseat()  # the robot is not holding the part
+    assert c.machine.state is MachineState.FAULT
+    injector.finish()

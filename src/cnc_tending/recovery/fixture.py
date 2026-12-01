@@ -211,3 +211,31 @@ def reorient_seat_target(cell: CncCell, stage: str) -> ActionResult:
     return ActionResult(RecoveryAction.RECALCULATE_GRASP, stage, ActionStatus.VERIFIED,
                         "seat orientation recalculated", start_s=start, end_s=start,
                         measurements={"turn_rad": turn})
+
+
+def recover_clamp_displacement(cell: CncCell, stage: str) -> ActionResult:
+    """Recover a part displaced while the vise closed (or clamped out of
+    tolerance), before machining.
+
+    The robot grasps the part where it lies in the vise (turned to its
+    observed yaw); the machine opens the vise only once it measures that
+    grasp (``release_for_reseat``); the part is then reseated with the
+    nominal insertion and verified by the robot and the machine. Verified
+    when reseated; the task resumes with clamping. Never used once
+    machining has started (the machine refuses)."""
+    start = float(cell.data.time)
+    steps = _grasp_on_fixture(cell)
+    if all(s.ok for s in steps):
+        steps.append(cell._machine_op("release_for_reseat", "release_for_reseat"))
+    failed = next((s for s in steps if not s.ok), None)
+    if failed is not None:
+        cell.robot.arm.hold()
+        return ActionResult(RecoveryAction.RESEAT, stage, ActionStatus.COMPLETED,
+                            f"{failed.stage}: {failed.reason}", start_s=start,
+                            end_s=float(cell.data.time), retry_eligible=True)
+    result = reseat(cell, stage)
+    return ActionResult(RecoveryAction.RESEAT, stage, result.status, result.reason,
+                        start_s=start, end_s=result.end_s,
+                        retry_eligible=result.retry_eligible,
+                        resume_stage=result.resume_stage,
+                        measurements=result.measurements)
