@@ -2,12 +2,15 @@
 
 import json
 from pathlib import Path
+from typing import Any
 
 from cnc_tending.failures.benchmark import (
     FailureEpisodeSpec,
     load_matrix,
     matrix_specs,
     run_episode,
+    summarise,
+    write_results,
 )
 from cnc_tending.failures.configuration import FailureScenarioConfig
 from cnc_tending.failures.scenarios import plan
@@ -60,3 +63,55 @@ def test_the_declared_matrix_covers_every_scenario_severity_and_seed() -> None:
         plan(FailureScenarioConfig(FailureId(spec.failure_id),
                                    Severity(spec.severity),
                                    options=dict(spec.options)), spec.part)
+
+
+def _record(failure: str, severity: str, verdict: str, *, success: bool,
+            latency: float | None = None, first: str | None = None,
+            alarms: int = 0, safe: bool = True, activated: bool = True,
+            stage: str = "") -> dict[str, Any]:
+    spec = {"failure_id": failure, "severity": severity, "part": "billet",
+            "seed": 1}
+    evaluation = None if not failure else {
+        "verdict": verdict, "false_alarms": alarms, "safe_termination": safe,
+        "detection_latency_s": latency,
+        "injection": {"activation_time_s": 1.0 if activated else None},
+        "detection": {"first_kind": first}}
+    return {"spec": spec, "success": success, "failed_stage": stage,
+            "wall_time_s": 2.0, "evaluation": evaluation}
+
+
+def test_summary_counts_verdicts_latency_alarms_and_controls() -> None:
+    records = [
+        _record("F05", "high", "detected", success=False, latency=0.5,
+                first="part_pushed", stage="acquire_workpiece"),
+        _record("F05", "high", "detected", success=False, latency=1.5,
+                first="part_pushed", stage="acquire_workpiece"),
+        _record("F05", "low", "tolerated", success=True),
+        _record("F06", "high", "missed", success=False, alarms=1, safe=False,
+                stage="transport_to_machine"),
+        _record("F15", "low", "not_triggered", success=True, activated=False),
+        _record("", "", "", success=True), _record("", "", "", success=False),
+    ]
+    summary = summarise(records)
+    assert summary["episodes"] == 7 and summary["injected"] == 5
+    assert summary["activated"] == 4
+    assert summary["verdicts"] == {"detected": 2, "tolerated": 1, "missed": 1,
+                                   "not_triggered": 1}
+    assert summary["detection_rate_of_harmful"] == 2 / 3
+    assert summary["detection_latency_s"]["mean"] == 1.0
+    assert summary["false_alarms"] == 1 and summary["unsafe_terminations"] == 1
+    assert summary["nominal_controls"] == {"episodes": 2, "succeeded": 1}
+    cell = summary["by_scenario_severity"]["F05/high"]
+    assert cell["verdicts"] == {"detected": 2}
+    assert cell["first_symptoms"] == {"part_pushed": 2}
+    assert cell["failed_stages"] == {"acquire_workpiece": 2}
+    assert cell["detection_latency_s"]["max"] == 1.5
+    json.dumps(summary)
+
+
+def test_write_results_records_every_episode(tmp_path: Path) -> None:
+    records = [_record("F05", "low", "tolerated", success=True)]
+    summary = write_results(tmp_path / "out.json", {"name": "t"}, records)
+    saved = json.loads((tmp_path / "out.json").read_text())
+    assert saved["summary"] == json.loads(json.dumps(summary))
+    assert saved["episodes"] == records and saved["matrix"] == {"name": "t"}

@@ -11,7 +11,9 @@ outcome.
 from __future__ import annotations
 
 import json
+import statistics
 import time
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass, replace
 from itertools import product
@@ -104,3 +106,75 @@ def matrix_specs(matrix: dict[str, Any]) -> list[FailureEpisodeSpec]:
 def load_matrix(path: Path) -> tuple[dict[str, Any], list[FailureEpisodeSpec]]:
     matrix = json.loads(path.read_text())
     return matrix, matrix_specs(matrix)
+
+
+def _stats(values: list[float]) -> dict[str, float]:
+    if not values:
+        return {}
+    return {"mean": statistics.fmean(values), "min": min(values),
+            "max": max(values), "n": float(len(values))}
+
+
+def summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Benchmark metrics over episode records (see ``run_episode``)."""
+    controls = [r for r in records if not r["spec"]["failure_id"]]
+    injected = [r for r in records if r["spec"]["failure_id"]]
+    cells: dict[str, dict[str, Any]] = {}
+    for r in injected:
+        key = f"{r['spec']['failure_id']}/{r['spec']['severity']}"
+        cells.setdefault(key, {"episodes": 0, "verdicts": Counter(),
+                               "latencies": [], "first_symptoms": Counter(),
+                               "failed_stages": Counter(), "activated": 0,
+                               "false_alarms": 0, "unsafe": 0})
+        cell = cells[key]
+        evaluation = r["evaluation"]
+        cell["episodes"] += 1
+        cell["verdicts"][evaluation["verdict"]] += 1
+        cell["activated"] += evaluation["injection"]["activation_time_s"] is not None
+        cell["false_alarms"] += evaluation["false_alarms"]
+        cell["unsafe"] += not evaluation["safe_termination"]
+        if evaluation["detection_latency_s"] is not None:
+            cell["latencies"].append(evaluation["detection_latency_s"])
+        if evaluation["detection"]["first_kind"]:
+            cell["first_symptoms"][evaluation["detection"]["first_kind"]] += 1
+        if r["failed_stage"]:
+            cell["failed_stages"][r["failed_stage"]] += 1
+    by_cell = {key: {"episodes": c["episodes"], "activated": c["activated"],
+                     "verdicts": dict(c["verdicts"]),
+                     "detection_latency_s": _stats(c["latencies"]),
+                     "first_symptoms": dict(c["first_symptoms"]),
+                     "failed_stages": dict(c["failed_stages"]),
+                     "false_alarms": c["false_alarms"], "unsafe": c["unsafe"]}
+               for key, c in sorted(cells.items())}
+    verdicts = Counter(r["evaluation"]["verdict"] for r in injected)
+    stopped = verdicts["detected"] + verdicts["missed"]
+    latencies = [r["evaluation"]["detection_latency_s"] for r in injected
+                 if r["evaluation"]["detection_latency_s"] is not None]
+    return {
+        "episodes": len(records),
+        "injected": len(injected),
+        "activated": sum(r["evaluation"]["injection"]["activation_time_s"]
+                         is not None for r in injected),
+        "verdicts": dict(verdicts),
+        "detection_rate_of_harmful": (verdicts["detected"] / stopped
+                                      if stopped else None),
+        "detection_latency_s": _stats(latencies),
+        "false_alarms": sum(r["evaluation"]["false_alarms"] for r in injected),
+        "unsafe_terminations": sum(not r["evaluation"]["safe_termination"]
+                                   for r in injected),
+        "nominal_controls": {"episodes": len(controls),
+                             "succeeded": sum(r["success"] for r in controls)},
+        "by_scenario_severity": by_cell,
+        "wall_time_s": _stats([r["wall_time_s"] for r in records]),
+    }
+
+
+def write_results(path: Path, matrix: dict[str, Any],
+                  records: list[dict[str, Any]]) -> dict[str, Any]:
+    summary = summarise(records)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"matrix": matrix,
+                                "mujoco_version": mujoco.__version__,
+                                "summary": summary, "episodes": records},
+                               indent=1, default=str))
+    return summary
