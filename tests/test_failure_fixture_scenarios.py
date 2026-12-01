@@ -3,14 +3,14 @@
 import mujoco
 import numpy as np
 import pytest
-from failure_helpers import armed, cell, enter
+from failure_helpers import armed, cell, load
 
+from cnc_tending.failures.detection import symptoms
 from cnc_tending.failures.physics import MuJoCoPhysics
 from cnc_tending.failures.severity import SEVERITY_LEVELS, Severity
+from cnc_tending.failures.symptoms import SymptomKind as K
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.manipulation.grasping import StageResult
-from cnc_tending.tending.cnc import CncCell
-from cnc_tending.tending.cycle import Stage, StageHook
 
 
 def test_f04_moves_the_whole_vise_but_not_its_calibration() -> None:
@@ -96,30 +96,10 @@ def test_place_box_rejects_moving_bodies_and_bad_sizes() -> None:
         physics.place_box("fault_obstacle", (0.3, 0.0, 0.5), (0.01, 0.0, 0.01))
 
 
-def _load(c: CncCell, hooks: tuple[StageHook, ...], until: str) -> list[StageResult]:
-    """Run loading steps in cycle order up to and including ``until``."""
-    results: list[StageResult] = []
-    for stage, step in ((Stage.PREPARE_MACHINE, c.open_for_loading),
-                        (Stage.ACQUIRE_WORKPIECE, c.acquire),
-                        (Stage.TRANSPORT_TO_MACHINE, c.enter_machine),
-                        (Stage.SEAT_WORKPIECE, c.insert),
-                        (Stage.SEAT_WORKPIECE, c.verify_contact),
-                        (Stage.SEAT_WORKPIECE, c.release_on_fixture),
-                        (Stage.SEAT_WORKPIECE, c.verify_seating),
-                        (Stage.CLAMP, c.clamp)):
-        enter(stage, c, hooks)
-        outcome = step()
-        batch = outcome if isinstance(outcome, list) else [outcome]
-        results += batch
-        if not all(r.ok for r in batch) or batch[-1].stage == until:
-            break
-    return results
-
-
 def test_f10_twists_the_held_part_during_insertion() -> None:
     c, injector, hooks = armed(FailureId.F10, Severity.LOW)
     record = injector.log.injections[0]
-    results = _load(c, hooks, "insert")
+    results = load(c, hooks, "insert")
     insert = next(r for r in results if r.stage == "insert")
     assert record.status == "completed" and record.activation_time_s is not None
     assert insert.start_s <= record.activation_time_s <= insert.end_s
@@ -136,10 +116,29 @@ def test_f10_is_rejected_for_the_cylinder() -> None:
 def test_f12_pushes_the_part_along_the_jaws_while_they_close() -> None:
     c, injector, hooks = armed(FailureId.F12, Severity.LOW)
     record = injector.log.injections[0]
-    results = _load(c, hooks, "clamp")
+    results = load(c, hooks, "clamp")
     clamp = next(r for r in results if r.stage == "clamp")
     assert record.status == "completed" and record.activation_time_s is not None
     assert clamp.start_s <= record.activation_time_s <= clamp.end_s
     assert abs(record.measurements["force_x_n"]) == 1.0
     assert record.measurements["force_y_n"] == record.measurements["force_z_n"] == 0
     injector.finish()
+
+
+def test_fixture_failure_messages_map_to_observable_symptoms() -> None:
+    def kinds(stage: str, reason: str) -> list[K]:
+        return [s.kind for s in symptoms([StageResult(stage, False, reason, 0.0, 1.0)])]
+
+    assert kinds("verify_seating", "part 3.10 mm from the seat") == [K.POSE_ERROR]
+    assert kinds("verify_seating", "part 2.95 mm off the fixture base") == [
+        K.POSE_ERROR]
+    assert kinds("verify_seating", "part tilted 3.20 deg") == [K.ORIENTATION_ERROR]
+    assert kinds("verify_seating", "part yawed 4.00 deg") == [K.ORIENTATION_ERROR]
+    assert kinds("verify_contact", "part not touching the fixture base") == [
+        K.SUPPORT_MISSING]
+    assert kinds("clamp", "jaw forces 30/31 N below 90 % of 200 N") == [
+        K.CLAMP_FORCE_LOW]
+    assert kinds("clamp", "clamping moved the part 6.2 mm") == [K.POSE_ERROR]
+    assert kinds("clamp", "machine fault: vise did not reach clamped within "
+                 "6.0 s (now closing)") == [K.VISE_STATE]
+    assert kinds("clamp", "completion condition: vise is open") == [K.VISE_STATE]

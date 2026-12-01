@@ -35,8 +35,17 @@ PATTERNS: tuple[tuple[re.Pattern[str], SymptomKind], ...] = tuple(
         (r"slipped", SymptomKind.IN_HAND_SLIP),
         (r"lost two-finger contact|dropped|not held by both fingers"
          r"|grasp not verified", SymptomKind.GRASP_LOST),
-        (r"part not on ", SymptomKind.SUPPORT_MISSING),
+        (r"part not on |part not touching the fixture base"
+         r"|no part resting on the fixture base|not seated on the fixture base",
+         SymptomKind.SUPPORT_MISSING),
         (r"exceeded .* budget", SymptomKind.TIMEOUT),
+        # Fixture: seating and clamping checks.
+        (r"mm from the seat|mm off the fixture base|clamping moved the part"
+         r"|out of seating tolerance|not seated within|not correctly seated",
+         SymptomKind.POSE_ERROR),
+        (r"part tilted|part yawed", SymptomKind.ORIENTATION_ERROR),
+        (r"jaw forces .* below", SymptomKind.CLAMP_FORCE_LOW),
+        (r"vise did not reach|vise is ", SymptomKind.VISE_STATE),
     ))
 
 
