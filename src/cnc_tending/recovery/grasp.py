@@ -256,6 +256,57 @@ def retry_grasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionRes
         return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.COMPLETED,
                             f"{failed.stage}: {failed.reason}", start_s=start,
                             end_s=end, retry_eligible=True, measurements=measurements)
+    check = verify_grasp_hold(cell, candidate.width_m)
+    measurements.update(check.measurements)
+    end = float(cell.data.time)
+    if not check.ok:
+        return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.COMPLETED,
+                            "; ".join(check.problems), start_s=start, end_s=end,
+                            retry_eligible=True, measurements=measurements)
     return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.VERIFIED, "ok",
                         start_s=start, end_s=end, resume_stage="verify_grasp",
                         measurements=measurements)
+
+
+HOLD_CHECK_S = 0.3
+
+
+@dataclass(frozen=True)
+class GraspCheck:
+    problems: tuple[str, ...]
+    measurements: dict[str, float]
+
+    @property
+    def ok(self) -> bool:
+        return not self.problems
+
+
+def verify_grasp_hold(cell: CncCell, expected_width_m: float,
+                      hold_s: float = HOLD_CHECK_S) -> GraspCheck:
+    """Measure a lifted grasp while holding still: both fingers press the
+    part with at least the nominal minimum force, their separation matches
+    the part's width across the pads, the part is clear of every support,
+    and it does not move in the hand. A closed gripper alone is not a
+    grasp."""
+    robot, settings = cell.robot, cell.robot.settings
+    robot.arm.hold()
+    before = robot.part_in_tcp()
+    for _ in range(int(round(hold_s / cell.model.opt.timestep))):
+        robot.arm.step()
+    contact = robot.gripper.contact()
+    slip = float(np.linalg.norm(robot.part_in_tcp() - before))
+    minimum = settings.min_force_fraction * robot.config.gripper.force_n
+    supports = [s for s in SUPPORTS if robot.touching(s)]
+    width_error = abs(contact.separation_m - expected_width_m)
+    problems = [p for ok, p in (
+        (contact.both, "part not touched by both fingers"),
+        (min(contact.left_force_n, contact.right_force_n) >= minimum,
+         f"finger force below {minimum:.1f} N"),
+        (width_error <= settings.width_tolerance_m,
+         f"finger separation {width_error * 1e3:.1f} mm from the part width"),
+        (not supports, f"part still on {', '.join(supports)}"),
+        (slip <= settings.max_slip_m, f"part slipped {slip * 1e3:.1f} mm"),
+    ) if not ok]
+    return GraspCheck(tuple(problems), {
+        "left_force_n": contact.left_force_n, "right_force_n": contact.right_force_n,
+        "width_error_m": width_error, "hold_slip_m": slip})

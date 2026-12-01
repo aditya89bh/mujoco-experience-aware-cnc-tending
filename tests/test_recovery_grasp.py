@@ -17,6 +17,7 @@ from cnc_tending.recovery.grasp import (
     oriented_grasp_rotations,
     reobserve,
     retry_grasp,
+    verify_grasp_hold,
 )
 from cnc_tending.recovery.results import ActionStatus
 
@@ -127,3 +128,16 @@ def test_a_retry_never_repeats_a_failed_grasp_on_an_unmoved_part() -> None:
     result = retry_grasp(c, "acquire_workpiece", every)
     assert result.status is ActionStatus.ATTEMPTED
     assert "no untried valid grasp" in result.reason
+
+
+def test_grasp_hold_verification_measures_contact_width_lift_and_slip() -> None:
+    c = cell()
+    assert all(r.ok for r in c.acquire())
+    good = verify_grasp_hold(c, 0.07)
+    assert good.ok, good.problems
+    assert good.measurements["hold_slip_m"] < 0.001
+    wrong_width = verify_grasp_hold(c, 0.06)
+    assert any("separation" in p for p in wrong_width.problems)
+    c.robot.gripper.open()  # let go: no longer a grasp
+    released = verify_grasp_hold(c, 0.07)
+    assert "part not touched by both fingers" in released.problems
