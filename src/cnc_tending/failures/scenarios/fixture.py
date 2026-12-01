@@ -71,3 +71,24 @@ class ApproachObstacle(Injection):
                                         obstacle_y_m=centre[1])
         self.record.consequences.append(
             f"{2 * half * 1e3:.0f} mm box on the machine bed in the entry path")
+
+
+class FixtureDebris(Injection):
+    """F09: a chip of debris on the fixture base under the part's seat.
+
+    A 20 mm square flake of the severity thickness lies under one side of
+    the seat, so a part set down there rests on it instead of on the base.
+    """
+
+    def activate(self, ctx: InjectionContext) -> None:
+        cell = ctx.cell
+        thickness = self.parameters["debris_height_m"]
+        seat = cell.part_target(clamped=False)
+        extent_x = float(cell.robot.part_extents()[0])
+        centre = (float(seat[0]) + extent_x / 4, float(seat[1]),
+                  _top(ctx, "fixture_base") + thickness / 2)
+        ctx.physics.place_box("fault_debris", centre, (0.01, 0.01, thickness / 2))
+        self.record.measurements.update(debris_x_m=centre[0], debris_y_m=centre[1],
+                                        debris_height_m=thickness)
+        self.record.consequences.append(
+            f"{thickness * 1e3:.1f} mm debris on the fixture base under the seat")

@@ -19,6 +19,7 @@ from cnc_tending.failures.scenarios.disturbances import (
 )
 from cnc_tending.failures.scenarios.fixture import (
     ApproachObstacle,
+    FixtureDebris,
     FixtureDisplacement,
 )
 from cnc_tending.failures.scenarios.setup import (
@@ -38,6 +39,7 @@ SCENARIOS: dict[FailureId, type[Injection]] = {
     FailureId.F06: TransportPull,
     FailureId.F07: SurfaceFriction,
     FailureId.F08: ApproachObstacle,
+    FailureId.F09: FixtureDebris,
     FailureId.F14: ExternalDisturbance,
 }
 

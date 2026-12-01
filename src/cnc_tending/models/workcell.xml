@@ -41,6 +41,7 @@
          restorable override); the controller's planning model keeps them
          parked, so they are unknown to it. -->
     <geom name="fault_obstacle" type="box" pos="0 0 -1" size="0.01 0.01 0.01" rgba="0.8 0.22 0.18 1"/>
+    <geom name="fault_debris" type="box" pos="0.5 0 -1" size="0.01 0.01 0.0005" rgba="0.55 0.5 0.42 1"/>
   </worldbody>
   <actuator>
     <!-- Force-limited door servo (60 N) so an obstruction meets a bounded force. -->

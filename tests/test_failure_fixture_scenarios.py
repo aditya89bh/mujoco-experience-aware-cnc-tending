@@ -30,7 +30,7 @@ def test_f04_moves_the_whole_vise_but_not_its_calibration() -> None:
 
 def test_parked_props_touch_nothing_in_the_nominal_cell() -> None:
     c = cell()
-    props = {c.model.geom("fault_obstacle").id}
+    props = {c.model.geom(name).id for name in ("fault_obstacle", "fault_debris")}
     for _ in range(300):
         c.robot.arm.step()
     touching = {g for i in range(c.data.ncon)
@@ -60,6 +60,20 @@ def test_f08_places_an_obstacle_the_planner_does_not_know_about() -> None:
     injector.finish()
     mujoco.mj_kinematics(c.model, c.data)
     assert c.data.geom_xpos[geom][2] < -0.5
+
+
+def test_f09_puts_debris_on_the_fixture_base_under_the_seat() -> None:
+    c, injector, _ = armed(FailureId.F09, Severity.MEDIUM)
+    geom = c.model.geom("fault_debris").id
+    base = c.model.geom("fixture_base").id
+    base_top = c.data.geom_xpos[base][2] + c.model.geom_size[base][2]
+    top = c.data.geom_xpos[geom][2] + c.model.geom_size[geom][2]
+    assert np.isclose(top - base_top, 0.003)
+    seat = c.part_target(clamped=False)
+    half = c.robot.part_extents()[:2] / 2
+    assert np.all(np.abs(c.data.geom_xpos[geom][:2] - seat[:2]) < half)
+    assert c.robot.checker.model.geom_pos[geom][2] < -0.5
+    injector.finish()
 
 
 def test_props_are_placed_only_at_episode_setup() -> None:
