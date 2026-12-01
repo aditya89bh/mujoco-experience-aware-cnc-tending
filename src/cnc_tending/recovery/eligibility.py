@@ -26,6 +26,8 @@ MACHINE_EVENTS: dict[RecoveryAction, tuple[str, ...]] = {
 }
 DOOR_EVENTS = {"open": ("open_door_for_loading", "open_door_for_unloading"),
                "close": ("close_door", "close_door_empty")}
+# Task stages that need the part correctly seated in the fixture.
+NEEDS_SEATING = frozenset({"clamp", "withdraw", "close_door", "machining"})
 # Actions that may run while machining is active or the robot is in contact.
 PASSIVE = frozenset({A.REOBSERVE, A.RECALCULATE_GRASP, A.REPLAN,
                      A.WAIT_AND_REASSESS, A.STABILISE, A.SAFE_STOP, A.ESCALATE})
@@ -100,6 +102,8 @@ def eligibility(proposal: Proposal, safety: SafetyContext,
     if action is A.RESUME_TASK:
         need(safety.part_under_control, f"part is {safety.part_control.value}")
         need(not safety.machine_fault, "machine is in fault")
+        if str(proposal.parameters.get("stage", "")) in NEEDS_SEATING:
+            need(safety.seated, "part is not correctly seated")
     if info.kind is ActionKind.MOTION:
         need(safety.part_control is not PartControl.LOOSE or action is A.RETRACT,
              "part is loose")

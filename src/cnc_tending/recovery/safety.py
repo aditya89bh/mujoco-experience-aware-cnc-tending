@@ -37,6 +37,7 @@ class SafetyContext:
     door_open: bool
     door_closed: bool
     vise_state: str
+    seated: bool                         # the machine's own seating measurement
     robot_in_machine: tuple[str, ...]    # robot geoms inside the hazard region
     robot_contacts: tuple[str, ...]      # robot touching anything but the part
 
@@ -98,4 +99,5 @@ def safety_context(cell: CncCell) -> SafetyContext:
         part_position_m=o.part_position_m, machine_state=o.machine_state,
         door_position_m=o.door_position_m, door_open=machine.door_open(),
         door_closed=machine.door_closed(), vise_state=o.vise_state,
-        robot_in_machine=robot_inside, robot_contacts=_robot_contacts(cell))
+        seated=machine.correctly_seated(), robot_in_machine=robot_inside,
+        robot_contacts=_robot_contacts(cell))

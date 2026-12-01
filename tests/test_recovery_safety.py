@@ -46,7 +46,8 @@ def _safety(**changes: object) -> SafetyContext:
         time_s=0.0, arm_q=(0.0,) * 7, tcp_position_m=(0.0, 0.0, 0.0),
         part_control=PartControl.SUPPORTED, part_supports=("input_tray",),
         part_position_m=(0.0, 0.0, 0.0), machine_state="idle", door_position_m=0.0,
-        door_open=False, door_closed=True, vise_state="open", robot_in_machine=(),
+        door_open=False, door_closed=True, vise_state="open", seated=False,
+        robot_in_machine=(),
         robot_contacts=())
     return SafetyContext(**{**base, **changes})  # type: ignore[arg-type]
 
