@@ -34,6 +34,9 @@ python3 -m venv .venv
 .venv/bin/cnc-tend --part billet --seed 0
 .venv/bin/cnc-tend --benchmark experiments/benchmark_nominal.json --workers 4 --out results/benchmark_nominal.json
 .venv/bin/cnc-pick-place --evaluate 20 --out results/pick_place.json
+.venv/bin/cnc-failures --list
+.venv/bin/cnc-failures --scenario F06 --severity high --part billet --seed 0
+.venv/bin/cnc-failures --benchmark experiments/benchmark_failures.json --workers 4 --out results/failure_benchmark.json
 MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
@@ -66,9 +69,10 @@ package. An adapter and its integration tests are planned for Phase 6.
 
 1. Foundation and headless workcell prototype (complete).
 2. Pinned Franka Panda model and configurable workcell (complete).
-3. Nominal tending cycle and motion primitives (Phase 3, in progress).
-4. Failure scenarios, recovery, memory adapter, and four-controller comparison.
-5. Reproducible evaluation, generalization studies, and research release.
+3. Nominal tending cycle and motion primitives (complete).
+4. Systematic failure injection, detection and evaluation (complete).
+5. Recovery, memory adapter, four-controller comparison, generalization
+   studies, and research release (Phases 5-8).
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
@@ -112,8 +116,23 @@ Phases 3.6–3.10 complete autonomous CNC tending.
   about 123 s ([CNC tending](docs/CNC_TENDING.md)).
 - **Machining** is a timer, with no cutting physics.
 
-The repository does **not** yet supply failure injection, recovery,
-experience-memory integration, or memory benchmarks.
+Phase 4 adds a failure injection framework (`cnc_tending.failures`).
+
+- **Scenarios:** 16 physically grounded failure scenarios at three
+  calibrated severities, injected into the unchanged cycle through its
+  existing hooks.
+- **Record keeping:** ground truth is kept apart from what the controller
+  can observe, and an evaluator scores each episode.
+- **Benchmark:** a pre-declared matrix of 144 injected episodes and 6
+  nominal controls. In Run 1 every injection activated. 60 episodes were
+  tolerated, 84 detected and none missed, with no false alarms and no
+  unsafe termination. Run 1 also exposed a spurious-symptom defect in 2
+  tolerated episodes, since fixed; a labelled rerun follows (see
+  [failure injection](docs/FAILURE_INJECTION.md) and
+  [failure benchmark](docs/FAILURE_BENCHMARK.md)).
+
+The repository does **not** yet supply recovery, experience-memory
+integration, or memory benchmarks.
 
 ## License
 
