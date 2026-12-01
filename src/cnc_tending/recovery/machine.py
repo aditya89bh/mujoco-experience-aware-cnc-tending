@@ -110,3 +110,38 @@ def retry_clamp(cell: CncCell, stage: str) -> ActionResult:
     return ActionResult(RecoveryAction.RETRY_CLAMP, stage, ActionStatus.COMPLETED,
                         f"{assessment.condition.value}: {assessment.reason}",
                         start_s=start, end_s=end, measurements=measurements)
+
+
+def retry_door_opening(cell: CncCell, stage: str) -> ActionResult:
+    """Reopen the door for loading after it stalled.
+
+    The machine closes the door and acknowledges the fault (it refuses with
+    the robot inside or the door obstructed on the way back), then the
+    opening is commanded once more. Verified when the machine reaches
+    ready-for-loading with the door measured open. An obstruction that is
+    still there stalls the door again: the result is not verified and the
+    caller must escalate. Nothing here moves or removes the obstruction."""
+    start = float(cell.data.time)
+    machine = cell.machine
+    cell.robot.arm.hold()
+    measurements = {"door_before_m": machine.door_position()}
+    if machine.state is MachineState.FAULT:
+        back = cell._machine_op("close_door_after_fault", "close_door_after_fault")
+        if not back.ok or machine.state.value != MachineState.IDLE.value:
+            return ActionResult(RecoveryAction.RETRY_DOOR, stage,
+                                ActionStatus.COMPLETED,
+                                f"door could not be closed: {back.reason}",
+                                start_s=start, end_s=float(cell.data.time),
+                                measurements=measurements)
+    opened = cell.open_for_loading()
+    measurements["door_after_m"] = machine.door_position()
+    end = float(cell.data.time)
+    if opened.ok and machine.state is MachineState.READY_FOR_LOADING \
+            and machine.door_open():
+        return ActionResult(RecoveryAction.RETRY_DOOR, stage, ActionStatus.VERIFIED,
+                            "ok", start_s=start, end_s=end,
+                            resume_stage="transport_to_machine",
+                            measurements=measurements)
+    return ActionResult(RecoveryAction.RETRY_DOOR, stage, ActionStatus.COMPLETED,
+                        opened.reason, start_s=start, end_s=end,
+                        retry_eligible=True, measurements=measurements)

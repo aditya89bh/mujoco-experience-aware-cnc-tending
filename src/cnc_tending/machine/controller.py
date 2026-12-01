@@ -477,6 +477,24 @@ class MachineController:
         else:
             self._enter(target, "unclamp")
 
+    def close_door_after_fault(self) -> None:
+        """Return from a door fault: close the door (stopping on any
+        obstruction, as always) and, once it is measured closed, acknowledge
+        the fault. Needs the robot clear of the machine and no part loose
+        in it; the usual acknowledgement conditions (door closed, vise open,
+        robot clear) are then checked by ``acknowledge_fault``."""
+        if self.state is not MachineState.FAULT:
+            raise InterlockError("close_door_after_fault: machine is not in fault")
+        clear, reason = self._robot_clear()
+        if not clear:
+            raise InterlockError(f"close_door_after_fault rejected: {reason}")
+        failure = self._move_door(0.0)
+        if failure:
+            self.fault_reason = failure
+            return
+        if self.door_closed():
+            self.acknowledge_fault()
+
     def release_for_reseat(self) -> None:
         """Open the vise before machining so the robot can reseat the part.
 

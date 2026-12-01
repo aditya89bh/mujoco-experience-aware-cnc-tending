@@ -1,14 +1,21 @@
 """Machine and door recovery."""
 
-from failure_helpers import armed, cell, load
+import mujoco
+from failure_helpers import armed, cell, enter, load
 
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.machine.controller import MachineState
 from cnc_tending.recovery.actions import RecoveryAction
 from cnc_tending.recovery.context import EpisodeHistory, HistoryEntry, build_context
-from cnc_tending.recovery.machine import ClampCondition, assess_clamp, retry_clamp
+from cnc_tending.recovery.machine import (
+    ClampCondition,
+    assess_clamp,
+    retry_clamp,
+    retry_door_opening,
+)
 from cnc_tending.recovery.results import ActionStatus
+from cnc_tending.tending.cycle import Stage
 
 
 def test_a_nominal_clamp_is_adequate() -> None:
@@ -59,3 +66,29 @@ def test_a_persistently_weak_clamp_is_not_verified_by_retrying() -> None:
     assert result.reason.startswith(("weak", "not_clamped"))
     assert result.measurements["min_jaw_force_n"] < 0.9 * 200.0
     injector.finish()
+
+
+def test_a_persistent_door_obstruction_defeats_the_retry_safely() -> None:
+    c, injector, hooks = armed(FailureId.F13, Severity.MEDIUM)
+    enter(Stage.PREPARE_MACHINE, c, hooks)
+    assert not c.open_for_loading().ok
+    assert c.machine.state is MachineState.FAULT
+    result = retry_door_opening(c, "prepare_machine")
+    assert result.status is ActionStatus.COMPLETED  # the block is still there
+    assert abs(result.measurements["door_after_m"] - 0.25) < 0.005
+    geom = c.model.geom("fault_door_block").id
+    assert c.data.geom_xpos[geom][2] > 0.4  # not removed
+    injector.finish()
+
+
+def test_a_door_stall_that_clears_is_recovered() -> None:
+    # Controlled test setup: the door stalls on a block that is then gone
+    # (as if an operator cleared it); the retry then opens the door.
+    c, injector, hooks = armed(FailureId.F13, Severity.MEDIUM)
+    enter(Stage.PREPARE_MACHINE, c, hooks)
+    assert not c.open_for_loading().ok
+    injector.finish()  # restores the model: the block is parked again
+    mujoco.mj_forward(c.model, c.data)
+    result = retry_door_opening(c, "prepare_machine")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert c.machine.state is MachineState.READY_FOR_LOADING
