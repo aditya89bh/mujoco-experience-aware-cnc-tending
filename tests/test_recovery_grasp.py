@@ -9,12 +9,14 @@ from failure_helpers import armed, cell
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.recovery.grasp import (
+    TriedGrasp,
     _check,
     estimate_part,
     grasp_candidates,
     grasp_yaw_offset,
     oriented_grasp_rotations,
     reobserve,
+    retry_grasp,
 )
 from cnc_tending.recovery.results import ActionStatus
 
@@ -86,3 +88,42 @@ def test_an_unturned_grasp_on_a_yawed_part_is_rejected_for_face_alignment() -> N
     assert not candidate.valid
     assert any("off the faces" in r for r in candidate.reasons)
     injector.finish()
+
+
+def test_missed_grasp_recovery_with_a_new_grasp() -> None:
+    # A failed fixed-grasp attempt on a billet yawed 15 degrees (F02
+    # medium), then recovery: clear, reobserve and grasp with a new
+    # validated candidate turned to the part.
+    c, injector, hooks = armed(FailureId.F02, Severity.MEDIUM)
+    first = c.acquire()
+    assert not all(r.ok for r in first)
+    tried: list[TriedGrasp] = []
+    result = retry_grasp(c, "acquire_workpiece", tried)
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert result.resume_stage == "verify_grasp" and len(tried) == 1
+    assert c.robot.gripper.contact().both and not c.robot.touching("input_tray")
+    assert abs(math.degrees(result.measurements["yaw_offset_rad"])) > 5.0
+    injector.finish()
+
+
+def test_a_part_knocked_onto_its_side_is_not_grasped_for_seating() -> None:
+    # The fixed grasp on a billet yawed 45 degrees (F02 high) knocks it over.
+    c, injector, hooks = armed(FailureId.F02, Severity.HIGH)
+    assert not all(r.ok for r in c.acquire())
+    result = retry_grasp(c, "acquire_workpiece", [])
+    assert result.status is ActionStatus.ATTEMPTED
+    assert "no untried valid grasp" in result.reason
+    candidates = grasp_candidates(c, estimate_part(c))
+    assert all(any("not upright" in r for r in k.reasons) for k in candidates)
+    injector.finish()
+
+
+def test_a_retry_never_repeats_a_failed_grasp_on_an_unmoved_part() -> None:
+    c = cell()
+    estimate = estimate_part(c)
+    position = np.asarray(estimate.position_m)
+    every = [TriedGrasp(k.rotation, position)
+             for k in grasp_candidates(c, estimate) if k.valid]
+    result = retry_grasp(c, "acquire_workpiece", every)
+    assert result.status is ActionStatus.ATTEMPTED
+    assert "no untried valid grasp" in result.reason

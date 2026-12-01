@@ -9,12 +9,15 @@ executed and verified with the nominal primitives.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
 
+from cnc_tending.manipulation.grasping import StageResult
 from cnc_tending.manipulation.planning import MotionContext, MotionError
 from cnc_tending.recovery.actions import RecoveryAction
+from cnc_tending.recovery.primitives import retreat
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.robot.kinematics import Pose
 from cnc_tending.tending.cnc import CncCell
@@ -111,6 +114,7 @@ def oriented_grasp_rotations(cell: CncCell, estimate: PartEstimate
 MAX_OPENING_M = 0.075      # fingers open to 80 mm; keep 5 mm clearance
 FACE_ALIGNMENT_RAD = math.radians(5.0)
 MAX_WRIST_TILT_RAD = math.radians(35.0)
+MAX_PART_TILT_RAD = math.radians(10.0)   # resting on its base face
 
 
 @dataclass(frozen=True)
@@ -132,6 +136,12 @@ def _check(cell: CncCell, rotation: np.ndarray, offset: float) -> GraspCandidate
     closing = part.rotation.T @ rotation[:, 1]          # in the part's frame
     width = float(np.abs(closing) @ dims)
     reasons = []
+    shape = robot.config.workpiece.shape.value
+    part_tilt = float(np.arccos(np.clip(part.rotation[2, 2], -1.0, 1.0)))
+    if shape != "cylinder" and part_tilt > MAX_PART_TILT_RAD:
+        # Seating needs the base face down; a part knocked onto a side face
+        # cannot be grasped for seating without regrasping it upright.
+        reasons.append(f"part not upright (tilted {math.degrees(part_tilt):.0f} deg)")
     if width > MAX_OPENING_M:
         reasons.append(f"needs {width * 1e3:.0f} mm opening")
     if yaw_period(robot.config.workpiece.shape.value) is not None:
@@ -172,3 +182,80 @@ def grasp_candidates(cell: CncCell, estimate: PartEstimate) -> list[GraspCandida
     candidates = [_check(cell, turned(r, o), o)
                   for o in offsets for r in cell.grasp_rotations]
     return sorted(candidates, key=lambda c: (not c.valid, abs(c.yaw_offset_rad)))
+
+
+@dataclass(frozen=True)
+class TriedGrasp:
+    """A grasp already attempted in this episode, and where the part was."""
+
+    rotation: np.ndarray
+    part_position_m: np.ndarray
+
+
+REPEAT_TOLERANCE_M = 0.001
+REPEAT_TOLERANCE_RAD = math.radians(1.0)
+
+
+def _same(rotation: np.ndarray, position: np.ndarray, tried: TriedGrasp) -> bool:
+    turn = rotation.T @ tried.rotation
+    angle = math.acos(max(-1.0, min(1.0, (float(np.trace(turn)) - 1.0) / 2.0)))
+    return (angle < REPEAT_TOLERANCE_RAD
+            and float(np.linalg.norm(position - tried.part_position_m))
+            < REPEAT_TOLERANCE_M)
+
+
+def retry_grasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionResult:
+    """Recover a missed or failed grasp with a new, validated grasp.
+
+    Opens the gripper and retreats home along a planned path (so the next
+    approach starts clear), reobserves the part, and executes the nominal
+    approach, align, close-and-verify and lift with the best valid
+    candidate that was not already tried on the part where it now lies. A
+    retry never repeats a failed grasp on an unmoved part. ``tried`` is
+    this episode's record and gains the grasp used.
+    """
+    start = float(cell.data.time)
+    robot = cell.robot
+    robot.gripper.open()
+    robot.held = None
+    back = retreat(cell, stage)
+    if not back.verified:
+        return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.ATTEMPTED,
+                            f"could not clear the part: {back.reason}",
+                            start_s=start, end_s=float(cell.data.time))
+    seen = reobserve(cell, stage)
+    estimate = estimate_part(cell)
+    if not seen.verified or not estimate.supports:
+        return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.ATTEMPTED,
+                            f"part not located: {seen.reason}", start_s=start,
+                            end_s=float(cell.data.time))
+    position = np.asarray(estimate.position_m)
+    fresh = [k for k in grasp_candidates(cell, estimate)
+             if k.valid and not any(_same(k.rotation, position, t) for t in tried)]
+    if not fresh:
+        return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.ATTEMPTED,
+                            "no untried valid grasp for the part as it lies",
+                            start_s=start, end_s=float(cell.data.time))
+    candidate = fresh[0]
+    tried.append(TriedGrasp(candidate.rotation, position))
+    robot.source_support = estimate.supports[0]
+    steps = [robot.open_gripper()]
+    sequence: list[Callable[[], StageResult]] = [
+        lambda: robot.approach([candidate.rotation]), robot.align,
+        robot.close_and_verify, robot.lift]
+    for step in sequence:
+        if not steps[-1].ok:
+            break
+        steps.append(step())
+    end = float(cell.data.time)
+    measurements = {"yaw_offset_rad": candidate.yaw_offset_rad,
+                    "width_m": candidate.width_m}
+    failed = next((s for s in steps if not s.ok), None)
+    if failed is not None:
+        robot.arm.hold()
+        return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.COMPLETED,
+                            f"{failed.stage}: {failed.reason}", start_s=start,
+                            end_s=end, retry_eligible=True, measurements=measurements)
+    return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.VERIFIED, "ok",
+                        start_s=start, end_s=end, resume_stage="verify_grasp",
+                        measurements=measurements)
