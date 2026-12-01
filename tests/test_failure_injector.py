@@ -84,3 +84,30 @@ def test_timed_wrench_is_bounded_and_cleared() -> None:
     assert steps == 50  # 0.1 s at 2 ms
     assert not np.any(physics.data.xfrc_applied)
     assert push.record.measurements["force_x_n"] == 3.0
+
+
+def test_moving_a_static_geom_refits_its_collision_hierarchy() -> None:
+    # MuJoCo prunes contacts with a compiled per-body BVH; a static geom
+    # moved outside its compiled bounds without a refit silently stops
+    # making contacts.
+    physics = _physics()
+    model, data = physics.model, physics.data
+    original = model.bvh_aabb.copy()
+    table = model.body("table").id
+    start, count = model.body_bvhadr[table], model.body_bvhnum[table]
+    # A refit of an unchanged geom reproduces the compiled hierarchy.
+    tray = model.geom("input_tray").id
+    physics.override("geom_pos", "input_tray", tuple(model.geom_pos[tray]))
+    assert np.allclose(model.bvh_aabb[start:start + count],
+                       original[start:start + count], atol=1e-12)
+    # Move the tray 0.6 m, beyond the table's compiled bounds, and set the
+    # part on it: the two must still touch.
+    shift = np.array((0.0, 0.0, 0.6))
+    physics.override("geom_pos", "input_tray", tuple(model.geom_pos[tray] + shift))
+    adr = model.joint("workpiece_free").qposadr[0]
+    physics.place_free_body("workpiece_free", tuple(data.qpos[adr:adr + 3] + shift),
+                            tuple(data.qpos[adr + 3:adr + 7]))
+    pairs = {(data.contact[i].geom1, data.contact[i].geom2) for i in range(data.ncon)}
+    assert any(tray in pair for pair in pairs)
+    physics.restore()
+    assert np.array_equal(model.bvh_aabb, original)
