@@ -22,7 +22,13 @@ from cnc_tending.fixtures.vise import (
 )
 from cnc_tending.manipulation.grasping import StageResult
 from cnc_tending.recovery.actions import RecoveryAction
-from cnc_tending.recovery.grasp import estimate_part, grasp_yaw_offset, turned
+from cnc_tending.recovery.grasp import (
+    estimate_part,
+    grasp_yaw_offset,
+    rotation_angle,
+    symmetric_seat_target,
+    turned,
+)
 from cnc_tending.recovery.primitives import retreat
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.recovery.transport import GraspState, assess_slip, carry_rotation
@@ -167,6 +173,7 @@ def reseat(cell: CncCell, stage: str) -> ActionResult:
         steps.append(robot.move_linear(up, "reseat_lift", VISE_SUPPORTS))
     if all(s.ok for s in steps):
         recalibrate_fixture(cell, stage)
+        reorient_seat_target(cell, stage)
         sequence: list[Callable[[], StageResult]] = [
             cell.insert, cell.verify_contact, cell.release_on_fixture,
             cell.verify_seating]
@@ -192,3 +199,15 @@ def reseat(cell: CncCell, stage: str) -> ActionResult:
                         measurements={k: v for k, v in seating.items()
                                       if k in ("position_error_m", "yaw_rad",
                                                "tilt_rad")})
+
+
+def reorient_seat_target(cell: CncCell, stage: str) -> ActionResult:
+    """Recalculate the seat orientation for the part as held (see
+    ``symmetric_seat_target``) before (re)seating."""
+    start = float(cell.data.time)
+    target = symmetric_seat_target(cell)
+    turn = rotation_angle(np.asarray(cell.expected_rotation).T @ target)
+    cell.expected_rotation = target
+    return ActionResult(RecoveryAction.RECALCULATE_GRASP, stage, ActionStatus.VERIFIED,
+                        "seat orientation recalculated", start_s=start, end_s=start,
+                        measurements={"turn_rad": turn})

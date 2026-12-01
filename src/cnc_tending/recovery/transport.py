@@ -18,8 +18,14 @@ import numpy as np
 from cnc_tending.manipulation.grasping import StageResult
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.recovery.actions import RecoveryAction
-from cnc_tending.recovery.grasp import TriedGrasp, retry_grasp
+from cnc_tending.recovery.grasp import (
+    TriedGrasp,
+    retry_grasp,
+    rotation_angle,
+    symmetric_seat_target,
+)
 from cnc_tending.recovery.results import ActionResult, ActionStatus
+from cnc_tending.robot.kinematics import Pose
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import SUPPORTS
 
@@ -195,12 +201,30 @@ def regrasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionResult:
 
 
 def carry_rotation(cell: CncCell) -> np.ndarray:
-    """TCP orientation for carrying the held part: the grasp's own rotation
-    (as in nominal transport), not wherever a retreat left the wrist."""
+    """TCP orientation for carrying the held part to the vise: the one that
+    holds the part in its (symmetry-aware) seat orientation, so the wrist
+    arrives at the seat as in the nominal cycle whichever way the part was
+    grasped."""
     robot = cell.robot
-    rotation = robot.grasp_rotation if robot.grasp_rotation is not None \
-        else robot.tcp_pose().rotation
-    return np.asarray(rotation, dtype=float)
+    if robot.held is None:
+        return np.asarray(robot.tcp_pose().rotation, dtype=float)
+    target = symmetric_seat_target(cell)
+    return np.asarray(target @ robot.held.tcp_from_object.rotation.T, dtype=float)
+
+
+REORIENT_TOLERANCE_RAD = math.radians(2.0)
+
+
+def orient_for_carry(cell: CncCell) -> StageResult | None:
+    """Turn the wrist in place, carrying the part, to the carry orientation
+    (seat planning assumes the wrist already holds it). Commits the cell
+    to the matching seat orientation. None if no turn was needed."""
+    robot = cell.robot
+    rotation = carry_rotation(cell)
+    cell.expected_rotation = symmetric_seat_target(cell)
+    if rotation_angle(robot.tcp_pose().rotation.T @ rotation) <= REORIENT_TOLERANCE_RAD:
+        return None
+    return robot.move_to(Pose(robot.tcp_pose().position, rotation), "orient_for_carry")
 
 
 def replan_transport(cell: CncCell, stage: str) -> ActionResult:
@@ -216,6 +240,12 @@ def replan_transport(cell: CncCell, stage: str) -> ActionResult:
         return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.ATTEMPTED,
                             "no part held to carry", start_s=start, end_s=start)
     robot.refresh_held()
+    turn = orient_for_carry(cell)
+    if turn is not None and not turn.ok:
+        robot.arm.hold()
+        return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.ATTEMPTED,
+                            f"{turn.stage}: {turn.reason}", start_s=start,
+                            end_s=float(cell.data.time))
     route = cell._route_to_door(True, carry_rotation(cell))
     end = float(cell.data.time)
     if not route.ok:

@@ -12,10 +12,13 @@ from cnc_tending.machine.controller import MachineState
 from cnc_tending.recovery.fixture import (
     ENTRY_RAISES_M,
     recalibrate_fixture,
+    reorient_seat_target,
     reroute_entry,
     reseat,
 )
+from cnc_tending.recovery.grasp import estimate_part, grasp_candidates, retry_grasp
 from cnc_tending.recovery.results import ActionStatus
+from cnc_tending.recovery.transport import carry_rotation, replan_transport
 
 
 def test_a_fixture_as_calibrated_is_left_alone() -> None:
@@ -106,3 +109,47 @@ def test_debris_under_the_seat_defeats_reseating() -> None:
     assert result.status is ActionStatus.COMPLETED
     assert "fault_debris" in result.reason
     injector.finish()
+
+
+def test_a_yawed_billet_regrasped_turned_is_carried_and_seated_squarely() -> None:
+    # F02 high: the billet lies 45 deg yawed. The recovered grasp is turned
+    # 45 deg; the carry turns the wrist back to the nominal orientation (the
+    # part stays 45 deg in the hand), and the seat target is recalculated
+    # so the part is seated square to the jaws.
+    c, injector, hooks = armed(FailureId.F02, Severity.HIGH)
+    assert c.open_for_loading().ok
+    assert retry_grasp(c, "acquire_workpiece", []).verified
+    carried = replan_transport(c, "transport_to_machine")
+    assert carried.verified, carried.reason
+    assert c.robot.move_linear(c.above_seat(carry_rotation(c)), "enter_machine").ok
+    rest = [c.insert(), c.verify_contact(), c.release_on_fixture(),
+            c.verify_seating()]
+    assert all(s.ok for s in rest), [s.reason for s in rest if not s.ok]
+    assert c.machine.correctly_seated() and c.clamp().ok
+    injector.finish()
+
+
+def test_a_billet_held_across_its_other_faces_cannot_be_loaded() -> None:
+    # A limitation of this cell, measured: grasping across the billet's
+    # other face pair holds it with the hand turned so that no symmetric
+    # seat orientation leaves a reachable path out of the vise.
+    c = cell()
+    assert c.open_for_loading().ok
+    robot = c.robot
+    assert robot.open_gripper().ok
+    others = [k for k in grasp_candidates(c, estimate_part(c))
+              if k.valid and abs(abs(k.yaw_offset_rad) - math.pi / 2) < 1e-6]
+    assert any(robot.approach([k.rotation]).ok for k in others)
+    steps = [robot.align(), robot.close_and_verify(), robot.lift()]
+    assert all(s.ok for s in steps), [s.reason for s in steps if not s.ok]
+    carried = replan_transport(c, "transport_to_machine")
+    assert not carried.verified and "planning" in carried.reason
+
+
+def test_the_irregular_part_keeps_its_designed_seat_orientation() -> None:
+    c = cell("irregular")
+    assert all(r.ok for r in c.acquire())
+    designed = c.expected_rotation.copy()
+    turn = reorient_seat_target(c, "seat_workpiece")
+    assert turn.measurements["turn_rad"] == 0.0
+    assert np.array_equal(c.expected_rotation, designed)

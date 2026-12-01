@@ -236,13 +236,19 @@ def retry_grasp(cell: CncCell, stage: str, tried: list[TriedGrasp]) -> ActionRes
         return ActionResult(RecoveryAction.RETRY_GRASP, stage, ActionStatus.ATTEMPTED,
                             "no untried valid grasp for the part as it lies",
                             start_s=start, end_s=float(cell.data.time))
-    candidate = fresh[0]
-    tried.append(TriedGrasp(candidate.rotation, position))
     robot.source_support = estimate.supports[0]
     steps = [robot.open_gripper()]
+    # Candidates whose approach cannot be planned are skipped (nothing has
+    # moved); the first one that can be approached is executed.
+    candidate = fresh[0]
+    for candidate in fresh:
+        tried.append(TriedGrasp(candidate.rotation, position))
+        approach = robot.approach([candidate.rotation])
+        if approach.ok or not approach.reason.startswith("planning"):
+            break
+    steps.append(approach)
     sequence: list[Callable[[], StageResult]] = [
-        lambda: robot.approach([candidate.rotation]), robot.align,
-        robot.close_and_verify, robot.lift]
+        robot.align, robot.close_and_verify, robot.lift]
     for step in sequence:
         if not steps[-1].ok:
             break
@@ -310,3 +316,30 @@ def verify_grasp_hold(cell: CncCell, expected_width_m: float,
     return GraspCheck(tuple(problems), {
         "left_force_n": contact.left_force_n, "right_force_n": contact.right_force_n,
         "width_error_m": width_error, "hold_slip_m": slip})
+
+
+def rotation_angle(rotation: np.ndarray) -> float:
+    return math.acos(max(-1.0, min(1.0, (float(np.trace(rotation)) - 1.0) / 2.0)))
+
+
+def symmetric_seat_target(cell: CncCell) -> np.ndarray:
+    """The seated part orientation to aim for, respecting its symmetry.
+
+    The designed orientation turned about the vertical by a symmetry step
+    of the part (90 degrees for the square billet) is an equally correct
+    seat. Of those, choose the one for which the wrist, holding the part as
+    it is held, is closest to one of the nominal tilted grasp orientations,
+    with which the vise was found reachable. The irregular part has no such
+    symmetry and keeps its designed orientation; for the cylinder,
+    insertion already levels only its axis."""
+    designed = np.asarray(cell.expected_rotation, dtype=float)
+    period = yaw_period(cell.robot.config.workpiece.shape.value)
+    robot = cell.robot
+    if period is None or period >= 2 * math.pi or robot.held is None:
+        return designed
+    in_hand = robot.held.tcp_from_object.rotation
+    steps = int(round(2 * math.pi / period))
+    options = [turned(designed, k * period) for k in range(steps)]
+    nominals = cell.grasp_rotations
+    return min(options, key=lambda r: min(
+        rotation_angle(nominal.T @ (r @ in_hand.T)) for nominal in nominals))
