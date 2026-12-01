@@ -19,6 +19,7 @@ from cnc_tending.failures.scenarios.disturbances import (
 from cnc_tending.failures.scenarios.setup import (
     PartDisplacement,
     PartOrientation,
+    SurfaceFriction,
     TrayDisplacement,
 )
 from cnc_tending.failures.taxonomy import FailureId
@@ -29,6 +30,7 @@ SCENARIOS: dict[FailureId, type[Injection]] = {
     FailureId.F03: TrayDisplacement,
     FailureId.F05: GraspPush,
     FailureId.F06: TransportPull,
+    FailureId.F07: SurfaceFriction,
 }
 
 

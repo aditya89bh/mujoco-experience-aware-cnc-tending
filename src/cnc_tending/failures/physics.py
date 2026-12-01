@@ -25,8 +25,8 @@ class PhysicsOps(Protocol):
 
     def clear_wrench(self, body: str) -> None: ...
 
-    def override(self, field: str, entity: str, value: Sequence[float] | float
-                 ) -> None: ...
+    def override(self, field: str, entity: str | int,
+                 value: Sequence[float] | float) -> None: ...
 
     def restore(self) -> None: ...
 
@@ -67,10 +67,11 @@ class MuJoCoPhysics:
         self.data.xfrc_applied[self.body_id(body)] = 0.0
         self._wrenched.discard(self.body_id(body))
 
-    def override(self, field: str, entity: str, value: Sequence[float] | float
-                 ) -> None:
+    def override(self, field: str, entity: str | int,
+                 value: Sequence[float] | float) -> None:
         """Change one model parameter (for example a geom's friction), keeping
-        the original for ``restore``."""
+        the original for ``restore``. ``entity`` is a name or an index (for
+        unnamed geoms such as the Panda's finger pads)."""
         if field not in self.FIELDS:
             raise ValueError(f"field {field!r} may not be overridden")
         kind = self.FIELDS[field]

@@ -108,3 +108,43 @@ class TrayDisplacement(Injection):
         self.record.consequences.append(
             f"input tray and part start {distance * 1e3:.1f} mm from their "
             "designed position; the planning model is not updated")
+
+
+# Geoms that touch the part during the cycle besides the trays. MuJoCo
+# takes the larger friction of the two geoms in contact, so a lower part
+# friction acts only if these handling surfaces are lowered with it; they
+# touch nothing else during the cycle.
+HANDLING_GEOMS = ("workpiece", "fixture_base", "vise_fixed_jaw", "jaw")
+FINGER_BODIES = ("left_finger", "right_finger")
+
+
+def handling_geoms(ctx: InjectionContext) -> list[int]:
+    """The part, the fixture surfaces and the collision geoms of the fingers."""
+    model = ctx.cell.model
+    fingers = {model.body(name).id for name in FINGER_BODIES}
+    pads = [g for g in range(model.ngeom) if model.geom_bodyid[g] in fingers
+            and (model.geom_contype[g] | model.geom_conaffinity[g])]
+    return [model.geom(name).id for name in HANDLING_GEOMS] + pads
+
+
+class SurfaceFriction(Injection):
+    """F07: a film on the part lowers the friction of every part contact.
+
+    Only the sliding coefficient changes, through restorable overrides; the
+    contact softness (solref/solimp) of every pair is unchanged. The trays
+    (0.2) are already below every severity level.
+    """
+
+    def activate(self, ctx: InjectionContext) -> None:
+        model = ctx.cell.model
+        mu = self.parameters["friction"]
+        changed = 0
+        for index in handling_geoms(ctx):
+            friction = model.geom_friction[index].copy()
+            if friction[0] > mu:
+                friction[0] = mu
+                ctx.physics.override("geom_friction", index, tuple(friction))
+                changed += 1
+        self.record.measurements.update(friction=mu, geoms_changed=float(changed))
+        self.record.consequences.append(
+            f"part contacts have sliding friction {mu:.2f} (nominal 0.8)")
