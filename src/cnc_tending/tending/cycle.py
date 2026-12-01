@@ -275,8 +275,17 @@ class CycleEpisode:
     config: dict[str, object] = field(default_factory=dict)
 
 
-def run_cycle(cell: CncCell, part: str = "", seed: int = 0) -> CycleEpisode:
-    """Run one complete tending cycle on a freshly reset cell."""
+StageHook = Callable[[Stage, CncCell], None]
+
+
+def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
+              stage_hooks: tuple[StageHook, ...] = ()) -> CycleEpisode:
+    """Run one complete tending cycle on a freshly reset cell.
+
+    ``stage_hooks`` are called at the start of every stage, before its entry
+    check (used by experiment instrumentation such as failure injection;
+    they receive the cell, never the controller's decisions).
+    """
     config = model_config(cell.model)
     monitor = GroundTruthMonitor(cell)
     cell.robot.arm.step_hooks.append(monitor)
@@ -285,6 +294,8 @@ def run_cycle(cell: CncCell, part: str = "", seed: int = 0) -> CycleEpisode:
     start, wall = float(cell.data.time), time.perf_counter()
     try:
         for spec in SPECS:
+            for hook in stage_hooks:
+                hook(spec.stage, cell)
             if not _run_stage(cell, spec, episode):
                 break
         else:
