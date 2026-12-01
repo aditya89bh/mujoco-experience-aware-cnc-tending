@@ -35,6 +35,12 @@
       <freejoint name="workpiece_free"/>
       <geom name="workpiece" type="box" size="0.035 0.035 0.035" mass="0.25" rgba="0.82 0.56 0.22 1"/>
     </body>
+    <!-- Failure-injection props, parked below the floor and static. Static
+         geoms never collide with each other, so parked props touch nothing.
+         A scenario moves one into the workcell at episode setup (a
+         restorable override); the controller's planning model keeps them
+         parked, so they are unknown to it. -->
+    <geom name="fault_obstacle" type="box" pos="0 0 -1" size="0.01 0.01 0.01" rgba="0.8 0.22 0.18 1"/>
   </worldbody>
   <actuator>
     <!-- Force-limited door servo (60 N) so an obstruction meets a bounded force. -->

@@ -1,9 +1,12 @@
 """Fixture-side scenarios (F04, F08, F09, F10, F12) and their detection."""
 
+import mujoco
 import numpy as np
+import pytest
 from failure_helpers import armed, cell
 
-from cnc_tending.failures.severity import Severity
+from cnc_tending.failures.physics import MuJoCoPhysics
+from cnc_tending.failures.severity import SEVERITY_LEVELS, Severity
 from cnc_tending.failures.taxonomy import FailureId
 
 
@@ -23,3 +26,54 @@ def test_f04_moves_the_whole_vise_but_not_its_calibration() -> None:
     injector.finish()
     assert np.array_equal(c.model.geom_pos, nominal.model.geom_pos)
     assert np.array_equal(c.model.body_pos, nominal.model.body_pos)
+
+
+def test_parked_props_touch_nothing_in_the_nominal_cell() -> None:
+    c = cell()
+    props = {c.model.geom("fault_obstacle").id}
+    for _ in range(300):
+        c.robot.arm.step()
+    touching = {g for i in range(c.data.ncon)
+                for g in (c.data.contact[i].geom1, c.data.contact[i].geom2)}
+    assert not props & touching
+    assert all(c.data.geom_xpos[g][2] < -0.5 for g in props)
+
+
+def test_f08_places_an_obstacle_the_planner_does_not_know_about() -> None:
+    c, injector, _ = armed(FailureId.F08, Severity.HIGH)
+    geom = c.model.geom("fault_obstacle").id
+    half = c.model.geom_size[geom][0]
+    record = injector.log.injections[0]
+    assert half == SEVERITY_LEVELS[FailureId.F08][Severity.HIGH]["half_size_m"]
+    assert np.allclose(c.model.geom_size[geom], half)
+    assert np.isclose(c.model.geom_rbound[geom],
+                      np.linalg.norm(c.model.geom_size[geom]))
+    assert np.allclose(c.model.geom_aabb[geom][3:], half)
+    position = c.data.geom_xpos[geom]
+    bed = c.model.geom("machine_base").id
+    bed_top = c.data.geom_xpos[bed][2] + c.model.geom_size[bed][2]
+    assert np.isclose(position[2] - half, bed_top)
+    assert np.isclose(record.measurements["obstacle_top_z_m"], bed_top + 2 * half)
+    # The planning model still has the prop parked below the floor.
+    checker = c.robot.checker
+    assert checker.model.geom_pos[geom][2] < -0.5
+    injector.finish()
+    mujoco.mj_kinematics(c.model, c.data)
+    assert c.data.geom_xpos[geom][2] < -0.5
+
+
+def test_props_are_placed_only_at_episode_setup() -> None:
+    c = cell()
+    physics = MuJoCoPhysics(c.model, c.data)
+    c.robot.arm.step()
+    with pytest.raises(RuntimeError, match="setup"):
+        physics.place_box("fault_obstacle", (0.3, -0.24, 0.5), (0.02, 0.02, 0.02))
+
+
+def test_place_box_rejects_moving_bodies_and_bad_sizes() -> None:
+    c = cell()
+    physics = MuJoCoPhysics(c.model, c.data)
+    with pytest.raises(ValueError, match="not static"):
+        physics.place_box("jaw", (0.3, 0.0, 0.5), (0.01, 0.01, 0.01))
+    with pytest.raises(ValueError, match="positive"):
+        physics.place_box("fault_obstacle", (0.3, 0.0, 0.5), (0.01, 0.0, 0.01))

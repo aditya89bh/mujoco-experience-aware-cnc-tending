@@ -2,7 +2,7 @@
 
 ``PhysicsOps`` is the narrow, simulator-independent interface scenarios use
 (time, body forces, restorable model overrides, and setup-only initial
-poses). ``MuJoCoPhysics`` implements it for MuJoCo with
+poses and props). ``MuJoCoPhysics`` implements it for MuJoCo with
 ``xfrc_applied``, a real external wrench integrated by the solver, never a
 state overwrite.
 """
@@ -32,6 +32,9 @@ class PhysicsOps(Protocol):
 
     def place_free_body(self, joint: str, position: Sequence[float],
                         quaternion: Sequence[float]) -> None: ...
+
+    def place_box(self, geom: str, position: Sequence[float],
+                  half_sizes: Sequence[float]) -> None: ...
 
 
 # Geom fields that change where a geom can make contact.
@@ -147,6 +150,27 @@ class MuJoCoPhysics:
         self.data.qpos[adr + 3:adr + 7] = quat / np.linalg.norm(quat)
         self.data.qvel[vadr:vadr + 6] = 0.0
         mujoco.mj_forward(self.model, self.data)
+
+    def place_box(self, geom: str, position: Sequence[float],
+                  half_sizes: Sequence[float]) -> None:
+        """Episode setup only: move a static box geom (a parked prop) and set
+        its size, keeping the collision bounds (bounding sphere and box)
+        consistent so the broadphase cannot miss its contacts. Restorable."""
+        if float(self.data.time) != self._setup_time_s:
+            raise RuntimeError("props may only be placed at episode setup")
+        index = int(self.model.geom(geom).id)
+        if self.model.geom_type[index] != mujoco.mjtGeom.mjGEOM_BOX:
+            raise ValueError(f"{geom} is not a box")
+        if self.model.body_weldid[self.model.geom_bodyid[index]] != 0:
+            raise ValueError(f"{geom} is not static")
+        size = np.asarray(half_sizes, float)
+        if size.shape != (3,) or not np.all(size > 0) or not np.all(np.isfinite(size)):
+            raise ValueError("half sizes must be three positive numbers")
+        self.override("geom_pos", index, tuple(position))
+        self.override("geom_size", index, tuple(size))
+        self.override("geom_rbound", index, float(np.linalg.norm(size)))
+        self.override("geom_aabb", index, (0.0, 0.0, 0.0, *size))
+        mujoco.mj_kinematics(self.model, self.data)
 
     def restore(self) -> None:
         """Undo every override (newest first) and clear every applied wrench.

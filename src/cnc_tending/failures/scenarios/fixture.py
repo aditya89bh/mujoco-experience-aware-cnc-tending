@@ -40,3 +40,34 @@ class FixtureDisplacement(Injection):
                                         shift_y_m=float(shift[1]))
         self.record.consequences.append(
             f"vise {distance * 1e3:.1f} mm from its calibrated position")
+
+
+def _top(ctx: InjectionContext, geom: str) -> float:
+    model, data = ctx.cell.model, ctx.cell.data
+    index = model.geom(geom).id
+    return float(data.geom_xpos[index][2] + model.geom_size[index][2])
+
+
+class ApproachObstacle(Injection):
+    """F08: a box left on the machine bed in the entry corridor.
+
+    It stands between the door and the fixture, centred under the path the
+    held part takes into the machine; its size sets how far it reaches up
+    into that path. The planning model keeps the prop parked, so the
+    obstacle is unknown to the planner.
+    """
+
+    def activate(self, ctx: InjectionContext) -> None:
+        model, data = ctx.cell.model, ctx.cell.data
+        half = self.parameters["half_size_m"]
+        door = model.geom("door_panel").id
+        front = model.geom("fixture_base").id
+        door_face = data.geom_xpos[door][1] + model.geom_size[door][1]
+        fixture_face = data.geom_xpos[front][1] - model.geom_size[front][1]
+        centre = (float(data.geom_xpos[front][0]), (door_face + fixture_face) / 2,
+                  _top(ctx, "machine_base") + half)
+        ctx.physics.place_box("fault_obstacle", centre, (half, half, half))
+        self.record.measurements.update(obstacle_top_z_m=centre[2] + half,
+                                        obstacle_y_m=centre[1])
+        self.record.consequences.append(
+            f"{2 * half * 1e3:.0f} mm box on the machine bed in the entry path")

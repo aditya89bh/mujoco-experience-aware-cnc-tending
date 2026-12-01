@@ -108,9 +108,13 @@ SEVERITY_LEVELS: Mapping[FailureId, Mapping[Severity, Mapping[str, float]]] = \
         FailureId.F07: {Severity.LOW: {"friction": 0.5},
                         Severity.MEDIUM: {"friction": 0.3},
                         Severity.HIGH: {"friction": 0.12}},
-        FailureId.F08: {Severity.LOW: {"half_size_m": 0.01},
-                        Severity.MEDIUM: {"half_size_m": 0.03},
-                        Severity.HIGH: {"half_size_m": 0.06}},
+        # A cube on the machine bed under the entry path; the held part
+        # passes about 0.13 m above the bed. The first levels (1, 3, 6 cm)
+        # could not reach the path. Now: 5 cm clear, a 1 cm near miss, and
+        # 3 cm into the path.
+        FailureId.F08: {Severity.LOW: {"half_size_m": 0.04},
+                        Severity.MEDIUM: {"half_size_m": 0.06},
+                        Severity.HIGH: {"half_size_m": 0.08}},
         FailureId.F09: {Severity.LOW: {"debris_height_m": 0.001},
                         Severity.MEDIUM: {"debris_height_m": 0.003},
                         Severity.HIGH: {"debris_height_m": 0.006}},
