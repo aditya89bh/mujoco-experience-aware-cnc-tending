@@ -30,8 +30,8 @@ EXPECTED = {
     (F.F10, L): OK, (F.F10, M): OK,
     (F.F10, H): ("verify_seating", frozenset({K.ORIENTATION_ERROR})),
     (F.F12, L): OK,
-    (F.F12, M): ("clamp", frozenset({K.POSE_ERROR})),
-    (F.F12, H): ("clamp", frozenset({K.POSE_ERROR})),
+    (F.F12, M): ("clamp", frozenset({K.POSE_ERROR, K.MACHINE_FAULT})),
+    (F.F12, H): ("clamp", frozenset({K.POSE_ERROR, K.MACHINE_FAULT})),
 }
 
 

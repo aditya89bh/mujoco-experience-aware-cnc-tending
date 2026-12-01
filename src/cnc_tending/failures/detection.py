@@ -46,6 +46,12 @@ PATTERNS: tuple[tuple[re.Pattern[str], SymptomKind], ...] = tuple(
         (r"part tilted|part yawed", SymptomKind.ORIENTATION_ERROR),
         (r"jaw forces .* below", SymptomKind.CLAMP_FORCE_LOW),
         (r"vise did not reach|vise is ", SymptomKind.VISE_STATE),
+        # Machine: refusals, faults and the door.
+        (r"^interlock:|machine not ready", SymptomKind.MACHINE_REJECTED),
+        (r"machine fault:", SymptomKind.MACHINE_FAULT),
+        (r"door did not reach|door obstructed", SymptomKind.DOOR_OBSTRUCTED),
+        (r"door position|door is not|door left the closed position",
+         SymptomKind.DOOR_POSITION),
     ))
 
 
