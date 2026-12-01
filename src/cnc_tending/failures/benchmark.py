@@ -160,6 +160,12 @@ def summarise(records: list[dict[str, Any]]) -> dict[str, Any]:
                                       if stopped else None),
         "detection_latency_s": _stats(latencies),
         "false_alarms": sum(r["evaluation"]["false_alarms"] for r in injected),
+        # Symptoms in an episode that succeeded are spurious evidence too,
+        # even after activation.
+        "tolerated_with_symptoms": sum(
+            r["evaluation"]["verdict"] == "tolerated"
+            and bool(r["evaluation"]["detection"].get("symptoms"))
+            for r in injected),
         "unsafe_terminations": sum(not r["evaluation"]["safe_termination"]
                                    for r in injected),
         "nominal_controls": {"episodes": len(controls),

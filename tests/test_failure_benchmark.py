@@ -75,7 +75,8 @@ def _record(failure: str, severity: str, verdict: str, *, success: bool,
         "verdict": verdict, "false_alarms": alarms, "safe_termination": safe,
         "detection_latency_s": latency,
         "injection": {"activation_time_s": 1.0 if activated else None},
-        "detection": {"first_kind": first}}
+        "detection": {"first_kind": first,
+                      "symptoms": [{"kind": first}] if first else []}}
     return {"spec": spec, "success": success, "failed_stage": stage,
             "wall_time_s": 2.0, "evaluation": evaluation}
 
@@ -87,16 +88,18 @@ def test_summary_counts_verdicts_latency_alarms_and_controls() -> None:
         _record("F05", "high", "detected", success=False, latency=1.5,
                 first="part_pushed", stage="acquire_workpiece"),
         _record("F05", "low", "tolerated", success=True),
+        _record("F07", "low", "tolerated", success=True, first="support_missing"),
         _record("F06", "high", "missed", success=False, alarms=1, safe=False,
                 stage="transport_to_machine"),
         _record("F15", "low", "not_triggered", success=True, activated=False),
         _record("", "", "", success=True), _record("", "", "", success=False),
     ]
     summary = summarise(records)
-    assert summary["episodes"] == 7 and summary["injected"] == 5
-    assert summary["activated"] == 4
-    assert summary["verdicts"] == {"detected": 2, "tolerated": 1, "missed": 1,
+    assert summary["episodes"] == 8 and summary["injected"] == 6
+    assert summary["activated"] == 5
+    assert summary["verdicts"] == {"detected": 2, "tolerated": 2, "missed": 1,
                                    "not_triggered": 1}
+    assert summary["tolerated_with_symptoms"] == 1
     assert summary["detection_rate_of_harmful"] == 2 / 3
     assert summary["detection_latency_s"]["mean"] == 1.0
     assert summary["false_alarms"] == 1 and summary["unsafe_terminations"] == 1

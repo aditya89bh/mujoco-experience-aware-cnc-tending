@@ -81,3 +81,20 @@ def test_nothing_detected_is_an_empty_result(nominal: CycleEpisode) -> None:
     result = detect(nominal)
     assert not result.detected and result.first is None
     assert result.to_dict()["first_time_s"] is None
+
+
+def test_a_clamped_part_carried_by_both_jaws_is_supported() -> None:
+    # Regression (benchmark Run 1, F04 and F07 low on seed 202): after
+    # clamping, base contact dropped to zero while both jaws held the part,
+    # and the monitor wrongly reported missing support in a successful cycle.
+    episode = CycleEpisode("billet", 0, (0.0, 0.0))
+    common = {"vise_state": "clamped", "door_position_m": 0.48,
+              "machine_state": "clamped", "time_s": 40.0}
+    episode.stages.append(StageRecord("clamp", True, "ok", 30.0, 40.0, [],
+        _observation(**common, part_supports=("vise_fixed_jaw", "jaw"))))
+    assert observation_symptoms(episode) == []
+    # One jaw alone, or no contact at all, is still missing support.
+    for supports in (("jaw",), ()):
+        episode.stages[0] = StageRecord("clamp", True, "ok", 30.0, 40.0, [],
+                                        _observation(**common, part_supports=supports))
+        assert [s.kind for s in observation_symptoms(episode)] == [K.SUPPORT_MISSING]

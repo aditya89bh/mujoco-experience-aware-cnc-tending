@@ -125,7 +125,12 @@ def _observation_checks(stage: Stage, o: Mapping[str, Any]
         found.append((SymptomKind.GRASP_LOST,
                       f"finger forces {tuple(o['finger_forces_n'])} N"))
     if stage in ON_FIXTURE:
-        if "fixture_base" not in o["part_supports"]:
+        supports = set(o["part_supports"])
+        # Once clamped, the jaws can carry the part by friction and its base
+        # contact force drop to zero (as the machine's geometric seating
+        # check allows); both jaws holding it is support.
+        held_by_jaws = stage in VISE_CLAMPED and {"jaw", "vise_fixed_jaw"} <= supports
+        if "fixture_base" not in supports and not held_by_jaws:
             found.append((SymptomKind.SUPPORT_MISSING, "part not on the fixture"))
         if o["part_tilt_rad"] > MAX_RESTING_TILT_RAD:
             found.append((SymptomKind.ORIENTATION_ERROR,
