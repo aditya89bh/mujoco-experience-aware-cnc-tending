@@ -17,7 +17,7 @@ from typing import Any
 
 from cnc_tending.failures.symptoms import Symptom, SymptomKind
 from cnc_tending.manipulation.grasping import StageResult
-from cnc_tending.tending.cycle import CycleEpisode
+from cnc_tending.tending.cycle import CycleEpisode, Stage
 
 # Controller failure messages and the symptom each one evidences. A
 # message can evidence several symptoms ("tracking error ...; fingers
@@ -90,4 +90,64 @@ def episode_symptoms(episode: CycleEpisode) -> list[Symptom]:
         if not stage.ok and not from_steps:
             found += symptoms([{"name": stage.stage, "ok": False,
                                 "reason": stage.reason, "end_s": stage.end_s}])
+    return found
+
+
+# What the controller-visible observation should show at the end of each
+# stage of a successful cycle. Stages not listed carry no expectation.
+S = Stage
+HELD = frozenset({S.ACQUIRE_WORKPIECE, S.VERIFY_GRASP, S.PREPARE_MACHINE,
+                  S.TRANSPORT_TO_MACHINE, S.ALIGN_WITH_FIXTURE, S.REGRASP,
+                  S.UNCLAMP, S.EXTRACT})
+ON_FIXTURE = frozenset({S.SEAT_WORKPIECE, S.CLAMP, S.WITHDRAW, S.CLOSE_DOOR,
+                        S.MACHINING, S.VERIFY_MACHINING, S.OPEN_DOOR})
+VISE_CLAMPED = frozenset({S.CLAMP, S.WITHDRAW, S.CLOSE_DOOR, S.MACHINING,
+                          S.VERIFY_MACHINING, S.OPEN_DOOR, S.REGRASP})
+VISE_OPEN = frozenset({S.INITIALISE, S.PREPARE_MACHINE, S.TRANSPORT_TO_MACHINE,
+                       S.ALIGN_WITH_FIXTURE, S.SEAT_WORKPIECE, S.UNCLAMP,
+                       S.EXTRACT, S.PLACE_OUTPUT, S.FINAL_VERIFICATION})
+DOOR_OPEN = frozenset({S.PREPARE_MACHINE, S.TRANSPORT_TO_MACHINE,
+                       S.ALIGN_WITH_FIXTURE, S.SEAT_WORKPIECE, S.CLAMP,
+                       S.WITHDRAW, S.OPEN_DOOR, S.REGRASP, S.UNCLAMP, S.EXTRACT})
+DOOR_CLOSED = frozenset({S.INITIALISE, S.CLOSE_DOOR, S.MACHINING,
+                         S.VERIFY_MACHINING, S.FINAL_VERIFICATION})
+DOOR_OPEN_M = 0.47
+DOOR_CLOSED_M = 0.003
+MAX_RESTING_TILT_RAD = math.radians(5.0)
+
+
+def _observation_checks(stage: Stage, o: Mapping[str, Any]
+                        ) -> list[tuple[SymptomKind, str]]:
+    found = []
+    if o["machine_state"] == "fault":
+        found.append((SymptomKind.MACHINE_FAULT, "machine in fault"))
+    if stage in HELD and min(o["finger_forces_n"]) <= 0.0:
+        found.append((SymptomKind.GRASP_LOST,
+                      f"finger forces {tuple(o['finger_forces_n'])} N"))
+    if stage in ON_FIXTURE:
+        if "fixture_base" not in o["part_supports"]:
+            found.append((SymptomKind.SUPPORT_MISSING, "part not on the fixture"))
+        if o["part_tilt_rad"] > MAX_RESTING_TILT_RAD:
+            found.append((SymptomKind.ORIENTATION_ERROR,
+                          f"part tilted {math.degrees(o['part_tilt_rad']):.1f} deg"))
+    if (stage in VISE_CLAMPED and o["vise_state"] != "clamped") or (
+            stage in VISE_OPEN and o["vise_state"] != "open"):
+        found.append((SymptomKind.VISE_STATE, f"vise {o['vise_state']}"))
+    door = o["door_position_m"]
+    if (stage in DOOR_OPEN and door < DOOR_OPEN_M) or (
+            stage in DOOR_CLOSED and door > DOOR_CLOSED_M):
+        found.append((SymptomKind.DOOR_POSITION, f"door at {door:.3f} m"))
+    return found
+
+
+def observation_symptoms(episode: CycleEpisode) -> list[Symptom]:
+    """Symptoms read only from the controller-visible observation recorded
+    at the end of each stage, checked against what a successful stage
+    leaves behind. Independent of the controller's own failure messages."""
+    found = []
+    for record in episode.stages:
+        o = record.observation
+        for kind, message in _observation_checks(Stage(record.stage), o):
+            found.append(Symptom(kind, float(o["time_s"]),  # type: ignore[arg-type]
+                                 f"{record.stage}/observation", message))
     return found
