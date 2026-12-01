@@ -8,6 +8,8 @@ the controller only learns of them through contact.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 from cnc_tending.environment.geometry import refit_body_bvh
@@ -20,11 +22,12 @@ from cnc_tending.fixtures.vise import (
 )
 from cnc_tending.manipulation.grasping import StageResult
 from cnc_tending.recovery.actions import RecoveryAction
+from cnc_tending.recovery.grasp import estimate_part, grasp_yaw_offset, turned
 from cnc_tending.recovery.primitives import retreat
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.recovery.transport import GraspState, assess_slip, carry_rotation
 from cnc_tending.robot.kinematics import Pose
-from cnc_tending.tending.cnc import CncCell
+from cnc_tending.tending.cnc import VISE_SUPPORTS, CncCell
 
 RECALIBRATE_M = 0.0005
 
@@ -114,3 +117,78 @@ def reroute_entry(cell: CncCell, stage: str, raise_m: float) -> ActionResult:
     return ActionResult(RecoveryAction.REPLAN, stage, ActionStatus.VERIFIED, "ok",
                         start_s=start, end_s=end, resume_stage="seat_workpiece",
                         measurements=measurements)
+
+
+RESEAT_LIFT_M = 0.03
+
+
+def _grasp_on_fixture(cell: CncCell) -> list[StageResult]:
+    """Grasp a part resting in the open vise, turned to its observed yaw."""
+    robot = cell.robot
+    estimate = estimate_part(cell)
+    rotation = turned(cell.grasp_rotations[0], grasp_yaw_offset(cell, estimate))
+    robot.source_support = "fixture_base"
+    steps = [robot.open_gripper()]
+    sequence: list[Callable[[], StageResult]] = [
+        robot.retreat, lambda: robot.approach([rotation]), robot.align,
+        robot.close_and_verify]
+    for step in sequence:
+        if not steps[-1].ok:
+            break
+        steps.append(step())
+    return steps
+
+
+def reseat(cell: CncCell, stage: str) -> ActionResult:
+    """Lift a badly seated part from the open vise and seat it again.
+
+    A part still in the hand (insertion stopped) is used as held; a part
+    already released on the fixture is grasped there first, turned to its
+    observed yaw. The part is lifted just clear of the base and jaws, the
+    fixture is measured again, and the nominal insertion (which squares the
+    part from its measured in-hand rotation), contact check, release and
+    seating verification run again. Verified only when both the robot's
+    seating check and the machine's own seating measurement pass; the task
+    then continues with clamping."""
+    start = float(cell.data.time)
+    robot = cell.robot
+    steps: list[StageResult] = []
+    if not robot.gripper.contact().both:
+        steps += _grasp_on_fixture(cell)
+    else:
+        robot.refresh_held()
+    if all(s.ok for s in steps):
+        # Straight up to the nominal approach height above the seat, clear of
+        # the jaw tops, where the nominal insertion starts.
+        tcp = robot.tcp_pose()
+        height = max(float(cell.above_seat(tcp.rotation).position[2]),
+                     float(tcp.position[2]) + RESEAT_LIFT_M)
+        up = Pose(np.array((tcp.position[0], tcp.position[1], height)), tcp.rotation)
+        steps.append(robot.move_linear(up, "reseat_lift", VISE_SUPPORTS))
+    if all(s.ok for s in steps):
+        recalibrate_fixture(cell, stage)
+        sequence: list[Callable[[], StageResult]] = [
+            cell.insert, cell.verify_contact, cell.release_on_fixture,
+            cell.verify_seating]
+        for step in sequence:
+            steps.append(step())
+            if not steps[-1].ok:
+                break
+    end = float(cell.data.time)
+    failed = next((s for s in steps if not s.ok), None)
+    if failed is not None:
+        robot.arm.hold()
+        return ActionResult(RecoveryAction.RESEAT, stage, ActionStatus.COMPLETED,
+                            f"{failed.stage}: {failed.reason}", start_s=start,
+                            end_s=end, retry_eligible=True)
+    seating = steps[-1].metrics
+    problem = cell.machine.seating_problem()
+    if problem is not None:  # the machine's own seating measurement decides too
+        return ActionResult(RecoveryAction.RESEAT, stage, ActionStatus.COMPLETED,
+                            f"machine: {problem}", start_s=start, end_s=end,
+                            retry_eligible=True)
+    return ActionResult(RecoveryAction.RESEAT, stage, ActionStatus.VERIFIED, "ok",
+                        start_s=start, end_s=end, resume_stage="clamp",
+                        measurements={k: v for k, v in seating.items()
+                                      if k in ("position_error_m", "yaw_rad",
+                                               "tilt_rad")})

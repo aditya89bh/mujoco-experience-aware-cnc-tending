@@ -13,6 +13,7 @@ from cnc_tending.recovery.fixture import (
     ENTRY_RAISES_M,
     recalibrate_fixture,
     reroute_entry,
+    reseat,
 )
 from cnc_tending.recovery.results import ActionStatus
 
@@ -60,4 +61,48 @@ def test_a_blocked_entry_is_rerouted_over_the_obstacle() -> None:
     rest = [c.insert(), c.verify_contact(), c.release_on_fixture(),
             c.verify_seating(), c.clamp()]
     assert all(r.ok for r in rest), [r.reason for r in rest if not r.ok]
+    injector.finish()
+
+
+def test_a_part_released_yawed_is_regrasped_and_reseated() -> None:
+    # F10 high: a 1.5 N m twist during insertion leaves the billet yawed
+    # 3.8 deg in the open vise and seating verification fails.
+    c, injector, hooks = armed(FailureId.F10, Severity.HIGH)
+    results = load(c, hooks)
+    assert results[-1].stage == "verify_seating" and not results[-1].ok
+    first = reseat(c, "seat_workpiece")
+    # The first reseat passes the robot's check but not the machine's own
+    # (2.8 mm against the jaw face), so it is not verified; a second
+    # attempt converges.
+    assert first.status is ActionStatus.COMPLETED and "machine" in first.reason
+    result = reseat(c, "seat_workpiece")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert result.resume_stage == "clamp"
+    assert c.machine.correctly_seated()
+    assert result.measurements["yaw_rad"] <= c.tolerance.yaw_rad
+    assert c.clamp().ok
+    injector.finish()
+
+
+def test_a_held_part_stopped_by_a_moved_vise_is_reseated() -> None:
+    # F04 medium: the vise is 6 mm from its calibration and insertion is
+    # stopped with the part in the hand; reseating measures the vise first.
+    c, injector, hooks = armed(FailureId.F04, Severity.MEDIUM)
+    results = load(c, hooks)
+    assert results[-1].stage == "insert" and not results[-1].ok
+    result = reseat(c, "seat_workpiece")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert c.clamp().ok
+    injector.finish()
+
+
+def test_debris_under_the_seat_defeats_reseating() -> None:
+    # F09: debris stays under the seat (recovery does not remove it), so
+    # reseating touches it again and is not verified.
+    c, injector, hooks = armed(FailureId.F09, Severity.MEDIUM)
+    results = load(c, hooks)
+    assert results[-1].stage == "insert" and "fault_debris" in results[-1].reason
+    result = reseat(c, "seat_workpiece")
+    assert result.status is ActionStatus.COMPLETED
+    assert "fault_debris" in result.reason
     injector.finish()
