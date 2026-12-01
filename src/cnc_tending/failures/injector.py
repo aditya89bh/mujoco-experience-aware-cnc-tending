@@ -9,6 +9,7 @@ cell's normal interfaces; it never edits controller state or verdicts.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -44,3 +45,38 @@ class Injection:
 
     def restore(self, ctx: InjectionContext) -> None:
         """Undo temporary changes (called once, however the episode ends)."""
+
+
+DEFAULT_DURATION_S = 0.2
+
+
+@dataclass
+class TimedWrench(Injection):
+    """A bounded-duration external force/torque on one body.
+
+    Subclasses choose the body and the wrench at activation. The wrench is
+    cleared when ``duration_s`` has elapsed or, at the latest, on restore.
+    """
+
+    body: str = "raw_workpiece"
+    _end_s: float = field(default=0.0, init=False)
+
+    def wrench(self, ctx: InjectionContext) -> tuple[Sequence[float], Sequence[float]]:
+        raise NotImplementedError
+
+    def activate(self, ctx: InjectionContext) -> None:
+        force, torque = self.wrench(ctx)
+        ctx.physics.apply_wrench(self.body, force, torque)
+        self._end_s = ctx.physics.time_s + self.parameters.get(
+            "duration_s", DEFAULT_DURATION_S)
+        self.record.measurements.update(
+            {f"force_{a}_n": float(v) for a, v in zip("xyz", force, strict=True)})
+
+    def step(self, ctx: InjectionContext) -> bool:
+        if ctx.physics.time_s + 1e-9 >= self._end_s:
+            ctx.physics.clear_wrench(self.body)
+            return True
+        return False
+
+    def restore(self, ctx: InjectionContext) -> None:
+        ctx.physics.clear_wrench(self.body)
