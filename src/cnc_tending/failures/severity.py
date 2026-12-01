@@ -124,8 +124,11 @@ SEVERITY_LEVELS: Mapping[FailureId, Mapping[Severity, Mapping[str, float]]] = \
         FailureId.F11: {Severity.LOW: {"force_fraction": 0.85},
                         Severity.MEDIUM: {"force_fraction": 0.5},
                         Severity.HIGH: {"force_fraction": 0.15}},
-        FailureId.F12: {Severity.LOW: {"force_n": 10.0, "duration_s": 0.3},
-                        Severity.MEDIUM: {"force_n": 40.0, "duration_s": 0.3},
+        # On the free part resting on the base, 1 N for 0.3 s is absorbed,
+        # 2-40 N all slide it 5-6 mm before the jaw grips (the first levels,
+        # 10 and 40 N, were indistinguishable) and 150 N throws it 32 mm.
+        FailureId.F12: {Severity.LOW: {"force_n": 1.0, "duration_s": 0.3},
+                        Severity.MEDIUM: {"force_n": 2.0, "duration_s": 0.3},
                         Severity.HIGH: {"force_n": 150.0, "duration_s": 0.3}},
         FailureId.F13: {Severity.LOW: {"blocked_at_m": 0.40},
                         Severity.MEDIUM: {"blocked_at_m": 0.25},
