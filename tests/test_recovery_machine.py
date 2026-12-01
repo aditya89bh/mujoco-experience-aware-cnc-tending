@@ -4,9 +4,11 @@ from failure_helpers import armed, cell, load
 
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.machine.controller import MachineState
 from cnc_tending.recovery.actions import RecoveryAction
 from cnc_tending.recovery.context import EpisodeHistory, HistoryEntry, build_context
-from cnc_tending.recovery.machine import ClampCondition, assess_clamp
+from cnc_tending.recovery.machine import ClampCondition, assess_clamp, retry_clamp
+from cnc_tending.recovery.results import ActionStatus
 
 
 def test_a_nominal_clamp_is_adequate() -> None:
@@ -34,4 +36,26 @@ def test_a_vise_that_never_clamps_is_not_clamped() -> None:
     c, injector, hooks = armed(FailureId.F11, Severity.HIGH)
     load(c, hooks)
     assert assess_clamp(c).condition is ClampCondition.NOT_CLAMPED
+    injector.finish()
+
+
+def test_a_clamp_retry_on_an_adequate_vise_is_verified() -> None:
+    c = cell()
+    assert all(r.ok for r in load(c, ()))
+    result = retry_clamp(c, "clamp")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert result.resume_stage == "withdraw"
+    assert c.machine.state is MachineState.CLAMPED
+
+
+def test_a_persistently_weak_clamp_is_not_verified_by_retrying() -> None:
+    c, injector, hooks = armed(FailureId.F11, Severity.MEDIUM)
+    assert not load(c, hooks)[-1].ok
+    result = retry_clamp(c, "clamp")
+    # Half the rated force again: just under the machine's own clamped
+    # threshold this time (about 99 of 100 N), so the vise is not even
+    # classified clamped. Either way the retry is not verified.
+    assert result.status is ActionStatus.COMPLETED
+    assert result.reason.startswith(("weak", "not_clamped"))
+    assert result.measurements["min_jaw_force_n"] < 0.9 * 200.0
     injector.finish()
