@@ -9,7 +9,9 @@ from failure_helpers import armed, cell
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.recovery.grasp import (
+    _check,
     estimate_part,
+    grasp_candidates,
     grasp_yaw_offset,
     oriented_grasp_rotations,
     reobserve,
@@ -64,3 +66,23 @@ def test_expected_width_matches_the_nominal_check_for_an_unturned_grasp() -> Non
                                   @ robot.grasp_rotation[:, 1])
                               @ np.asarray(robot.config.workpiece.dimensions_m)),
                         abs_tol=1e-12)
+
+
+def test_grasp_candidates_are_validated_and_ordered() -> None:
+    c, injector, _ = armed(FailureId.F02, Severity.HIGH)
+    candidates = grasp_candidates(c, estimate_part(c))
+    assert len(candidates) == 6  # three face pairs x two closing directions
+    valid = [k for k in candidates if k.valid]
+    assert valid and all(math.isclose(k.width_m, 0.07, abs_tol=1e-6) for k in valid)
+    assert candidates == sorted(candidates,
+                                key=lambda k: (not k.valid, abs(k.yaw_offset_rad)))
+    assert all(k.reasons for k in candidates if not k.valid)
+    injector.finish()
+
+
+def test_an_unturned_grasp_on_a_yawed_part_is_rejected_for_face_alignment() -> None:
+    c, injector, _ = armed(FailureId.F02, Severity.MEDIUM)
+    candidate = _check(c, c.grasp_rotations[0], 0.0)
+    assert not candidate.valid
+    assert any("off the faces" in r for r in candidate.reasons)
+    injector.finish()

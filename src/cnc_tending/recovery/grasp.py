@@ -13,8 +13,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from cnc_tending.manipulation.planning import MotionContext, MotionError
 from cnc_tending.recovery.actions import RecoveryAction
 from cnc_tending.recovery.results import ActionResult, ActionStatus
+from cnc_tending.robot.kinematics import Pose
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import SUPPORTS
 
@@ -104,3 +106,69 @@ def oriented_grasp_rotations(cell: CncCell, estimate: PartEstimate
     """The nominal tilted grasp rotations turned by the part's yaw offset."""
     offset = grasp_yaw_offset(cell, estimate)
     return tuple(turned(r, offset) for r in cell.grasp_rotations)
+
+
+MAX_OPENING_M = 0.075      # fingers open to 80 mm; keep 5 mm clearance
+FACE_ALIGNMENT_RAD = math.radians(5.0)
+MAX_WRIST_TILT_RAD = math.radians(35.0)
+
+
+@dataclass(frozen=True)
+class GraspCandidate:
+    rotation: np.ndarray
+    yaw_offset_rad: float
+    width_m: float
+    reasons: tuple[str, ...] = ()
+
+    @property
+    def valid(self) -> bool:
+        return not self.reasons
+
+
+def _check(cell: CncCell, rotation: np.ndarray, offset: float) -> GraspCandidate:
+    robot = cell.robot
+    part = robot.part_pose()
+    dims = np.asarray(robot.config.workpiece.dimensions_m, dtype=float)
+    closing = part.rotation.T @ rotation[:, 1]          # in the part's frame
+    width = float(np.abs(closing) @ dims)
+    reasons = []
+    if width > MAX_OPENING_M:
+        reasons.append(f"needs {width * 1e3:.0f} mm opening")
+    if yaw_period(robot.config.workpiece.shape.value) is not None:
+        # Pads flat on a face: the closing direction along a face normal.
+        off_face = math.acos(min(1.0, float(np.max(np.abs(closing[:2])))
+                                 / max(1e-9, float(np.linalg.norm(closing[:2])))))
+        if off_face > FACE_ALIGNMENT_RAD:
+            reasons.append(f"closes {math.degrees(off_face):.1f} deg off the faces")
+    tilt = math.acos(min(1.0, -float(rotation[2, 2])))
+    if tilt > MAX_WRIST_TILT_RAD:
+        reasons.append(f"wrist tilted {math.degrees(tilt):.0f} deg")
+    if not reasons:
+        above = robot._grasp_pose(part.position, rotation)
+        above = Pose(above.position + (0, 0, robot.settings.approach_height_m),
+                     rotation)
+        robot.checker.set_scene(cell.data.qpos)
+        for label, pose in (("approach", above),
+                            ("grasp", robot._grasp_pose(part.position, rotation))):
+            try:
+                robot.planner.configuration(pose, robot.arm.q,
+                                            MotionContext(finger_opening_m=0.04))
+            except MotionError as error:
+                reasons.append(f"{label} pose unreachable or not clear: {error}")
+                break
+    return GraspCandidate(rotation, offset, width, tuple(reasons))
+
+
+def grasp_candidates(cell: CncCell, estimate: PartEstimate) -> list[GraspCandidate]:
+    """Physically meaningful grasps for the part as observed, validated for
+    gripper opening, pad-face alignment, wrist orientation, reachability and
+    clearance; valid ones first, smallest turn first. Symmetric alternatives
+    are the other face pairs of the billet (offset +-90 deg) and the mirrored
+    closing direction of the nominal grasp."""
+    offset = grasp_yaw_offset(cell, estimate)
+    offsets = [offset]
+    if yaw_period(cell.robot.config.workpiece.shape.value) == math.pi / 2:
+        offsets += [offset - math.pi / 2, offset + math.pi / 2]
+    candidates = [_check(cell, turned(r, o), o)
+                  for o in offsets for r in cell.grasp_rotations]
+    return sorted(candidates, key=lambda c: (not c.valid, abs(c.yaw_offset_rad)))
