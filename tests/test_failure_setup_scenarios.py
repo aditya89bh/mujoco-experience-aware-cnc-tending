@@ -1,0 +1,53 @@
+"""Setup-time environmental variation scenarios (F01-F03)."""
+
+import math
+
+import numpy as np
+import pytest
+from failure_helpers import armed, cell, enter
+
+from cnc_tending.failures.physics import MuJoCoPhysics
+from cnc_tending.failures.severity import SEVERITY_LEVELS, Severity
+from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.tending.cycle import Stage
+
+
+def _part_xy(c: object) -> np.ndarray:
+    return np.asarray(c.data.body("raw_workpiece").xpos[:2]).copy()  # type: ignore[attr-defined]
+
+
+def test_setup_pose_changes_are_refused_once_the_episode_runs() -> None:
+    c = cell()
+    physics = MuJoCoPhysics(c.model, c.data)
+    c.robot.arm.step()
+    with pytest.raises(RuntimeError, match="episode setup"):
+        physics.place_free_body("workpiece_free", (0, 0, 1), (1, 0, 0, 0))
+
+
+@pytest.mark.parametrize("severity", list(Severity))
+def test_f01_displaces_the_part_by_the_severity_distance(severity: Severity) -> None:
+    nominal = _part_xy(cell())
+    c, injector, _ = armed(FailureId.F01, severity, direction_deg=90.0)
+    record = injector.log.injections[0]
+    assert record.activated and record.activation_time_s == 0.0
+    distance = SEVERITY_LEVELS[FailureId.F01][severity]["displacement_m"]
+    assert np.allclose(_part_xy(c) - nominal, (0.0, distance), atol=1e-9)
+    assert math.isclose(record.measurements["shift_y_m"], distance)
+
+
+def test_f01_direction_comes_from_the_failure_stream_deterministically() -> None:
+    first = armed(FailureId.F01, Severity.LOW, seed=7)
+    second = armed(FailureId.F01, Severity.LOW, seed=7)
+    other = armed(FailureId.F01, Severity.LOW, seed=8)
+    angle = [run[1].log.injections[0].measurements["direction_deg"]
+             for run in (first, second, other)]
+    assert angle[0] == angle[1] != angle[2]
+
+
+def test_f01_part_rests_on_the_tray_and_the_controller_acquires_it() -> None:
+    c, injector, hooks = armed(FailureId.F01, Severity.MEDIUM, direction_deg=0.0)
+    enter(Stage.INITIALISE, c, hooks)
+    results = c.acquire()
+    assert all(r.ok for r in results), [r.reason for r in results if not r.ok]
+    log = injector.finish()
+    assert log.injections[0].status == "completed"

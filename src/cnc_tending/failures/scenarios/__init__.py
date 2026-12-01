@@ -1,0 +1,34 @@
+"""Scenario implementations and the factory that builds planned injections.
+
+Each scenario is an ``Injection`` subclass registered in ``SCENARIOS``.
+``plan`` resolves a validated configuration for one part into a
+``PlannedInjection`` with its ground-truth record.
+"""
+
+from __future__ import annotations
+
+from cnc_tending.failures.configuration import FailureScenarioConfig
+from cnc_tending.failures.engine import PlannedInjection
+from cnc_tending.failures.injector import Injection
+from cnc_tending.failures.records import InjectionRecord
+from cnc_tending.failures.registry import ScenarioRegistry
+from cnc_tending.failures.scenarios.setup import PartDisplacement
+from cnc_tending.failures.taxonomy import FailureId
+
+SCENARIOS: dict[FailureId, type[Injection]] = {
+    FailureId.F01: PartDisplacement,
+}
+
+
+def plan(config: FailureScenarioConfig, part: str,
+         registry: ScenarioRegistry | None = None) -> PlannedInjection:
+    """A ready-to-attach injection for ``config`` on ``part``."""
+    if config.failure_id not in SCENARIOS:
+        raise NotImplementedError(f"{config.failure_id} is not implemented")
+    parameters, trigger = config.resolve(part, registry)
+    record = InjectionRecord(
+        config.failure_id, config.severity.value if config.severity else "custom",
+        dict(parameters), trigger.to_dict())
+    injection = SCENARIOS[config.failure_id](record, dict(parameters),
+                                             dict(config.options))
+    return PlannedInjection.of(injection, trigger)

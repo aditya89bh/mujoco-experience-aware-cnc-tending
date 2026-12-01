@@ -35,6 +35,7 @@ class Injection:
 
     record: InjectionRecord
     parameters: dict[str, float] = field(default_factory=dict)
+    options: dict[str, str] = field(default_factory=dict)
 
     def activate(self, ctx: InjectionContext) -> None:
         raise NotImplementedError

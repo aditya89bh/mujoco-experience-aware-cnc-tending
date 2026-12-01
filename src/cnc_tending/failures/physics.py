@@ -1,7 +1,8 @@
 """Simulator operations used by failure injections.
 
 ``PhysicsOps`` is the narrow, simulator-independent interface scenarios use
-(time, body forces). ``MuJoCoPhysics`` implements it for MuJoCo with
+(time, body forces, restorable model overrides, and setup-only initial
+poses). ``MuJoCoPhysics`` implements it for MuJoCo with
 ``xfrc_applied``, a real external wrench integrated by the solver, never a
 state overwrite.
 """
@@ -29,6 +30,9 @@ class PhysicsOps(Protocol):
 
     def restore(self) -> None: ...
 
+    def place_free_body(self, joint: str, position: Sequence[float],
+                        quaternion: Sequence[float]) -> None: ...
+
 
 class MuJoCoPhysics:
     # Model arrays a scenario may override, and the name lookup for each.
@@ -40,6 +44,7 @@ class MuJoCoPhysics:
         self.data = data
         self._saved: list[tuple[str, int, np.ndarray]] = []
         self._wrenched: set[int] = set()
+        self._setup_time_s = float(data.time)
 
     @property
     def time_s(self) -> float:
@@ -73,6 +78,31 @@ class MuJoCoPhysics:
         array = getattr(self.model, field)
         self._saved.append((field, index, array[index].copy()))
         array[index] = value
+
+    def place_free_body(self, joint: str, position: Sequence[float],
+                        quaternion: Sequence[float]) -> None:
+        """Episode setup only: set a free body's initial pose, at rest.
+
+        Refused once simulated time has advanced past the moment this
+        interface was created (the episode start), so a scenario cannot
+        teleport a part during execution.
+        """
+        if float(self.data.time) != self._setup_time_s:
+            raise RuntimeError("direct pose changes are allowed only at episode "
+                               "setup, before the first simulation step")
+        free = self.model.joint(joint)
+        if free.type[0] != mujoco.mjtJoint.mjJNT_FREE:
+            raise ValueError(f"{joint} is not a free joint")
+        quat = np.asarray(quaternion, float)
+        pos = np.asarray(position, float)
+        if pos.shape != (3,) or quat.shape != (4,) or not (
+                np.all(np.isfinite(pos)) and np.all(np.isfinite(quat))):
+            raise ValueError("position must be a 3-vector, quaternion a 4-vector")
+        adr, vadr = int(free.qposadr[0]), int(free.dofadr[0])
+        self.data.qpos[adr:adr + 3] = pos
+        self.data.qpos[adr + 3:adr + 7] = quat / np.linalg.norm(quat)
+        self.data.qvel[vadr:vadr + 6] = 0.0
+        mujoco.mj_forward(self.model, self.data)
 
     def restore(self) -> None:
         """Undo every override (newest first) and clear every applied wrench.
