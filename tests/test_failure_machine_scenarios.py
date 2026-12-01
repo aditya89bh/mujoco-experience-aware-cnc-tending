@@ -41,3 +41,35 @@ def test_f13_stops_the_door_where_the_block_sits(severity: Severity) -> None:
     assert c.machine.state is MachineState.FAULT
     assert abs(c.machine.door_position() - blocked_at) < 0.003
     injector.finish()
+
+
+@pytest.mark.parametrize(("severity", "accepted"),
+                         [(Severity.LOW, True), (Severity.MEDIUM, False)])
+def test_f15_machine_refuses_to_load_until_ready(severity: Severity,
+                                                 accepted: bool) -> None:
+    c, injector, hooks = armed(FailureId.F15, severity)
+    start = float(c.data.time)
+    enter(Stage.PREPARE_MACHINE, c, hooks)
+    assert c.machine.not_ready_reason == "air pressure low"
+    result = c.open_for_loading()
+    record = injector.log.injections[0]
+    assert record.activation_time_s == start
+    if accepted:  # the 0.5 s signal clears within the 2 s readiness wait
+        assert result.ok and c.machine.state is MachineState.READY_FOR_LOADING
+        assert record.status == "completed"
+    else:
+        assert not result.ok
+        assert result.reason == ("interlock: open_door_for_loading rejected: "
+                                 "machine not ready: air pressure low")
+        assert c.machine.state is MachineState.IDLE and c.machine.door_closed()
+    injector.finish()
+    assert c.machine.not_ready_reason == ""
+
+
+def test_readiness_signal_does_not_delay_a_ready_machine() -> None:
+    c = cell()
+    start = float(c.data.time)
+    c.machine.open_door_for_loading()
+    reference = cell()
+    reference.machine.open_door_for_loading()
+    assert c.data.time == reference.data.time > start

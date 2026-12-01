@@ -61,12 +61,15 @@ class MachineSettings:
     min_grasp_force_n: float = 5.0
     max_seating_error_m: float = 0.002
     max_tilt_rad: float = 0.08726646259971647  # 5 degrees
+    ready_timeout_s: float = 2.0
 
     def __post_init__(self) -> None:
         if not 0.0 < self.machining_duration_s <= 600.0:
             raise ValueError("machining duration must be in (0, 600] s")
         if self.max_seating_error_m <= 0 or self.max_tilt_rad <= 0:
             raise ValueError("seating tolerances must be positive")
+        if self.ready_timeout_s < 0:
+            raise ValueError("the readiness timeout must be non-negative")
 
 
 @dataclass(frozen=True)
@@ -120,6 +123,9 @@ class MachineController:
     state: MachineState = MachineState.IDLE
     fault_reason: str = ""
     history: list[Transition] = field(default_factory=list)
+    # The machine's own status signals (for example low air pressure).
+    # An empty string means the signal is clear.
+    not_ready_reason: str = ""
 
     def __post_init__(self) -> None:
         model = self.model
@@ -295,6 +301,24 @@ class MachineController:
         return (not intrusions,
                 f"robot or loose part in the machine: {', '.join(intrusions[:3])}")
 
+    # --- status signals -----------------------------------------------------------
+    def signal_not_ready(self, reason: str) -> None:
+        """The machine reports it cannot accept a load (e.g. low air pressure)."""
+        self.not_ready_reason = reason or "not ready"
+
+    def signal_ready(self) -> None:
+        self.not_ready_reason = ""
+
+    def _await_ready(self) -> str | None:
+        """Wait up to the readiness timeout for a not-ready signal to clear;
+        the reason if it did not."""
+        start = float(self.data.time)
+        while self.not_ready_reason and \
+                self.data.time - start < self.settings.ready_timeout_s:
+            self.step()
+        return f"machine not ready: {self.not_ready_reason}" \
+            if self.not_ready_reason else None
+
     # --- physical actions -------------------------------------------------------
     def _move_door(self, target: float) -> str | None:
         """Drive the door; stop where it is on obstruction or timeout."""
@@ -340,6 +364,8 @@ class MachineController:
         target = self._require("open_door_for_loading",
                                (self.vise() is ViseState.OPEN, "vise is not open"),
                                (not self.part_on_fixture(), "fixture is not empty"))
+        if (not_ready := self._await_ready()) is not None:
+            raise InterlockError(f"open_door_for_loading rejected: {not_ready}")
         self._door_then(target, "open_door_for_loading", open_door=True)
 
     def confirm_loaded(self) -> None:

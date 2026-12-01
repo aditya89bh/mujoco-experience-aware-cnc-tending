@@ -51,3 +51,44 @@ class DoorBlock(Injection):
         self.record.consequences.append(
             f"door blocked after {blocked_at * 1e3:.0f} mm of travel")
 
+
+class _MachineSignal(Injection):
+    """A machine status signal held for a duration, then cleared."""
+
+    duration_key = ""
+    _end_s: float = 0.0
+
+    def raise_signal(self, ctx: InjectionContext) -> None:
+        raise NotImplementedError
+
+    def clear_signal(self, ctx: InjectionContext) -> None:
+        raise NotImplementedError
+
+    def activate(self, ctx: InjectionContext) -> None:
+        self.raise_signal(ctx)
+        self._end_s = ctx.physics.time_s + self.parameters[self.duration_key]
+
+    def step(self, ctx: InjectionContext) -> bool:
+        if ctx.physics.time_s + 1e-9 >= self._end_s:
+            self.clear_signal(ctx)
+            return True
+        return False
+
+    def restore(self, ctx: InjectionContext) -> None:
+        self.clear_signal(ctx)
+
+
+class NotReady(_MachineSignal):
+    """F15: the machine reports a readiness fault (low air pressure) and
+    cannot accept a load until it clears."""
+
+    duration_key = "not_ready_s"
+
+    def raise_signal(self, ctx: InjectionContext) -> None:
+        ctx.cell.machine.signal_not_ready("air pressure low")
+        self.record.consequences.append(
+            f"machine not ready for {self.parameters['not_ready_s']:.1f} s")
+
+    def clear_signal(self, ctx: InjectionContext) -> None:
+        ctx.cell.machine.signal_ready()
+
