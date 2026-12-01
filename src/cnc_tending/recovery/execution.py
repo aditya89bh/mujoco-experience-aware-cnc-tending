@@ -39,6 +39,7 @@ from cnc_tending.recovery.machine import (
 from cnc_tending.recovery.policy import Proposal, RecoveryPolicy
 from cnc_tending.recovery.primitives import retreat
 from cnc_tending.recovery.reactive import variant
+from cnc_tending.recovery.repetition import StageLoopDetector, identical_repeat
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.recovery.stopping import safe_stop
 from cnc_tending.recovery.transport import (
@@ -123,6 +124,7 @@ class RecoveryCoordinator:
     lifecycles: list[RecoveryLifecycle] = field(default_factory=list)
     tried_grasps: list[TriedGrasp] = field(default_factory=list)
     use: BudgetUse = field(init=False)
+    loops: StageLoopDetector = field(default_factory=StageLoopDetector)
 
     def __post_init__(self) -> None:
         self.use = BudgetUse(self.budget)
@@ -138,6 +140,7 @@ class RecoveryCoordinator:
         life = RecoveryLifecycle()
         self.lifecycles.append(life)
         life.move(P.ASSESSMENT, float(cell.data.time), reason)
+        looping = self.loops.failed(stage)
         while True:
             context = build_context(
                 cell, stage, reason, symptoms, self.history,
@@ -148,8 +151,11 @@ class RecoveryCoordinator:
                           proposal.action.value)
                 assert context.safety is not None
                 verdict = eligibility(proposal, context.safety, context)
+                repeat = identical_repeat(context.history, variant(proposal))
                 refused = verdict.reasons + (() if ACTIONS[proposal.action].terminal
-                                             else self.use.allows(proposal.action))
+                                             else self.use.allows(proposal.action)
+                                             + ((looping,) if looping else ())
+                                             + ((repeat,) if repeat else ()))
                 life.move(P.ELIGIBILITY_CHECKED, float(cell.data.time))
                 if refused:
                     self.events.append(RecoveryEvent(stage, proposal, refused))
