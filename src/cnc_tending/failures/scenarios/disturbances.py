@@ -9,8 +9,9 @@ from __future__ import annotations
 import math
 from collections.abc import Sequence
 
-from cnc_tending.failures.injector import InjectionContext, TimedWrench
+from cnc_tending.failures.injector import Injection, InjectionContext, TimedWrench
 from cnc_tending.failures.scenarios.setup import direction_rad
+from cnc_tending.failures.streams import FAILURE_PARAMETERS
 
 
 def horizontal(magnitude: float, angle: float) -> tuple[float, float, float]:
@@ -51,3 +52,22 @@ class ExternalDisturbance(TimedWrench):
         self.record.consequences.append(
             f"{self.parameters['force_n']:.0f} N horizontal force on {self.body}")
         return force, (0.0, 0.0, 0.0)
+
+
+def sign(injection: Injection, ctx: InjectionContext) -> float:
+    """+1 or -1 from the failure parameter stream, recorded."""
+    value = 1.0 if ctx.streams.stream(FAILURE_PARAMETERS).uniform() < 0.5 else -1.0
+    injection.record.measurements["sign"] = value
+    return value
+
+
+class InsertTwist(TimedWrench):
+    """F10: a twist about the vertical axis on the held part as it is
+    lowered into the vise (billet and irregular part)."""
+
+    def wrench(self, ctx: InjectionContext) -> tuple[Sequence[float], Sequence[float]]:
+        torque = sign(self, ctx) * self.parameters["torque_nm"]
+        self.record.measurements["torque_z_nm"] = torque
+        self.record.consequences.append(
+            f"{abs(torque):.2f} N m twist on the part during insertion")
+        return (0.0, 0.0, 0.0), (0.0, 0.0, torque)
