@@ -24,6 +24,7 @@ from cnc_tending.failures.scenarios.fixture import (
     FixtureDebris,
     FixtureDisplacement,
 )
+from cnc_tending.failures.scenarios.machine import WeakClamp
 from cnc_tending.failures.scenarios.setup import (
     PartDisplacement,
     PartOrientation,
@@ -43,6 +44,7 @@ SCENARIOS: dict[FailureId, type[Injection]] = {
     FailureId.F08: ApproachObstacle,
     FailureId.F09: FixtureDebris,
     FailureId.F10: InsertTwist,
+    FailureId.F11: WeakClamp,
     FailureId.F12: ClampingPush,
     FailureId.F14: ExternalDisturbance,
 }

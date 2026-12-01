@@ -338,8 +338,7 @@ class CncCell:
         if contact is not None:
             return contact
         forces = fixture_contact_forces(self.model, self.data)
-        limit = float(self.model.actuator_forcerange[
-            self.model.actuator("jaw_position").id, 1])
+        limit = self.machine.rated_clamp_force_n
         moved = float(np.linalg.norm(self.robot.part_pose().position - before))
         result = self._check_pose("clamp", self.part_target(clamped=True), start,
                                   base_contact=False,

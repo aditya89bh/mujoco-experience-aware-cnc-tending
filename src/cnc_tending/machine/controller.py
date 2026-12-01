@@ -27,6 +27,7 @@ from cnc_tending.fixtures.vise import (
     command_jaw,
     fixture_contact_forces,
     fixture_geometry,
+    rated_clamp_force_n,
     vise_state,
     workpiece_geoms,
 )
@@ -133,7 +134,11 @@ class MachineController:
         self._part_body = model.body("raw_workpiece").id
         self._fixture = fixture_geometry(model)
         self._hazard = self._hazard_box()
-        if not self.door_closed() or vise_state(model, self.data) is not ViseState.OPEN:
+        # The vise's rated clamp force, from the cell's configuration: the
+        # machine judges clamping against its specification, not against
+        # whatever its actuator can currently deliver.
+        self.rated_clamp_force_n = rated_clamp_force_n(model)
+        if not self.door_closed() or self.vise() is not ViseState.OPEN:
             raise ValueError("machine must start with the door closed and vise open")
 
     # --- physical observations -----------------------------------------------
@@ -147,7 +152,7 @@ class MachineController:
         return self.door_position() <= self.settings.door_closed_m
 
     def vise(self) -> ViseState:
-        return vise_state(self.model, self.data)
+        return vise_state(self.model, self.data, self.rated_clamp_force_n)
 
     def part_on_fixture(self) -> bool:
         return fixture_contact_forces(self.model, self.data).base > 0.0
