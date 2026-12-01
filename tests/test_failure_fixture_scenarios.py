@@ -140,5 +140,5 @@ def test_fixture_failure_messages_map_to_observable_symptoms() -> None:
         K.CLAMP_FORCE_LOW]
     assert kinds("clamp", "clamping moved the part 6.2 mm") == [K.POSE_ERROR]
     assert kinds("clamp", "machine fault: vise did not reach clamped within "
-                 "6.0 s (now closing)") == [K.VISE_STATE]
+                 "6.0 s (now closing)") == [K.VISE_STATE, K.MACHINE_FAULT]
     assert kinds("clamp", "completion condition: vise is open") == [K.VISE_STATE]
