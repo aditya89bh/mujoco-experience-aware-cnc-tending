@@ -180,3 +180,58 @@ def wait_for_readiness(cell: CncCell, stage: str,
     return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage, ActionStatus.COMPLETED,
                         opened.reason, start_s=start, end_s=end,
                         measurements={"waited_s": waited})
+
+
+def resume_interrupted_machining(cell: CncCell, stage: str,
+                                 max_wait_s: float = READINESS_WAIT_S
+                                 ) -> ActionResult:
+    """Assess an interrupted machining cycle and restart it only when that
+    is physically and logically valid.
+
+    Machining must be stopped with the door still closed and the part
+    clamped; only an interruption by a machine hold is resumable (a door
+    or clamp loss is not). The hold signal must clear within a bounded
+    wait, then the machine resumes for the machining time still missing.
+    Verified when the machine reports the cycle complete with the full
+    programmed time machined; the task resumes with machining
+    verification. Otherwise the part stays clamped behind the closed door
+    and the caller escalates."""
+    start = float(cell.data.time)
+    machine, robot = cell.machine, cell.robot
+    robot.arm.hold()
+    measurements = {"machined_s": machine.machined_s}
+    problems = [p for ok, p in (
+        (machine.state is not MachineState.MACHINING, "machining still running"),
+        (machine.door_closed(), "door is not closed"),
+        (machine.vise() is ViseState.CLAMPED, "part not clamped"),
+        (machine.fault_reason.startswith("machining held longer"),
+         f"not a resumable interruption: {machine.fault_reason or machine.state}"),
+    ) if not ok]
+    if problems:
+        return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage,
+                            ActionStatus.COMPLETED, "; ".join(problems),
+                            start_s=start, end_s=start, measurements=measurements)
+    while machine.hold_reason and cell.data.time - start < max_wait_s:
+        robot.arm.step()
+    if machine.hold_reason:
+        return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage,
+                            ActionStatus.COMPLETED,
+                            f"machine still on hold after {max_wait_s:.0f} s",
+                            start_s=start, end_s=float(cell.data.time),
+                            measurements=measurements)
+    steps = [cell._machine_op("resume_machining", "resume_machining")]
+    if steps[-1].ok:
+        steps.append(cell._machine_op("run_machining", "run_machining"))
+    end = float(cell.data.time)
+    measurements["machined_s"] = machine.machined_s
+    complete = (machine.state is MachineState.MACHINING_COMPLETE and
+                machine.machined_s >= machine.settings.machining_duration_s - 1e-9)
+    if all(s.ok for s in steps) and complete:
+        return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage,
+                            ActionStatus.VERIFIED, "machining completed",
+                            start_s=start, end_s=end, resume_stage="verify_machining",
+                            measurements=measurements)
+    failed = next((s for s in steps if not s.ok), None)
+    return ActionResult(RecoveryAction.WAIT_AND_REASSESS, stage, ActionStatus.COMPLETED,
+                        failed.reason if failed else "machining not complete",
+                        start_s=start, end_s=end, measurements=measurements)

@@ -133,6 +133,10 @@ class MachineController:
     # coolant alarm). An empty string means the signal is clear.
     not_ready_reason: str = ""
     hold_reason: str = ""
+    # Machining time accumulated for the part now clamped: a stopped or
+    # interrupted cycle has not machined the part until this reaches the
+    # programmed duration.
+    machined_s: float = 0.0
 
     def __post_init__(self) -> None:
         model = self.model
@@ -429,30 +433,64 @@ class MachineController:
         if self.state is not MachineState.MACHINING:
             raise InterlockError(f"machining not running (state {self.state.value})")
         start = float(self.data.time)
+        accumulated = self.machined_s  # 0 unless resuming an interrupted cycle
         held = 0.0  # time on hold does not count as machining
         held_since: float | None = None
-        while self.data.time - start - held < self.settings.machining_duration_s:
+
+        def machined() -> float:
+            return accumulated + (float(self.data.time) - start - held)
+
+        def fault(reason: str) -> None:
+            self.machined_s = machined()
+            self._fault(reason)
+
+        while machined() < self.settings.machining_duration_s:
             before = float(self.data.time)
             self.step()
             if self.hold_reason:
                 held += float(self.data.time) - before
                 held_since = before if held_since is None else held_since
                 if self.data.time - held_since > self.settings.max_hold_s:
-                    self._fault(f"machining held longer than "
-                                f"{self.settings.max_hold_s} s: {self.hold_reason}")
+                    fault(f"machining held longer than "
+                          f"{self.settings.max_hold_s} s: {self.hold_reason}")
                     return
             else:
                 held_since = None
             if not self.door_closed():
-                self._fault("door left the closed position during machining")
+                fault("door left the closed position during machining")
                 return
             if self.vise() is not ViseState.CLAMPED:
-                self._fault("clamp lost during machining")
+                fault("clamp lost during machining")
                 return
             if (problem := self.seating_problem()) is not None:
-                self._fault(f"part lost fixture seating during machining: {problem}")
+                fault(f"part lost fixture seating during machining: {problem}")
                 return
+        self.machined_s = machined()
         self._enter(TRANSITIONS["complete_machining"][1], "complete_machining")
+
+    def resume_machining(self) -> None:
+        """Resume a cycle interrupted only by an over-long hold.
+
+        Allowed from that fault alone (never after the door opened or the
+        clamp or seating was lost), with the hold signal clear, the door
+        closed, the part clamped and seated, and the robot clear. The cycle
+        continues for the machining time still missing; ``machined_s``
+        records what was done, so an interrupted cycle never counts as
+        complete."""
+        resumable = (self.state is MachineState.FAULT
+                     and self.fault_reason.startswith("machining held longer"))
+        if not resumable:
+            raise InterlockError("resume_machining: no interrupted machining cycle")
+        clear, reason = self._robot_clear()
+        for ok, why in ((not self.hold_reason, "machine still on hold"),
+                        (self.door_closed(), "door is not closed"),
+                        (self.vise() is ViseState.CLAMPED, "part not clamped"),
+                        (self.correctly_seated(), "part is not correctly seated"),
+                        (clear, reason)):
+            if not ok:
+                raise InterlockError(f"resume_machining rejected: {why}")
+        self.fault_reason = ""
+        self._enter(MachineState.MACHINING, "resume_machining")
 
     def stop_machining(self, reason: str = "stop requested") -> None:
         """Safe stop: machining halts and the machine enters FAULT."""

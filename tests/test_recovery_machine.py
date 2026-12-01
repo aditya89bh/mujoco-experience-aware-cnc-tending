@@ -1,21 +1,27 @@
 """Machine and door recovery."""
 
 import mujoco
+import pytest
 from failure_helpers import armed, cell, enter, load
 
+from cnc_tending.failures.configuration import FailureScenarioConfig
+from cnc_tending.failures.engine import FailureInjector
+from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
-from cnc_tending.machine.controller import MachineState
+from cnc_tending.machine.controller import InterlockError, MachineState
 from cnc_tending.recovery.actions import RecoveryAction
 from cnc_tending.recovery.context import EpisodeHistory, HistoryEntry, build_context
 from cnc_tending.recovery.machine import (
     ClampCondition,
     assess_clamp,
+    resume_interrupted_machining,
     retry_clamp,
     retry_door_opening,
     wait_for_readiness,
 )
 from cnc_tending.recovery.results import ActionStatus
+from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.cycle import Stage
 
 
@@ -116,3 +122,53 @@ def test_a_machine_that_stays_unavailable_suspends_the_task_safely() -> None:
     assert c.machine.state is MachineState.IDLE and c.machine.door_closed()
     assert c.machine.not_ready_reason  # never overridden
     injector.finish()
+
+
+def _machining_interrupted(severity: Severity) -> tuple[CncCell, FailureInjector]:
+    c = cell(machining_s=5.0)
+    injector = FailureInjector([plan(FailureScenarioConfig(FailureId.F16, severity),
+                                     "billet")])
+    hooks = injector.attach(c, "billet", 0)
+    assert all(r.ok for r in load(c, hooks))
+    assert all(r.ok for r in c.withdraw())
+    assert c._machine_op("close_door", "close_door").ok
+    enter(Stage.MACHINING, c, hooks)
+    assert c._machine_op("start_machining", "start_machining").ok
+    assert not c._machine_op("run_machining", "run_machining").ok
+    return c, injector
+
+
+def test_a_held_cycle_resumes_for_the_missing_time_only() -> None:
+    c, injector = _machining_interrupted(Severity.MEDIUM)  # 3 s hold, 2 s limit
+    machine = c.machine
+    assert machine.state is MachineState.FAULT
+    assert 0.9 < machine.machined_s < 1.1  # 1 s machined before the hold
+    result = resume_interrupted_machining(c, "machining")
+    assert result.status is ActionStatus.VERIFIED, result.reason
+    assert machine.state is MachineState.MACHINING_COMPLETE
+    assert abs(machine.machined_s - 5.0) < 0.01
+    assert result.resume_stage == "verify_machining"
+    injector.finish()
+
+
+def test_a_cycle_that_stays_on_hold_is_not_completed() -> None:
+    c, injector = _machining_interrupted(Severity.HIGH)
+    result = resume_interrupted_machining(c, "machining")
+    assert result.status is ActionStatus.COMPLETED and "still on hold" in result.reason
+    assert c.machine.state is MachineState.FAULT and c.machine.machined_s < 5.0
+    assert c.machine.door_closed() and c.machine.vise().value == "clamped"
+    injector.finish()
+
+
+def test_a_door_or_clamp_loss_is_never_resumed() -> None:
+    c = cell(machining_s=5.0)
+    assert all(r.ok for r in load(c, ()))
+    assert all(r.ok for r in c.withdraw())
+    assert c._machine_op("close_door", "close_door").ok
+    assert c._machine_op("start_machining", "start_machining").ok
+    c.machine.stop_machining("operator stop")
+    result = resume_interrupted_machining(c, "machining")
+    assert result.status is ActionStatus.COMPLETED
+    assert "not a resumable interruption" in result.reason
+    with pytest.raises(InterlockError):
+        c.machine.resume_machining()
