@@ -24,6 +24,7 @@ cnc-reachability = "cnc_tending.analysis.reachability:main"
 cnc-grasp-eval = "cnc_tending.analysis.grasp_eval:main"
 cnc-pick-place = "cnc_tending.tending.cli:main"
 cnc-tend = "cnc_tending.tending.cli:tend_main"
+cnc-failures = "cnc_tending.failures.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cnc_tending"]
