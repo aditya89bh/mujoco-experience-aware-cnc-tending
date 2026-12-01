@@ -38,3 +38,16 @@ class TransportPull(TimedWrench):
             f"{force:.0f} N downward load on the held part during transport")
         return (0.0, 0.0, -force), (0.0, 0.0, 0.0)
 
+
+TARGETS = {"raw_workpiece": "raw_workpiece", "hand": "hand"}
+
+
+class ExternalDisturbance(TimedWrench):
+    """F14: a bounded horizontal force on the part or the robot's hand."""
+
+    def wrench(self, ctx: InjectionContext) -> tuple[Sequence[float], Sequence[float]]:
+        self.body = TARGETS[self.options.get("target", "raw_workpiece")]
+        force = horizontal(self.parameters["force_n"], direction_rad(self, ctx))
+        self.record.consequences.append(
+            f"{self.parameters['force_n']:.0f} N horizontal force on {self.body}")
+        return force, (0.0, 0.0, 0.0)
