@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 
-from cnc_tending.failures.schema import Event, Trigger
+from cnc_tending.failures.schema import Event, Trigger, TriggerKind
+from cnc_tending.failures.severity import validate_parameters
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.tending.cycle import Stage
 
@@ -20,6 +21,30 @@ class ScenarioDefinition:
     compatible_parts: frozenset[str] = ALL_PARTS
     # Stages at which a stage-entry trigger is meaningful; None means any.
     compatible_stages: frozenset[Stage] | None = None
+    # Non-numeric options and their allowed values (e.g. F14's target body).
+    options: Mapping[str, frozenset[str]] = field(default_factory=dict)
+
+    def validate(self, parameters: Mapping[str, float], part: str,
+                 trigger: Trigger | None = None,
+                 options: Mapping[str, str] | None = None) -> dict[str, float]:
+        """Validate parameters (names, units-by-name, bounds, required),
+        the workpiece, the trigger stage and options for this scenario."""
+        fid = self.failure_id.value
+        if part not in self.compatible_parts:
+            raise ValueError(f"{fid} is not applicable to the {part} "
+                             f"(compatible: {sorted(self.compatible_parts)})")
+        trigger = trigger or self.default_trigger
+        if (trigger.kind is TriggerKind.STAGE_ENTRY and self.compatible_stages
+                is not None and trigger.stage not in self.compatible_stages):
+            stage = trigger.stage.value if trigger.stage else None
+            raise ValueError(f"{fid} cannot trigger at stage {stage!r}")
+        for name, value in (options or {}).items():
+            if name not in self.options:
+                raise ValueError(f"{fid}: unknown option {name!r}")
+            if value not in self.options[name]:
+                raise ValueError(f"{fid}: option {name}={value!r} not in "
+                                 f"{sorted(self.options[name])}")
+        return validate_parameters(self.failure_id, parameters)
 
 
 class ScenarioRegistry:
@@ -78,7 +103,8 @@ def default_registry() -> ScenarioRegistry:
         ScenarioDefinition(FailureId.F11, _setup()),
         ScenarioDefinition(FailureId.F12, Trigger.on_event(Event.JAW_CLOSING)),
         ScenarioDefinition(FailureId.F13, _setup()),
-        ScenarioDefinition(FailureId.F14, Trigger.on_event(Event.TRANSPORTING)),
+        ScenarioDefinition(FailureId.F14, Trigger.on_event(Event.TRANSPORTING),
+                           options={"target": frozenset({"raw_workpiece", "hand"})}),
         ScenarioDefinition(FailureId.F15, Trigger.at_stage(Stage.PREPARE_MACHINE),
                            compatible_stages=frozenset({Stage.INITIALISE,
                                                         Stage.PREPARE_MACHINE})),
