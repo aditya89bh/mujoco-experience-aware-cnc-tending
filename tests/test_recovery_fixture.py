@@ -1,0 +1,38 @@
+"""Fixture and seating recovery."""
+
+import math
+
+import numpy as np
+import pytest
+from failure_helpers import armed, cell, load
+
+from cnc_tending.failures.severity import Severity
+from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.machine.controller import MachineState
+from cnc_tending.recovery.fixture import recalibrate_fixture
+from cnc_tending.recovery.results import ActionStatus
+
+
+def test_a_fixture_as_calibrated_is_left_alone() -> None:
+    c = cell()
+    before = c.vise
+    result = recalibrate_fixture(c, "seat_workpiece")
+    assert result.status is ActionStatus.VERIFIED and c.vise == before
+    assert result.reason == "fixture as calibrated"
+
+
+@pytest.mark.parametrize("severity", [Severity.MEDIUM, Severity.HIGH])
+def test_a_moved_vise_is_measured_and_loading_succeeds(severity: Severity) -> None:
+    c, injector, hooks = armed(FailureId.F04, severity, direction_deg=0.0)
+    result = recalibrate_fixture(c, "seat_workpiece")
+    shift = {Severity.MEDIUM: 0.006, Severity.HIGH: 0.015}[severity]
+    assert result.status is ActionStatus.VERIFIED
+    assert math.isclose(result.measurements["offset_x_m"], shift, abs_tol=1e-9)
+    assert c.machine._fixture == c.vise
+    checker = c.robot.checker.model
+    base = c.model.geom("fixture_base").id
+    assert np.array_equal(checker.geom_pos[base], c.model.geom_pos[base])
+    results = load(c, hooks)
+    assert all(r.ok for r in results), [r.reason for r in results if not r.ok]
+    assert c.machine.state is MachineState.CLAMPED
+    injector.finish()
