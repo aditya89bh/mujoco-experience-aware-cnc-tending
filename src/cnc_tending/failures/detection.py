@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 import re
 from collections.abc import Iterable, Mapping
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from typing import Any
 
 from cnc_tending.failures.symptoms import Symptom, SymptomKind
@@ -151,3 +151,45 @@ def observation_symptoms(episode: CycleEpisode) -> list[Symptom]:
             found.append(Symptom(kind, float(o["time_s"]),  # type: ignore[arg-type]
                                  f"{record.stage}/observation", message))
     return found
+
+
+@dataclass(frozen=True)
+class DetectionResult:
+    """Everything an episode's own records evidence, in time order.
+
+    Built from the controller's step and stage reports and from the
+    recorded observations; it knows nothing about what was injected.
+    Whether a detection was correct, early or a false alarm is decided by
+    the evaluator against ground truth, not here.
+    """
+
+    symptoms: tuple[Symptom, ...] = ()
+
+    @property
+    def detected(self) -> bool:
+        return bool(self.symptoms)
+
+    @property
+    def first(self) -> Symptom | None:
+        return self.symptoms[0] if self.symptoms else None
+
+    @property
+    def kinds(self) -> frozenset[SymptomKind]:
+        return frozenset(s.kind for s in self.symptoms)
+
+    def to_dict(self) -> dict[str, object]:
+        first = self.first
+        return {"detected": self.detected,
+                "first_time_s": first.time_s if first else None,
+                "first_kind": first.kind.value if first else None,
+                "first_source": first.source if first else None,
+                "kinds": sorted(k.value for k in self.kinds),
+                "symptoms": [s.to_dict() for s in self.symptoms]}
+
+
+def detect(episode: CycleEpisode) -> DetectionResult:
+    """Merge report and observation symptoms, earliest first (reports
+    before observations at the same time, then in recording order)."""
+    merged = episode_symptoms(episode) + observation_symptoms(episode)
+    order = sorted(range(len(merged)), key=lambda i: (merged[i].time_s, i))
+    return DetectionResult(tuple(merged[i] for i in order))
