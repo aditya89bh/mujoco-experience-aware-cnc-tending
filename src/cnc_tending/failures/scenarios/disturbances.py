@@ -71,3 +71,14 @@ class InsertTwist(TimedWrench):
         self.record.consequences.append(
             f"{abs(torque):.2f} N m twist on the part during insertion")
         return (0.0, 0.0, 0.0), (0.0, 0.0, torque)
+
+
+class ClampingPush(TimedWrench):
+    """F12: a push along the jaw faces on the seated part while the vise
+    closes, before the clamp holds it."""
+
+    def wrench(self, ctx: InjectionContext) -> tuple[Sequence[float], Sequence[float]]:
+        force = sign(self, ctx) * self.parameters["force_n"]
+        self.record.consequences.append(
+            f"{abs(force):.0f} N push along the jaws while clamping")
+        return (force, 0.0, 0.0), (0.0, 0.0, 0.0)

@@ -13,6 +13,7 @@ from cnc_tending.failures.injector import Injection
 from cnc_tending.failures.records import InjectionRecord
 from cnc_tending.failures.registry import ScenarioRegistry
 from cnc_tending.failures.scenarios.disturbances import (
+    ClampingPush,
     ExternalDisturbance,
     GraspPush,
     InsertTwist,
@@ -42,6 +43,7 @@ SCENARIOS: dict[FailureId, type[Injection]] = {
     FailureId.F08: ApproachObstacle,
     FailureId.F09: FixtureDebris,
     FailureId.F10: InsertTwist,
+    FailureId.F12: ClampingPush,
     FailureId.F14: ExternalDisturbance,
 }
 

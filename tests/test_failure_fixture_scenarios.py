@@ -131,3 +131,15 @@ def test_f10_twists_the_held_part_during_insertion() -> None:
 def test_f10_is_rejected_for_the_cylinder() -> None:
     with pytest.raises(ValueError, match="cylinder"):
         armed(FailureId.F10, Severity.LOW, "cylinder")
+
+
+def test_f12_pushes_the_part_along_the_jaws_while_they_close() -> None:
+    c, injector, hooks = armed(FailureId.F12, Severity.LOW)
+    record = injector.log.injections[0]
+    results = _load(c, hooks, "clamp")
+    clamp = next(r for r in results if r.stage == "clamp")
+    assert record.status == "completed" and record.activation_time_s is not None
+    assert clamp.start_s <= record.activation_time_s <= clamp.end_s
+    assert abs(record.measurements["force_x_n"]) == 10.0
+    assert record.measurements["force_y_n"] == record.measurements["force_z_n"] == 0
+    injector.finish()
