@@ -39,7 +39,12 @@ from cnc_tending.recovery.primitives import retreat
 from cnc_tending.recovery.reactive import variant
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.recovery.stopping import safe_stop
-from cnc_tending.recovery.transport import regrasp, replan_transport, stabilise
+from cnc_tending.recovery.transport import (
+    orient_for_carry,
+    regrasp,
+    replan_transport,
+    stabilise,
+)
 from cnc_tending.tending.cnc import CncCell
 
 DEFAULT_MAX_ATTEMPTS = 6
@@ -61,6 +66,20 @@ class RecoveryEvent:
                 "result": self.result.to_dict() if self.result else None}
 
 
+def _ready_to_carry(cell: CncCell, result: ActionResult) -> ActionResult:
+    """After a verified (re)grasp, hold the part in the carry orientation
+    (the wrist as in the nominal cycle) before the task resumes, so the
+    nominal stages plan the carry and the seat as they always do."""
+    if not result.verified:
+        return result
+    turn = orient_for_carry(cell)
+    if turn is None or turn.ok:
+        return result
+    return ActionResult(result.action, result.stage, ActionStatus.COMPLETED,
+                        f"{turn.stage}: {turn.reason}", start_s=result.start_s,
+                        end_s=float(cell.data.time), measurements=result.measurements)
+
+
 def execute(cell: CncCell, stage: str, proposal: Proposal,
             tried: list[TriedGrasp]) -> ActionResult:
     """Run one eligible proposal with the shared physical primitives."""
@@ -69,11 +88,11 @@ def execute(cell: CncCell, stage: str, proposal: Proposal,
         return recalibrate_fixture(cell, stage) if parameters.get(
             "target") == "fixture" else reobserve(cell, stage)
     if action is A.RETRY_GRASP:
-        return retry_grasp(cell, stage, tried)
+        return _ready_to_carry(cell, retry_grasp(cell, stage, tried))
     if action is A.STABILISE:
         return stabilise(cell, stage)
     if action is A.REGRASP:
-        return regrasp(cell, stage, tried)
+        return _ready_to_carry(cell, regrasp(cell, stage, tried))
     if action is A.REPLAN:
         if parameters.get("mode") == "reroute":
             return reroute_entry(cell, stage, float(parameters["raise_m"]))

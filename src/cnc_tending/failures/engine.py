@@ -23,7 +23,7 @@ from cnc_tending.failures.scheduling import EventDetector, TriggerSchedule
 from cnc_tending.failures.schema import Trigger, TriggerKind
 from cnc_tending.failures.streams import RandomStreams
 from cnc_tending.tending.cnc import CncCell
-from cnc_tending.tending.cycle import CycleEpisode, Stage, run_cycle
+from cnc_tending.tending.cycle import CycleEpisode, RecoveryHandler, Stage, run_cycle
 
 
 @dataclass
@@ -133,6 +133,7 @@ class FailureInjector:
 
 def run_injected_cycle(
     cell: CncCell, part: str, seed: int, injector: FailureInjector,
+    recovery: RecoveryHandler | None = None,
 ) -> tuple[CycleEpisode, GroundTruthLog]:
     """Run one tending cycle with ``injector`` attached, then finish it.
 
@@ -140,7 +141,7 @@ def run_injected_cycle(
     """
     hooks = injector.attach(cell, part, seed)
     try:
-        episode = run_cycle(cell, part, seed, stage_hooks=hooks)
+        episode = run_cycle(cell, part, seed, stage_hooks=hooks, recovery=recovery)
     finally:
         log = injector.finish()
     log.episode_outcome = "success" if episode.success else (

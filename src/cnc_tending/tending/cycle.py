@@ -37,8 +37,10 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Protocol
 
 import mujoco
+import numpy as np
 
 from cnc_tending.environment.builder import model_config
 from cnc_tending.environment.io import config_to_dict
@@ -122,7 +124,14 @@ def _vise(state: str) -> Check:
 def _verify_grasp(cell: CncCell) -> list[StageResult]:
     start = float(cell.data.time)
     o = observe(cell)
-    width = min(o.part_extents_m[0], o.part_extents_m[1])
+    # The width across the pads: the part's own dimensions projected on the
+    # fingers' closing direction (for the nominal x-closing grasp this is
+    # the part's x extent).
+    robot = cell.robot
+    tcp = cell.data.site_xmat[cell.model.site("tcp").id].reshape(3, 3)
+    closing = robot.part_pose().rotation.T @ tcp[:, 1]
+    width = float(np.abs(closing) @ np.asarray(
+        robot.config.workpiece.dimensions_m, dtype=float))
     ok = min(o.finger_forces_n) >= 0.5 * cell.robot.config.gripper.force_n and \
         abs(o.finger_separation_m - width) <= cell.robot.settings.width_tolerance_m
     reason = "ok" if ok else (f"grasp not verified (forces {o.finger_forces_n}, "
@@ -273,13 +282,44 @@ class CycleEpisode:
     safe_state: str = ""
     stages: list[StageRecord] = field(default_factory=list)
     config: dict[str, object] = field(default_factory=dict)
+    resumed_from: list[str] = field(default_factory=list)   # recovered stages
+    recovery_events: list[dict[str, object]] = field(default_factory=list)
 
 
 StageHook = Callable[[Stage, CncCell], None]
 
 
+class RecoveryHandler(Protocol):
+    """Recovery after a failed stage: returns the checkpoint stage to resume
+    from, or None after stopping safely. Supplied by the recovery package;
+    the cycle itself knows nothing about how recovery decides."""
+
+    def on_failure(self, cell: CncCell, record: StageRecord) -> str | None: ...
+
+    def events(self) -> list[dict[str, object]]: ...
+
+
+# Checkpoints a failed stage may resume from, after a verified recovery.
+# Machining is never re-entered and the final verification never repeats.
+RESUME_CHECKPOINTS: dict[str, frozenset[str]] = {
+    Stage.ACQUIRE_WORKPIECE.value: frozenset({Stage.VERIFY_GRASP.value}),
+    Stage.VERIFY_GRASP.value: frozenset({Stage.VERIFY_GRASP.value}),
+    Stage.PREPARE_MACHINE.value: frozenset({Stage.TRANSPORT_TO_MACHINE.value}),
+    Stage.TRANSPORT_TO_MACHINE.value: frozenset({Stage.VERIFY_GRASP.value,
+                                                 Stage.ALIGN_WITH_FIXTURE.value}),
+    Stage.ALIGN_WITH_FIXTURE.value: frozenset({Stage.SEAT_WORKPIECE.value}),
+    Stage.SEAT_WORKPIECE.value: frozenset({Stage.CLAMP.value}),
+    Stage.CLAMP.value: frozenset({Stage.CLAMP.value, Stage.WITHDRAW.value}),
+    Stage.MACHINING.value: frozenset({Stage.VERIFY_MACHINING.value}),
+}
+# Stages whose result recovery may already have established; on a resumed
+# path they are recorded as satisfied instead of being repeated.
+IDEMPOTENT = frozenset({Stage.PREPARE_MACHINE})
+
+
 def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
-              stage_hooks: tuple[StageHook, ...] = ()) -> CycleEpisode:
+              stage_hooks: tuple[StageHook, ...] = (),
+              recovery: RecoveryHandler | None = None) -> CycleEpisode:
     """Run one complete tending cycle on a freshly reset cell.
 
     ``stage_hooks`` are called at the start of every stage, before its entry
@@ -292,17 +332,34 @@ def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
     episode = CycleEpisode(part or config.workpiece.shape.value, seed,
                            config.fixture.offset_m, config=config_to_dict(config))
     start, wall = float(cell.data.time), time.perf_counter()
+    index = 0
     try:
-        for spec in SPECS:
+        while index < len(SPECS):
+            spec = SPECS[index]
             for hook in stage_hooks:
                 hook(spec.stage, cell)
-            if not _run_stage(cell, spec, episode):
+            if episode.resumed_from and spec.stage in IDEMPOTENT and \
+                    spec.completion(observe(cell)) is None:
+                _record_satisfied(cell, spec, episode)
+                index += 1
+                continue
+            if _run_stage(cell, spec, episode, terminate=recovery is None):
+                index += 1
+                continue
+            resume = _recover(cell, spec, episode, recovery) if recovery else None
+            if resume is None:
+                if recovery is not None:
+                    _terminate(cell, spec, episode, episode.stages[-1].reason)
                 break
+            episode.resumed_from.append(spec.stage.value)
+            index = [s.stage.value for s in SPECS].index(resume)
         else:
             episode.success = True
             episode.reason = "ok"
     finally:
         cell.robot.arm.step_hooks.remove(monitor)
+        if recovery is not None:
+            episode.recovery_events = recovery.events()
     episode.cycle_time_s = float(cell.data.time) - start
     episode.wall_time_s = time.perf_counter() - wall
     episode.unintended_contacts = list(monitor.unintended_contacts)
@@ -316,7 +373,30 @@ def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
     return episode
 
 
-def _run_stage(cell: CncCell, spec: StageSpec, episode: CycleEpisode) -> bool:
+def _record_satisfied(cell: CncCell, spec: StageSpec, episode: CycleEpisode) -> None:
+    now = float(cell.data.time)
+    episode.stages.append(StageRecord(spec.stage.value, True,
+                                      "already satisfied after recovery", now, now,
+                                      [], observe(cell).summary()))
+
+
+def _recover(cell: CncCell, spec: StageSpec, episode: CycleEpisode,
+             recovery: RecoveryHandler) -> str | None:
+    """Ask recovery for a checkpoint and accept it only if it is allowed for
+    this failed stage and its entry condition holds, measured now."""
+    resume = recovery.on_failure(cell, episode.stages[-1])
+    if resume is None:
+        return None
+    allowed = RESUME_CHECKPOINTS.get(spec.stage.value, frozenset())
+    target = next((s for s in SPECS if s.stage.value == resume), None)
+    if resume not in allowed or target is None or target.entry(observe(cell)):
+        episode.stages[-1].reason += f" (resume at {resume} refused)"
+        return None
+    return resume
+
+
+def _run_stage(cell: CncCell, spec: StageSpec, episode: CycleEpisode,
+               terminate: bool = True) -> bool:
     before = observe(cell)
     start = float(cell.data.time)
     entry = spec.entry(before)
@@ -356,7 +436,7 @@ def _run_stage(cell: CncCell, spec: StageSpec, episode: CycleEpisode) -> bool:
           "start_s": round(r.start_s, 4), "end_s": round(r.end_s, 4),
           **{k: round(v, 6) for k, v in r.metrics.items()}} for r in results],
         observe(cell).summary()))
-    if not ok:
+    if not ok and terminate:
         _terminate(cell, spec, episode, reason)
     return ok
 
