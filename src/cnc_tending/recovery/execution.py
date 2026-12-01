@@ -16,7 +16,9 @@ from dataclasses import dataclass, field
 
 from cnc_tending.failures.detection import symptoms as derive_symptoms
 from cnc_tending.failures.symptoms import Symptom
+from cnc_tending.recovery.actions import ACTIONS
 from cnc_tending.recovery.actions import RecoveryAction as A
+from cnc_tending.recovery.budgets import BudgetUse, RecoveryBudget
 from cnc_tending.recovery.context import EpisodeHistory, HistoryEntry, build_context
 from cnc_tending.recovery.eligibility import eligibility
 from cnc_tending.recovery.fixture import (
@@ -46,9 +48,6 @@ from cnc_tending.recovery.transport import (
     stabilise,
 )
 from cnc_tending.tending.cnc import CncCell
-
-DEFAULT_MAX_ATTEMPTS = 6
-DEFAULT_MAX_TIME_S = 240.0
 
 
 @dataclass
@@ -118,14 +117,19 @@ def execute(cell: CncCell, stage: str, proposal: Proposal,
 @dataclass
 class RecoveryCoordinator:
     policy: RecoveryPolicy
-    max_attempts: int = DEFAULT_MAX_ATTEMPTS
-    max_time_s: float = DEFAULT_MAX_TIME_S
+    budget: RecoveryBudget = field(default_factory=RecoveryBudget)
     history: EpisodeHistory = field(default_factory=EpisodeHistory)
     events: list[RecoveryEvent] = field(default_factory=list)
     lifecycles: list[RecoveryLifecycle] = field(default_factory=list)
     tried_grasps: list[TriedGrasp] = field(default_factory=list)
-    attempts: int = 0
-    time_used_s: float = 0.0
+    use: BudgetUse = field(init=False)
+
+    def __post_init__(self) -> None:
+        self.use = BudgetUse(self.budget)
+
+    @property
+    def attempts(self) -> int:
+        return self.use.total
 
     def handle(self, cell: CncCell, stage: str, reason: str,
                symptoms: tuple[Symptom, ...]) -> str | None:
@@ -137,17 +141,18 @@ class RecoveryCoordinator:
         while True:
             context = build_context(
                 cell, stage, reason, symptoms, self.history,
-                self.max_attempts - self.attempts,
-                self.max_time_s - self.time_used_s)
+                self.use.attempts_left(stage), self.use.time_left_s())
             chosen = None
             for proposal in self.policy.propose(context):
                 life.move(P.ACTION_PROPOSED, float(cell.data.time),
                           proposal.action.value)
                 assert context.safety is not None
                 verdict = eligibility(proposal, context.safety, context)
+                refused = verdict.reasons + (() if ACTIONS[proposal.action].terminal
+                                             else self.use.allows(proposal.action))
                 life.move(P.ELIGIBILITY_CHECKED, float(cell.data.time))
-                if not verdict.ok:
-                    self.events.append(RecoveryEvent(stage, proposal, verdict.reasons))
+                if refused:
+                    self.events.append(RecoveryEvent(stage, proposal, refused))
                     continue
                 chosen = proposal
                 break
@@ -166,8 +171,7 @@ class RecoveryCoordinator:
             result = execute(cell, stage, chosen, self.tried_grasps)
             life.move(P.OUTCOME_VERIFICATION, float(cell.data.time),
                       result.status.value)
-            self.attempts += 1
-            self.time_used_s += result.duration_s
+            self.use.record(stage, chosen.action, result.duration_s)
             self.events.append(RecoveryEvent(stage, chosen, result=result))
             self.history.record(HistoryEntry(chosen.action, stage, result.verified,
                                              result.reason, variant(chosen)))
