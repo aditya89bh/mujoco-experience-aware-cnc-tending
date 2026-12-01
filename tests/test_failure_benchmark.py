@@ -9,6 +9,10 @@ from cnc_tending.failures.benchmark import (
     matrix_specs,
     run_episode,
 )
+from cnc_tending.failures.configuration import FailureScenarioConfig
+from cnc_tending.failures.scenarios import plan
+from cnc_tending.failures.severity import Severity
+from cnc_tending.failures.taxonomy import FailureId
 
 
 def test_matrix_expands_scenarios_severities_parts_seeds_and_controls() -> None:
@@ -41,3 +45,18 @@ def test_matrix_file_round_trip(tmp_path: Path) -> None:
     matrix, specs = load_matrix(path)
     assert matrix["seeds"] == [5]
     assert specs == [FailureEpisodeSpec("F01", "low", "billet", 5)]
+
+
+def test_the_declared_matrix_covers_every_scenario_severity_and_seed() -> None:
+    matrix, specs = load_matrix(Path("experiments/benchmark_failures.json"))
+    injected = [s for s in specs if not s.nominal]
+    assert len(injected) == 16 * 3 * 3 >= 144
+    assert sum(s.nominal for s in specs) == 6
+    assert {s.failure_id for s in injected} == {f"F{i:02d}" for i in range(1, 17)}
+    # Evaluation seeds are disjoint from the development seed.
+    assert 0 not in {s.seed for s in specs}
+    for spec in injected:  # every entry is a valid scenario configuration
+        assert spec.part == "billet" and spec.machining_s == 5.0
+        plan(FailureScenarioConfig(FailureId(spec.failure_id),
+                                   Severity(spec.severity),
+                                   options=dict(spec.options)), spec.part)

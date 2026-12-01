@@ -1,0 +1,18 @@
+{
+  "name": "phase4-failure-benchmark",
+  "description": "Pre-declared failure injection benchmark, committed before any evaluation episode was run. Every scenario F01-F16 at every severity on the billet with evaluation seeds 201-203, which were never used in development (development used seed 0 only, plus calibration sweeps on seed 0). Severity levels were final before this declaration (F05, F08 and F12 were recalibrated on seed 0 and documented in their commits). F14 targets the held part. Nominal controls run the unchanged cycle with no injector on seeds 201-206. Spawn jitter (+/-5 mm) comes from the experiment file. No recovery is attempted; every episode is recorded and scored by the evaluator.",
+  "scenarios": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08",
+                "F09", "F10", "F11", "F12", "F13", "F14", "F15", "F16"],
+  "severities": ["low", "medium", "high"],
+  "parts": ["billet"],
+  "seeds": [201, 202, 203],
+  "control_seeds": [201, 202, 203, 204, 205, 206],
+  "options": {"F14": {"target": "raw_workpiece"}},
+  "machining_s": 5.0,
+  "experiments": "experiments",
+  "measures": {
+    "primary": "per scenario and severity: verdict counts (tolerated, detected, missed, not_triggered)",
+    "secondary": ["activation rate", "detection latency from activation to first symptom", "first symptom kind and source", "false alarms (symptoms before activation)", "safe termination (no dropped part or unintended contact)", "failed stage", "nominal control success"],
+    "targets": "every injection activates; nominal controls 6/6; no missed failures; no false alarms; every stopped episode terminates safely. Targets are reported as met or not; they are not tuned towards."
+  }
+}
