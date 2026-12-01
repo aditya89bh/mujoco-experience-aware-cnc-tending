@@ -27,3 +27,14 @@ class GraspPush(TimedWrench):
             f"{self.parameters['force_n']:.0f} N horizontal push on the part "
             "during grasp descent")
         return force, (0.0, 0.0, 0.0)
+
+
+class TransportPull(TimedWrench):
+    """F06: a downward load on the held part while it is carried."""
+
+    def wrench(self, ctx: InjectionContext) -> tuple[Sequence[float], Sequence[float]]:
+        force = self.parameters["force_n"]
+        self.record.consequences.append(
+            f"{force:.0f} N downward load on the held part during transport")
+        return (0.0, 0.0, -force), (0.0, 0.0, 0.0)
+

@@ -12,7 +12,10 @@ from cnc_tending.failures.engine import PlannedInjection
 from cnc_tending.failures.injector import Injection
 from cnc_tending.failures.records import InjectionRecord
 from cnc_tending.failures.registry import ScenarioRegistry
-from cnc_tending.failures.scenarios.disturbances import GraspPush
+from cnc_tending.failures.scenarios.disturbances import (
+    GraspPush,
+    TransportPull,
+)
 from cnc_tending.failures.scenarios.setup import (
     PartDisplacement,
     PartOrientation,
@@ -25,6 +28,7 @@ SCENARIOS: dict[FailureId, type[Injection]] = {
     FailureId.F02: PartOrientation,
     FailureId.F03: TrayDisplacement,
     FailureId.F05: GraspPush,
+    FailureId.F06: TransportPull,
 }
 
 

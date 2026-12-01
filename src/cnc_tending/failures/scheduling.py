@@ -36,11 +36,11 @@ class EventDetector:
         contact = self.cell.robot.gripper.contact()
         return contact.both and not any(self.cell.robot.touching(s) for s in SUPPORTS)
 
-    def _tcp_speed(self) -> float:
-        velocity = np.zeros(6)
+    def _tcp_horizontal_speed(self) -> float:
+        velocity = np.zeros(6)  # world-aligned: angular, then linear
         mujoco.mj_objectVelocity(self.cell.model, self.cell.data,
                                  mujoco.mjtObj.mjOBJ_SITE, self._tcp, velocity, 0)
-        return float(np.linalg.norm(velocity[3:]))
+        return float(np.linalg.norm(velocity[3:5]))
 
     def occurred(self, event: Event) -> bool:
         cell, data = self.cell, self.cell.data
@@ -58,7 +58,8 @@ class EventDetector:
         if event is Event.PART_LIFTED:
             return self._held()
         if event is Event.TRANSPORTING:
-            return self._held() and self._tcp_speed() > 0.05
+            # Carried sideways: the vertical lift off the tray is not transport.
+            return self._held() and self._tcp_horizontal_speed() > 0.05
         if event is Event.INSERT_DESCENT:
             if not self._held():
                 return False
