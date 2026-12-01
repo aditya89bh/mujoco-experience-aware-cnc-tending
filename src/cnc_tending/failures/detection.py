@@ -1,0 +1,58 @@
+"""Symptom detection from what the controller itself reports.
+
+The input is the controller's own step results (``StageResult`` or the
+step dictionaries an episode records): their verdicts, messages and
+metrics. Nothing here reads the injection plan or the evaluator's ground
+truth, so a detected symptom is evidence available to a future recovery
+policy, not a diagnosis.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+from collections.abc import Iterable, Mapping
+from typing import Any
+
+from cnc_tending.failures.symptoms import Symptom, SymptomKind
+from cnc_tending.manipulation.grasping import StageResult
+
+# Controller failure messages and the symptom each one evidences. A
+# message can evidence several symptoms ("tracking error ...; fingers
+# pushed the part ...").
+PATTERNS: tuple[tuple[re.Pattern[str], SymptomKind], ...] = tuple(
+    (re.compile(pattern), kind) for pattern, kind in (
+        (r"^planning:|ik failed|no collision-free", SymptomKind.PLANNING_FAILED),
+        (r"TCP tracking error|did not settle", SymptomKind.TRACKING_ERROR),
+        (r"unexpected contact", SymptomKind.UNEXPECTED_CONTACT),
+        (r"pushed the part", SymptomKind.PART_PUSHED),
+        (r"not touched by both fingers", SymptomKind.FINGER_CONTACT_MISSING),
+        (r"finger width|fingers opened only", SymptomKind.FINGER_SEPARATION_INVALID),
+        (r"finger force", SymptomKind.GRASP_FORCE_LOW),
+        (r"still touching its support", SymptomKind.LIFT_FAILED),
+        (r"slipped", SymptomKind.IN_HAND_SLIP),
+        (r"lost two-finger contact|dropped", SymptomKind.GRASP_LOST),
+    ))
+
+
+def _step(item: StageResult | Mapping[str, Any]) -> tuple[str, bool, str, float,
+                                                          dict[str, float]]:
+    if isinstance(item, StageResult):
+        return item.stage, item.ok, item.reason, item.end_s, dict(item.metrics)
+    metrics = {k: float(v) for k, v in item.items()
+               if k not in ("name", "ok", "reason", "start_s", "end_s")
+               and isinstance(v, int | float) and math.isfinite(float(v))}
+    return (str(item["name"]), bool(item["ok"]), str(item["reason"]),
+            float(item["end_s"]), metrics)
+
+
+def symptoms(steps: Iterable[StageResult | Mapping[str, Any]]) -> list[Symptom]:
+    """Symptoms evidenced by a sequence of controller step results."""
+    found: list[Symptom] = []
+    for item in steps:
+        name, ok, reason, time_s, metrics = _step(item)
+        if ok:
+            continue
+        for kind in [kind for pattern, kind in PATTERNS if pattern.search(reason)]:
+            found.append(Symptom(kind, max(time_s, 0.0), name, reason, metrics))
+    return found
