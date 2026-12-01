@@ -68,7 +68,10 @@ def test_grasp_retry_needs_a_supported_part(context: RecoveryContext) -> None:
     assert _check(A.RETRY_GRASP, _safety(), context) == ()
     assert _check(A.RETRY_GRASP, _safety(part_control=PartControl.LOOSE,
                                          part_supports=()), context)
-    assert _check(A.RETRY_GRASP, _safety(part_control=PartControl.HELD), context)
+    # Fingers on the part while it still rests on the tray: a retry may start.
+    assert _check(A.RETRY_GRASP, _safety(part_control=PartControl.HELD), context) == ()
+    assert _check(A.RETRY_GRASP, _safety(part_control=PartControl.HELD,
+                                         part_supports=()), context)
 
 
 def test_nothing_moves_while_machining_but_sensing_and_stopping(

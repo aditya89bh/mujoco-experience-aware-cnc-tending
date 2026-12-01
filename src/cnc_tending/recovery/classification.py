@@ -50,8 +50,9 @@ def classify(context: RecoveryContext, safety: SafetyContext) -> Condition:
             "prepare_machine", "close_door", "open_door"):
         return Condition.DOOR_OBSTRUCTION
     if stage in ACQUISITION:
-        return Condition.FAILED_ACQUISITION if not safety.holding else \
-            Condition.UNSTABLE_GRASP
+        # A grasp that failed verification is a failed acquisition, even
+        # with the fingers still closed on the part.
+        return Condition.FAILED_ACQUISITION
     if stage in CARRYING:
         if kinds & GRASP_LOSS or not safety.holding:
             return Condition.UNSTABLE_GRASP

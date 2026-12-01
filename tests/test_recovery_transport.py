@@ -42,7 +42,8 @@ def test_stabilising_a_held_part_slows_later_carries() -> None:
     c = cell()
     assert all(r.ok for r in c.acquire())
     result = stabilise(c, "transport_to_machine")
-    assert result.status is ActionStatus.VERIFIED and result.resume_stage
+    assert result.status is ActionStatus.VERIFIED
+    assert not result.resume_stage  # held, but the carry is not done
     assert c.robot.held_limits == CAREFUL_LIMITS
     assert CAREFUL_LIMITS.max_tcp_speed_m_s < HELD_LIMITS.max_tcp_speed_m_s
     assert c.robot.config.gripper.force_n == 20.0  # force is not raised

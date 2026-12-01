@@ -120,7 +120,7 @@ def stabilise(cell: CncCell, stage: str,
         robot.held_limits = CAREFUL_LIMITS
         return ActionResult(RecoveryAction.STABILISE, stage, ActionStatus.VERIFIED,
                             f"held ({assessment.state.value})", start_s=start,
-                            end_s=end, resume_stage=stage,
+                            end_s=end,
                             measurements={k: v for k, v in measurements.items()
                                           if math.isfinite(v)})
     if assessment.state not in HELD_STATES:

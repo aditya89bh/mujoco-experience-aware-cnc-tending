@@ -67,7 +67,10 @@ def eligibility(proposal: Proposal, safety: SafetyContext,
              f"robot touches {', '.join(safety.robot_contacts)}"
              if safety.robot_contacts else "")
     if action is A.RECALCULATE_GRASP or action is A.RETRY_GRASP:
-        need(safety.part_control is PartControl.SUPPORTED,
+        # Resting on a support; fingers may still touch it (a retry opens
+        # the gripper first).
+        need(bool(safety.part_supports) and
+             safety.part_control is not PartControl.LOOSE,
              f"part is {safety.part_control.value}, not resting on a support")
         need(safety.vise_state != "clamped", "part is clamped")
     if action is A.RETRY_GRASP:
