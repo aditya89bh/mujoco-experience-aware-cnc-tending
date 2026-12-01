@@ -14,6 +14,9 @@ from enum import StrEnum
 
 import numpy as np
 
+from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
+from cnc_tending.recovery.actions import RecoveryAction
+from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import SUPPORTS
 
@@ -70,3 +73,50 @@ def assess_slip(cell: CncCell) -> SlipAssessment:
     else:
         state = GraspState.LOST_ON_SUPPORT if supports else GraspState.LOST
     return SlipAssessment(state, translation, rotation, forces, supports)
+
+
+SETTLE_TIMEOUT_S = 0.5
+SETTLED_SPEED_M_S = 2e-3
+# After a slip, carry at half the validated held-transfer limits.
+CAREFUL_LIMITS = MotionLimits(max_tcp_speed_m_s=HELD_LIMITS.max_tcp_speed_m_s / 2,
+                              max_tcp_acceleration_m_s2=(
+                                  HELD_LIMITS.max_tcp_acceleration_m_s2 / 2))
+HELD_STATES = frozenset({GraspState.SECURE, GraspState.SHIFTED, GraspState.ROTATED})
+
+
+def stabilise(cell: CncCell, stage: str,
+              settle_timeout_s: float = SETTLE_TIMEOUT_S) -> ActionResult:
+    """Stop the arm and hold the part still, then reassess the grasp.
+
+    The arm holds its measured position (a controlled stop: commanded
+    velocity and acceleration zero) until the part has come to rest, within
+    a bounded time. If both fingers still hold the part, its in-hand pose is
+    re-measured for the planners and later carries use half the validated
+    held-transfer speed and acceleration; gripper force stays at its
+    validated value. Verified when the part is held and at rest."""
+    start = float(cell.data.time)
+    robot = cell.robot
+    robot.arm.hold()
+    while cell.data.time - start < settle_timeout_s:
+        robot.arm.step()
+        if robot.part_speed() < SETTLED_SPEED_M_S and \
+                cell.data.time - start > 0.05:
+            break
+    assessment = assess_slip(cell)
+    end = float(cell.data.time)
+    measurements = assessment.to_measurements()
+    if assessment.state in HELD_STATES and robot.part_speed() < SETTLED_SPEED_M_S:
+        if robot.held is not None:
+            robot.refresh_held()
+        robot.held_limits = CAREFUL_LIMITS
+        return ActionResult(RecoveryAction.STABILISE, stage, ActionStatus.VERIFIED,
+                            f"held ({assessment.state.value})", start_s=start,
+                            end_s=end, resume_stage=stage,
+                            measurements={k: v for k, v in measurements.items()
+                                          if math.isfinite(v)})
+    if assessment.state not in HELD_STATES:
+        robot.held = None
+    return ActionResult(RecoveryAction.STABILISE, stage, ActionStatus.COMPLETED,
+                        f"part {assessment.state.value}", start_s=start, end_s=end,
+                        measurements={k: v for k, v in measurements.items()
+                                      if math.isfinite(v)})

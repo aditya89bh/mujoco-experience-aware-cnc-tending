@@ -103,6 +103,9 @@ class Manipulator:
         self.held: HeldObject | None = None
         self.grasp_rotation: FloatArray | None = None
         self.source_support = "input_tray"
+        # Speed and acceleration limits for carrying a part (recovery may
+        # lower them after a slip; never raised above the validated values).
+        self.held_limits: MotionLimits = HELD_LIMITS
 
     # --- observations (exact simulator state) --------------------------------
     def part_pose(self) -> Pose:
@@ -175,7 +178,7 @@ class Manipulator:
         pairs = NEAR_PART_PAIRS + tuple((PART, s) for s in supports)
         return MotionContext(held=self.held,
                              finger_opening_m=self.gripper.separation_m / 2,
-                             allowed=AllowedPairs.of(*pairs), limits=HELD_LIMITS)
+                             allowed=AllowedPairs.of(*pairs), limits=self.held_limits)
 
     def _grasp_pose(self, part: FloatArray, rotation: FloatArray) -> Pose:
         top = part[2] + self.part_extents()[2] / 2
