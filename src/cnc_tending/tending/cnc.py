@@ -181,7 +181,10 @@ class CncCell:
         try:
             getattr(self.machine, operation)()
         except InterlockError as error:
-            return StageResult(name, False, f"interlock: {error}", start, start)
+            # A refusal can come after the machine waited (for readiness),
+            # so the step ends now, not when it was requested.
+            return StageResult(name, False, f"interlock: {error}", start,
+                               float(self.data.time))
         if self.machine.state.value == "fault":
             return StageResult(name, False, f"machine fault: "
                                f"{self.machine.fault_reason}", start,
