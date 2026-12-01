@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 
 from cnc_tending.failures.symptoms import Symptom, SymptomKind
 from cnc_tending.recovery.actions import RecoveryAction
+from cnc_tending.recovery.safety import SafetyContext, safety_context
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import Observation, observe
 
@@ -25,6 +26,7 @@ class HistoryEntry:
     stage: str
     verified: bool
     reason: str = ""
+    key: str = ""        # the action variant (action and parameters)
 
 
 @dataclass(frozen=True)
@@ -36,6 +38,7 @@ class RecoveryContext:
     history: tuple[HistoryEntry, ...] = ()
     attempts_left: int = 0
     time_left_s: float = 0.0
+    safety: SafetyContext | None = None   # measured, see recovery.safety
 
     # --- derived, controller-visible facts --------------------------------------
     @property
@@ -79,4 +82,5 @@ def build_context(cell: CncCell, stage: str, failure_reason: str,
                   symptoms: tuple[Symptom, ...], history: EpisodeHistory,
                   attempts_left: int, time_left_s: float) -> RecoveryContext:
     return RecoveryContext(stage, failure_reason, symptoms, observe(cell),
-                           history.snapshot(), attempts_left, time_left_s)
+                           history.snapshot(), attempts_left, time_left_s,
+                           safety_context(cell))

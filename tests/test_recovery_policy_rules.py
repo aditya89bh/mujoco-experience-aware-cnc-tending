@@ -10,7 +10,13 @@ from cnc_tending.failures.symptoms import SymptomKind as K
 from cnc_tending.recovery.actions import RecoveryAction as A
 from cnc_tending.recovery.candidates import candidates
 from cnc_tending.recovery.classification import Condition, classify
-from cnc_tending.recovery.context import EpisodeHistory, RecoveryContext, build_context
+from cnc_tending.recovery.context import (
+    EpisodeHistory,
+    HistoryEntry,
+    RecoveryContext,
+    build_context,
+)
+from cnc_tending.recovery.reactive import ReactivePolicy, variant
 from cnc_tending.recovery.safety import PartControl, safety_context
 
 
@@ -63,3 +69,36 @@ def test_every_condition_has_candidates_ending_in_escalation(
     assert [p.action for p in lost] == [A.ESCALATE]
     blocked = candidates(Condition.BLOCKED_MOTION, context, safety)  # type: ignore[arg-type]
     assert [p.parameters.get("raise_m") for p in blocked[:2]] == [0.05, 0.10]
+
+
+def test_the_reactive_policy_orders_limits_and_escalates(
+        idle: tuple[RecoveryContext, object]) -> None:
+    context, safety = idle
+    policy = ReactivePolicy()
+    on_tray = replace(context, stage="acquire_workpiece", failure_reason="x",
+                      safety=safety)  # type: ignore[arg-type]
+    assert [p.action for p in policy.propose(on_tray)] == [A.RETRY_GRASP, A.ESCALATE]
+    key = variant(policy.propose(on_tray)[0])
+    failed_twice = replace(on_tray, history=tuple(
+        HistoryEntry(A.RETRY_GRASP, "acquire_workpiece", False, "x", key)
+        for _ in range(2)))
+    assert [p.action for p in policy.propose(failed_twice)] == [A.ESCALATE]
+    lost = replace(on_tray, safety=replace(safety, part_control=PartControl.LOOSE))  # type: ignore[type-var]
+    assert [p.action for p in policy.propose(lost)] == [A.ESCALATE]
+
+
+def test_an_unstable_grasp_is_stabilised_first_then_replanned_or_regrasped(
+        idle: tuple[RecoveryContext, object]) -> None:
+    context, safety = idle
+    policy = ReactivePolicy()
+    slip = (Symptom(K.IN_HAND_SLIP, 1.0, "transport_to_machine", "slipped"),)
+    base = replace(context, stage="transport_to_machine", failure_reason="slipped",
+                   symptoms=slip, safety=replace(  # type: ignore[type-var]
+                       safety, part_control=PartControl.HELD))
+    assert policy.propose(base)[0].action is A.STABILISE
+    after = replace(base, history=(HistoryEntry(A.STABILISE, "transport_to_machine",
+                                                True, "held"),))
+    assert policy.propose(after)[0].action is A.REPLAN
+    dropped = replace(after, safety=replace(  # type: ignore[type-var]
+        safety, part_control=PartControl.SUPPORTED))
+    assert policy.propose(dropped)[0].action is A.REGRASP
