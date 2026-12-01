@@ -23,7 +23,7 @@ def test_f05_pushes_the_part_during_grasp_descent_for_a_bounded_time() -> None:
     assert record.completion_time_s is not None
     assert math.isclose(record.completion_time_s - record.activation_time_s, 0.1,
                         abs_tol=c.model.opt.timestep * 1.01)
-    assert math.isclose(record.measurements["force_x_n"], 30.0)
+    assert math.isclose(record.measurements["force_x_n"], 3.0)
     body = c.model.body("raw_workpiece").id
     assert not c.data.xfrc_applied[body].any()
     injector.finish()

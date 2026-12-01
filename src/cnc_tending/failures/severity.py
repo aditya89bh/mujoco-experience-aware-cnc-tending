@@ -95,9 +95,13 @@ SEVERITY_LEVELS: Mapping[FailureId, Mapping[Severity, Mapping[str, float]]] = \
         FailureId.F04: {Severity.LOW: {"displacement_m": 0.002},
                         Severity.MEDIUM: {"displacement_m": 0.006},
                         Severity.HIGH: {"displacement_m": 0.015}},
-        FailureId.F05: {Severity.LOW: {"force_n": 3.0, "duration_s": 0.1},
-                        Severity.MEDIUM: {"force_n": 10.0, "duration_s": 0.1},
-                        Severity.HIGH: {"force_n": 30.0, "duration_s": 0.1}},
+        # Calibrated on the free part (0.25 kg, friction 0.8 on the tray):
+        # a 0.1 s push moves the billet about 1, 14 and 33 mm and the
+        # cylinder about 7, 24 and 114 mm. The first levels (3/10/30 N)
+        # all threw the part off the tray (31-190 mm) and did not grade.
+        FailureId.F05: {Severity.LOW: {"force_n": 2.0, "duration_s": 0.1},
+                        Severity.MEDIUM: {"force_n": 2.5, "duration_s": 0.1},
+                        Severity.HIGH: {"force_n": 3.0, "duration_s": 0.1}},
         FailureId.F06: {Severity.LOW: {"force_n": 10.0, "duration_s": 0.5},
                         Severity.MEDIUM: {"force_n": 30.0, "duration_s": 0.5},
                         Severity.HIGH: {"force_n": 60.0, "duration_s": 0.5}},
