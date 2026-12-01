@@ -1,0 +1,5 @@
+{
+ "failure_id": "F13",
+ "severity": "medium",
+ "description": "An object stops the opening door after 0.25 m of travel."
+}

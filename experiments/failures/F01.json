@@ -1,0 +1,5 @@
+{
+ "failure_id": "F01",
+ "severity": "medium",
+ "description": "Part starts 15 mm off its nominal tray position (direction sampled); environmental variation the approach may absorb."
+}

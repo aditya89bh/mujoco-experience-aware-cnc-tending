@@ -1,0 +1,5 @@
+{
+ "failure_id": "F07",
+ "severity": "medium",
+ "description": "Part surface friction reduced to 0.3 (e.g. coolant film) for the whole episode."
+}

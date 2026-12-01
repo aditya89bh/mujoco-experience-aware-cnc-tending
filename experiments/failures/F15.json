@@ -1,0 +1,5 @@
+{
+ "failure_id": "F15",
+ "severity": "medium",
+ "description": "Readiness fault for 5 s when the robot first asks the machine to open."
+}

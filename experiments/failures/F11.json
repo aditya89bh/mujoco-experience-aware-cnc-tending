@@ -1,0 +1,5 @@
+{
+ "failure_id": "F11",
+ "severity": "medium",
+ "description": "The vise delivers 50 % of the commanded clamp force."
+}

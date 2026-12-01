@@ -1,0 +1,5 @@
+{
+ "failure_id": "F05",
+ "severity": "high",
+ "description": "A 30 N, 0.1 s push on the part while the gripper descends to grasp it."
+}

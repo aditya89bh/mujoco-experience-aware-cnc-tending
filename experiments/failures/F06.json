@@ -1,0 +1,10 @@
+{
+ "failure_id": "F06",
+ "severity": "medium",
+ "description": "A 30 N downward pull on the held part for 0.5 s, 1 s into the carry.",
+ "trigger": {
+  "kind": "event",
+  "event": "transporting",
+  "delay_s": 1.0
+ }
+}

@@ -1,0 +1,5 @@
+{
+ "failure_id": "F04",
+ "severity": "low",
+ "description": "Vise 2 mm from where the controller expects it (stale fixture calibration)."
+}

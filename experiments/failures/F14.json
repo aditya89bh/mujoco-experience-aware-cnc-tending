@@ -1,0 +1,8 @@
+{
+ "failure_id": "F14",
+ "severity": "medium",
+ "description": "A 20 N push on the carried part for 0.2 s (direction sampled).",
+ "options": {
+  "target": "raw_workpiece"
+ }
+}

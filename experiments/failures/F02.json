@@ -1,0 +1,5 @@
+{
+ "failure_id": "F02",
+ "severity": "medium",
+ "description": "Part starts rotated 15 deg about z; billet and irregular only (cylinder is symmetric)."
+}

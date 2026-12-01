@@ -1,0 +1,5 @@
+{
+ "failure_id": "F08",
+ "severity": "medium",
+ "description": "A 60 mm block in the robot's path into the machine, unknown to the planner."
+}

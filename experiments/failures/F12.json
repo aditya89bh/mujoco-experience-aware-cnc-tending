@@ -1,0 +1,5 @@
+{
+ "failure_id": "F12",
+ "severity": "medium",
+ "description": "A 40 N push along the jaws for 0.3 s while the vise closes."
+}

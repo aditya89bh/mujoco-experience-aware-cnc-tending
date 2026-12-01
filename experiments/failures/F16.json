@@ -1,0 +1,5 @@
+{
+ "failure_id": "F16",
+ "severity": "medium",
+ "description": "Machining paused for 3 s, 1 s into the cycle."
+}
