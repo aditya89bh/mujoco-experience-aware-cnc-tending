@@ -19,8 +19,10 @@ from cnc_tending.failures.symptoms import Symptom
 from cnc_tending.recovery.actions import ACTIONS
 from cnc_tending.recovery.actions import RecoveryAction as A
 from cnc_tending.recovery.budgets import BudgetUse, RecoveryBudget
+from cnc_tending.recovery.classification import classify
 from cnc_tending.recovery.context import EpisodeHistory, HistoryEntry, build_context
 from cnc_tending.recovery.eligibility import eligibility
+from cnc_tending.recovery.escalation import escalation_reason
 from cnc_tending.recovery.fixture import (
     recalibrate_fixture,
     recover_clamp_displacement,
@@ -57,13 +59,15 @@ class RecoveryEvent:
     proposal: Proposal
     rejected: tuple[str, ...] = ()
     result: ActionResult | None = None
+    escalation: str = ""
 
     def to_dict(self) -> dict[str, object]:
         return {"stage": self.stage, "action": self.proposal.action.value,
                 "variant": variant(self.proposal),
                 "rationale": self.proposal.rationale,
                 "rejected": list(self.rejected),
-                "result": self.result.to_dict() if self.result else None}
+                "result": self.result.to_dict() if self.result else None,
+                "escalation": self.escalation}
 
 
 def _ready_to_carry(cell: CncCell, result: ActionResult) -> ActionResult:
@@ -166,11 +170,18 @@ class RecoveryCoordinator:
                 # Every action but stopping is bounded by the budgets, and the
                 # policy always ends with escalation, so this is always reached.
                 why = chosen.rationale if chosen else "no eligible recovery"
+                assert context.safety is not None
+                category = escalation_reason(
+                    classify(context, context.safety),
+                    tuple(r for e in self.events if e.stage == stage
+                          for r in e.rejected),
+                    self.policy.name)
                 life.move(P.ESCALATION, float(cell.data.time), why)
                 stop = safe_stop(cell, stage, why,
                                  chosen.action if chosen else A.ESCALATE)
                 self.events.append(RecoveryEvent(
-                    stage, chosen or Proposal(A.ESCALATE, why), result=stop))
+                    stage, chosen or Proposal(A.ESCALATE, why), result=stop,
+                    escalation=category.value))
                 life.move(P.SAFE_TERMINATION, float(cell.data.time), stop.reason)
                 return None
             life.move(P.ACTION_EXECUTING, float(cell.data.time), chosen.action.value)

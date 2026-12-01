@@ -6,6 +6,8 @@ from cnc_tending.failures.detection import symptoms
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.recovery.actions import RecoveryAction as A
+from cnc_tending.recovery.classification import Condition
+from cnc_tending.recovery.escalation import EscalationReason, escalation_reason
 from cnc_tending.recovery.execution import RecoveryCoordinator
 from cnc_tending.recovery.lifecycle import RecoveryPhase as P
 from cnc_tending.recovery.policy import NoRecoveryPolicy
@@ -53,3 +55,25 @@ def test_the_fixed_controller_never_attempts_recovery() -> None:
     assert [e.proposal.action for e in coordinator.events] == [A.SAFE_STOP]
     assert coordinator.attempts == 0
     injector.finish()
+
+
+def test_escalations_record_their_category() -> None:
+    c, injector, hooks = armed(FailureId.F11, Severity.MEDIUM)
+    results = load(c, hooks)
+    coordinator = RecoveryCoordinator(ReactivePolicy())
+    coordinator.handle(c, "clamp", results[-1].reason, tuple(symptoms(results)))
+    assert coordinator.events[-1].escalation == "insufficient_clamp_capability"
+    injector.finish()
+
+
+def test_escalation_reasons_prefer_budget_and_repetition_evidence() -> None:
+    assert escalation_reason(Condition.FAILED_ACQUISITION,
+                             ("retry_grasp budget exhausted (3 per episode)",)) \
+        is EscalationReason.BUDGET_EXHAUSTED
+    assert escalation_reason(Condition.INVALID_SEATING,
+                             ("reseat failed twice identically: x",)) \
+        is EscalationReason.REPEATED_FAILURE
+    assert escalation_reason(Condition.PART_LOST, ()) is EscalationReason.PART_LOST
+    assert escalation_reason(Condition.UNKNOWN, ()) is EscalationReason.NO_RECOVERY
+    assert escalation_reason(Condition.UNKNOWN, (), "fixed") is \
+        EscalationReason.NO_RECOVERY_CONTROLLER
