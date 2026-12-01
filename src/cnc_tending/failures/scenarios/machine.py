@@ -92,3 +92,16 @@ class NotReady(_MachineSignal):
     def clear_signal(self, ctx: InjectionContext) -> None:
         ctx.cell.machine.signal_ready()
 
+
+class MachiningHold(_MachineSignal):
+    """F16: a coolant alarm pauses the machining cycle."""
+
+    duration_key = "pause_s"
+
+    def raise_signal(self, ctx: InjectionContext) -> None:
+        ctx.cell.machine.signal_hold("coolant alarm")
+        self.record.consequences.append(
+            f"machining held for {self.parameters['pause_s']:.1f} s")
+
+    def clear_signal(self, ctx: InjectionContext) -> None:
+        ctx.cell.machine.release_hold()

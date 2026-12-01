@@ -62,14 +62,15 @@ class MachineSettings:
     max_seating_error_m: float = 0.002
     max_tilt_rad: float = 0.08726646259971647  # 5 degrees
     ready_timeout_s: float = 2.0
+    max_hold_s: float = 2.0
 
     def __post_init__(self) -> None:
         if not 0.0 < self.machining_duration_s <= 600.0:
             raise ValueError("machining duration must be in (0, 600] s")
         if self.max_seating_error_m <= 0 or self.max_tilt_rad <= 0:
             raise ValueError("seating tolerances must be positive")
-        if self.ready_timeout_s < 0:
-            raise ValueError("the readiness timeout must be non-negative")
+        if self.ready_timeout_s < 0 or self.max_hold_s < 0:
+            raise ValueError("readiness and hold limits must be non-negative")
 
 
 @dataclass(frozen=True)
@@ -123,9 +124,10 @@ class MachineController:
     state: MachineState = MachineState.IDLE
     fault_reason: str = ""
     history: list[Transition] = field(default_factory=list)
-    # The machine's own status signals (for example low air pressure).
-    # An empty string means the signal is clear.
+    # The machine's own status signals (for example low air pressure or a
+    # coolant alarm). An empty string means the signal is clear.
     not_ready_reason: str = ""
+    hold_reason: str = ""
 
     def __post_init__(self) -> None:
         model = self.model
@@ -309,6 +311,13 @@ class MachineController:
     def signal_ready(self) -> None:
         self.not_ready_reason = ""
 
+    def signal_hold(self, reason: str) -> None:
+        """The machine pauses its cycle (e.g. a coolant alarm)."""
+        self.hold_reason = reason or "hold"
+
+    def release_hold(self) -> None:
+        self.hold_reason = ""
+
     def _await_ready(self) -> str | None:
         """Wait up to the readiness timeout for a not-ready signal to clear;
         the reason if it did not."""
@@ -407,12 +416,28 @@ class MachineController:
         self._enter(target, "start_machining")
 
     def run_machining(self) -> None:
-        """Hold the machining state for the configured time, monitoring safety."""
+        """Hold the machining state for the configured time, monitoring safety.
+
+        While the machine's hold signal is raised the timer pauses; a hold
+        longer than ``max_hold_s`` faults the machine.
+        """
         if self.state is not MachineState.MACHINING:
             raise InterlockError(f"machining not running (state {self.state.value})")
         start = float(self.data.time)
-        while self.data.time - start < self.settings.machining_duration_s:
+        held = 0.0  # time on hold does not count as machining
+        held_since: float | None = None
+        while self.data.time - start - held < self.settings.machining_duration_s:
+            before = float(self.data.time)
             self.step()
+            if self.hold_reason:
+                held += float(self.data.time) - before
+                held_since = before if held_since is None else held_since
+                if self.data.time - held_since > self.settings.max_hold_s:
+                    self._fault(f"machining held longer than "
+                                f"{self.settings.max_hold_s} s: {self.hold_reason}")
+                    return
+            else:
+                held_since = None
             if not self.door_closed():
                 self._fault("door left the closed position during machining")
                 return

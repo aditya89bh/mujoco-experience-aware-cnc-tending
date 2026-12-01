@@ -4,6 +4,9 @@ import numpy as np
 import pytest
 from failure_helpers import armed, cell, enter
 
+from cnc_tending.failures.configuration import FailureScenarioConfig
+from cnc_tending.failures.engine import FailureInjector, run_injected_cycle
+from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import SEVERITY_LEVELS, Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.fixtures.vise import clamp_threshold_n, rated_clamp_force_n
@@ -73,3 +76,27 @@ def test_readiness_signal_does_not_delay_a_ready_machine() -> None:
     reference = cell()
     reference.machine.open_door_for_loading()
     assert c.data.time == reference.data.time > start
+
+
+@pytest.mark.parametrize(("severity", "completes"),
+                         [(Severity.LOW, True), (Severity.MEDIUM, False)])
+def test_f16_holds_machining_and_faults_beyond_the_hold_limit(
+        severity: Severity, completes: bool) -> None:
+    c = cell(machining_s=5.0)
+    config = FailureScenarioConfig(FailureId.F16, severity)
+    episode, log = run_injected_cycle(c, "billet", 0,
+                                      FailureInjector([plan(config, "billet")]))
+    record = log.injections[0]
+    machining = next(s for s in episode.stages if s.stage == "machining")
+    assert record.activation_time_s is not None
+    assert machining.start_s + 1.0 <= record.activation_time_s <= machining.end_s
+    if completes:  # a 0.5 s hold: machining resumes and takes 0.5 s longer
+        assert episode.success, episode.reason
+        assert 5.5 <= machining.end_s - machining.start_s < 5.6
+    else:
+        assert not episode.success and episode.failed_stage == "machining"
+        assert "machining held longer than 2.0 s: coolant alarm" in machining.reason
+        # Safe termination: the part stays clamped behind the closed door.
+        assert c.machine.state is MachineState.FAULT
+        assert c.machine.door_closed() and c.machine.vise().value == "clamped"
+    assert c.machine.hold_reason == ""
