@@ -44,3 +44,27 @@ def test_rewriting_an_episode_is_a_no_op(tmp_path: Path) -> None:
     again = sink.write_episode(finished(ActionLevel.VERIFIED))
     assert (again.written, again.duplicates) == (0, 2)
     assert port.health().entries == 2
+
+
+def test_unsuccessful_experiences_are_kept(tmp_path: Path) -> None:
+    port = ExternalMemoryAdapter.open("sqlite", tmp_path / "m.sqlite")
+    recorder = finished(ActionLevel.REJECTED, ActionLevel.ATTEMPTED,
+                        ActionLevel.COMPLETED, ActionLevel.VERIFIED)
+    recorder.episode = None
+    recorder.finish("unsafe_stop", 60.0)
+    report = ExperienceSink(port).write_episode(recorder)
+    assert (report.written, report.skipped) == (5, 0)
+    failures = port.retrieve(EntryQuery(kind="recovery_attempt", success=False))
+    assert len(failures) == 3
+    view = link(port.retrieve(EntryQuery()))["ep-test"]
+    assert view.outcome is not None and view.outcome.level.value == (
+        "unsafe_termination")
+
+
+def test_level_selection_is_explicit(tmp_path: Path) -> None:
+    from cnc_tending.memory.persistence import EXECUTED_LEVELS, SUCCESS_LEVELS
+    port = ExternalMemoryAdapter.open("memory")
+    report = ExperienceSink(port, EXECUTED_LEVELS).write_episode(
+        finished(ActionLevel.REJECTED, ActionLevel.COMPLETED))
+    assert (report.written, report.skipped) == (2, 1)
+    assert SUCCESS_LEVELS == {ActionLevel.VERIFIED}

@@ -24,6 +24,10 @@ from cnc_tending.memory.outcome import ActionLevel
 from cnc_tending.memory.recording import EpisodeRecorder
 
 SUCCESS_LEVELS = frozenset({ActionLevel.VERIFIED})
+# Failed, refused and unverified attempts are evidence too: they are kept
+# by default, so nothing unsuccessful is dropped silently.
+ALL_LEVELS = frozenset(ActionLevel)
+EXECUTED_LEVELS = ALL_LEVELS - {ActionLevel.REJECTED}
 
 
 @dataclass
@@ -37,7 +41,7 @@ class WriteReport:
 @dataclass
 class ExperienceSink:
     port: MemoryPort
-    levels: frozenset[ActionLevel] = SUCCESS_LEVELS
+    levels: frozenset[ActionLevel] = ALL_LEVELS
 
     def _put(self, entries: Iterable[MemoryEntry], report: WriteReport) -> None:
         for entry in entries:
