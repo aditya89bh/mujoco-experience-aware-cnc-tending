@@ -32,3 +32,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 06 | `84b58d9` | memory integration tests |
 | **B** | | **Robotic experience schemas** |
 | 07 | | experience identity and versioning |
+| 08 | | pre-recovery observation snapshot (adds part yaw, part shape and TCP yaw to `Observation`) |

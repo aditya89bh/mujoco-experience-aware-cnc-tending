@@ -44,6 +44,10 @@ class Observation:
     finger_separation_m: float
     arm_q: tuple[float, ...]
     tcp_position_m: tuple[float, float, float]
+    # Added in Phase 6 for experience memory (not read by the Phase 5 policy):
+    part_yaw_rad: float = 0.0       # part x axis about world z
+    part_shape: str = ""            # the configured workpiece type
+    tcp_yaw_rad: float = 0.0        # gripper x axis about world z
 
     def summary(self) -> dict[str, object]:
         """Compact, JSON-ready record for episode logs and experience memory."""
@@ -57,6 +61,7 @@ def observe(cell: CncCell) -> Observation:
     pose = robot.part_pose()
     jaws = fixture_contact_forces(cell.model, cell.data)
     fingers = robot.gripper.contact()
+    tcp = robot.tcp_pose()
 
     def rounded(values: np.ndarray) -> tuple[float, ...]:
         return tuple(round(float(v), 6) for v in np.ravel(values))
@@ -77,7 +82,12 @@ def observe(cell: CncCell) -> Observation:
                          round(fingers.right_force_n, 3)),
         finger_separation_m=round(fingers.separation_m, 6),
         arm_q=rounded(robot.arm.q),
-        tcp_position_m=rounded(robot.tcp_pose().position),  # type: ignore[arg-type]
+        tcp_position_m=rounded(tcp.position),  # type: ignore[arg-type]
+        part_yaw_rad=round(float(np.arctan2(pose.rotation[1, 0],
+                                            pose.rotation[0, 0])), 6),
+        part_shape=robot.config.workpiece.shape.value,
+        tcp_yaw_rad=round(float(np.arctan2(tcp.rotation[1, 0], tcp.rotation[0, 0])),
+                          6),
     )
 
 
