@@ -24,9 +24,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | # | Commit | Change |
 | --- | --- | --- |
 | **A** | | **Existing memory repository integration** |
-| 01 | | external memory package capability assessment |
-| 02 | | dependency integration and version pinning |
-| 03 | | simulator-independent memory port |
-| 04 | | external memory adapter |
-| 05 | | memory configuration |
-| 06 | | memory integration tests |
+| 01 | `8f1b201` | external memory package capability assessment |
+| 02 | `1b0e448` | dependency integration and version pinning |
+| 03 | `3483283` | simulator-independent memory port |
+| 04 | `394d180` | external memory adapter |
+| 05 | `4d118bb` | memory configuration |
+| 06 | `84b58d9` | memory integration tests |
+| **B** | | **Robotic experience schemas** |
+| 07 | | experience identity and versioning |
