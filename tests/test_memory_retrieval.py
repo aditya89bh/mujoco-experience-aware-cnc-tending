@@ -154,3 +154,26 @@ def test_negative_experience_needs_enough_evidence() -> None:
     assert not discouraged(mixed[0], min_support=2)        # successes too
     usable, demoted = split_by_evidence(three, 2)
     assert usable == [] and demoted == three
+
+
+def test_confidence_and_abstention() -> None:
+    from cnc_tending.memory.confidence import Confidence, assess
+    from cnc_tending.memory.ranking import rank_actions, score_experiences
+
+    high = Proposal(A.REPLAN, "", {"mode": "reroute", "raise_m": 0.1})
+    query = query_from_context(context(), [REROUTE, high, Proposal(A.ESCALATE, "")])
+
+    def verdict(memory, **kw):  # type: ignore[no-untyped-def]
+        return assess(rank_actions(score_experiences(query, memory, 0.5)), 2, **kw)
+
+    assert verdict([]).confidence is Confidence.NONE
+    assert verdict([stored(high, index=1)]).confidence is Confidence.INSUFFICIENT
+    good = [stored(high, index=i) for i in range(3)]
+    result = verdict(good)
+    assert result.confidence is Confidence.RECOMMEND and not result.abstains
+    assert result.recommended is not None and "0.1" in result.recommended.variant
+    both = good + [stored(REROUTE, index=10 + i) for i in range(3)]
+    assert verdict(both).confidence is Confidence.AMBIGUOUS
+    bad = [stored(REROUTE, verified=False, index=i) for i in range(3)]
+    assert verdict(bad).confidence is Confidence.DISCOURAGE
+    assert verdict(both) == verdict(list(reversed(both)))     # deterministic
