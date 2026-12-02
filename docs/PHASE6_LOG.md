@@ -53,3 +53,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 24 | `2b3671c` | recording reliability and persistence tests |
 | **E** | | **Contextual similarity and retrieval** |
 | 25 | | retrieval query representation |
+| 26 | | compatibility filtering |
