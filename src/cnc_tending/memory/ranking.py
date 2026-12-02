@@ -33,6 +33,43 @@ from cnc_tending.memory.similarity import (
 )
 
 TERMINAL = frozenset({"escalate", "safe_stop"})
+# Preparatory steps never resume the task by themselves (the reactive
+# policy follows them with the action that does); they succeed when their
+# own postcondition is verified.
+PREPARATORY = frozenset({"reobserve", "stabilise"})
+
+
+def chain_success(experiences: Iterable[RecoveryExperience]) -> dict[str, bool]:
+    """Outcome of each experience, crediting a preparatory step with the
+    recovery it enabled: a stabilise or measurement counts as successful if
+    it was verified, or if a later attempt at the same stage of the same
+    episode was a local success (the chain it started worked)."""
+    items = list(experiences)
+    later: dict[tuple[str, str], list[RecoveryExperience]] = {}
+    for e in items:
+        later.setdefault((e.identity.episode_id, e.before.stage), []).append(e)
+    result = {}
+    for e in items:
+        ok = local_success(e)
+        if not ok and e.action.action in PREPARATORY and e.after is not None:
+            ok = any(o.identity.attempt_index > e.identity.attempt_index
+                     and o.action.action not in PREPARATORY and local_success(o)
+                     for o in later[(e.identity.episode_id, e.before.stage)])
+        result[e.identity.experience_id] = ok
+    return result
+
+
+def local_success(experience: RecoveryExperience) -> bool:
+    """A local recovery success: verified, the task resumed (or, for a
+    preparatory step, its own postcondition held), and the recorded
+    after-state confirms it (part under control, robot touching nothing).
+    A record claiming success with an unsafe after-state is counted as a
+    failure, whatever its outcome field says."""
+    outcome, after = experience.outcome, experience.after
+    safe_after = after is not None and after.part_control in (
+        "held", "clamped", "supported") and after.robot_contacts == 0
+    progressed = outcome.resumed or experience.action.action in PREPARATORY
+    return outcome.verified and progressed and safe_after
 
 
 @dataclass(frozen=True)
@@ -41,17 +78,12 @@ class ScoredExperience:
     physical: float
     categorical: float
     similarity: float
+    succeeded: bool | None = None    # chain-aware outcome from the index
 
     @property
     def success(self) -> bool:
-        """A local recovery success: verified, the task resumed, and the
-        recorded after-state confirms it (part under control, robot touching
-        nothing). A record claiming success with an unsafe after-state is
-        counted as a failure, whatever its outcome field says."""
-        outcome, after = self.experience.outcome, self.experience.after
-        safe_after = after is not None and after.part_control in (
-            "held", "clamped", "supported") and after.robot_contacts == 0
-        return outcome.verified and outcome.resumed and safe_after
+        return (local_success(self.experience) if self.succeeded is None
+                else self.succeeded)
 
 
 @dataclass(frozen=True)
@@ -80,6 +112,11 @@ class ExperienceIndex:
         self.experiences = tuple(experiences)
         self._vectors = {e.identity.experience_id: self.normaliser.normalise(
             extract(e.before)) for e in self.experiences}
+        self._success = chain_success(self.experiences)
+
+    def success(self, experience: RecoveryExperience) -> bool:
+        key = experience.identity.experience_id
+        return self._success.get(key, local_success(experience))
 
     def vector(self, experience: RecoveryExperience) -> NormalisedVector:
         key = experience.identity.experience_id
@@ -111,7 +148,8 @@ def score_experiences(query: RetrievalQuery,
             before.vise_state, experience.action.variant)
         similarity = contextual_similarity(phys, cat)
         if similarity >= min_similarity:
-            scored.append(ScoredExperience(experience, phys, cat, similarity))
+            scored.append(ScoredExperience(experience, phys, cat, similarity,
+                                           index.success(experience)))
     return sorted(scored, key=lambda s: (-s.similarity,
                                          s.experience.identity.experience_id))
 

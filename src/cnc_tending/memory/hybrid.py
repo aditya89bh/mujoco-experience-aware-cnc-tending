@@ -119,7 +119,8 @@ class HybridScorer:
             similarity = self.fuse(parts)
             if similarity >= min_similarity:
                 scored.append(ScoredExperience(experience, parts.get("structured", 0.0),
-                                               parts.get("tags", 0.0), similarity))
+                                               parts.get("tags", 0.0), similarity,
+                                               index.success(experience)))
         return sorted(scored, key=lambda s: (-s.similarity,
                                              s.experience.identity.experience_id))
 

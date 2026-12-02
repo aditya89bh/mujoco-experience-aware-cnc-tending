@@ -1,0 +1,332 @@
+{
+ "actions": {
+  "escalate()": 114,
+  "regrasp()": 8,
+  "reobserve(target=fixture)": 43,
+  "replan(mode=reroute,raise_m=0.05)": 4,
+  "replan(mode=reroute,raise_m=0.1)": 2,
+  "replan(mode=transport)": 1,
+  "reseat(mode=open_vise)": 52,
+  "retry_grasp()": 48,
+  "stabilise()": 16,
+  "wait_and_reassess(wait_for=machining)": 12,
+  "wait_and_reassess(wait_for=readiness)": 12
+ },
+ "alternatives": {
+  "align_with_fixture|blocked_motion|billet": [
+   "replan(mode=reroute,raise_m=0.05)",
+   "replan(mode=reroute,raise_m=0.1)"
+  ],
+  "align_with_fixture|blocked_motion|cylinder": [
+   "replan(mode=reroute,raise_m=0.05)",
+   "replan(mode=reroute,raise_m=0.1)",
+   "replan(mode=transport)"
+  ],
+  "clamp|invalid_seating|billet": [
+   "reobserve(target=fixture)",
+   "reseat(mode=open_vise)"
+  ],
+  "seat_workpiece|invalid_seating|billet": [
+   "reobserve(target=fixture)",
+   "reseat(mode=open_vise)"
+  ],
+  "seat_workpiece|invalid_seating|cylinder": [
+   "reobserve(target=fixture)",
+   "reseat(mode=open_vise)"
+  ],
+  "seat_workpiece|invalid_seating|irregular": [
+   "reobserve(target=fixture)",
+   "reseat(mode=open_vise)"
+  ],
+  "transport_to_machine|unstable_grasp|billet": [
+   "regrasp()",
+   "stabilise()"
+  ],
+  "transport_to_machine|unstable_grasp|cylinder": [
+   "regrasp()",
+   "stabilise()"
+  ],
+  "transport_to_machine|unstable_grasp|irregular": [
+   "regrasp()",
+   "stabilise()"
+  ]
+ },
+ "conditions": {
+  "blocked_motion": 7,
+  "door_obstruction": 18,
+  "failed_acquisition": 64,
+  "insufficient_clamp": 18,
+  "interrupted_machining": 18,
+  "invalid_seating": 125,
+  "machine_unavailable": 18,
+  "part_lost": 12,
+  "unknown": 6,
+  "unstable_grasp": 26
+ },
+ "conflicting_groups": {
+  "acquire_workpiece|failed_acquisition|billet :: retry_grasp()": {
+   "failures": 4,
+   "successes": 10
+  },
+  "machining|interrupted_machining|billet :: wait_and_reassess(wait_for=machining)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "machining|interrupted_machining|cylinder :: wait_and_reassess(wait_for=machining)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "machining|interrupted_machining|irregular :: wait_and_reassess(wait_for=machining)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "prepare_machine|machine_unavailable|billet :: wait_and_reassess(wait_for=readiness)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "prepare_machine|machine_unavailable|cylinder :: wait_and_reassess(wait_for=readiness)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "prepare_machine|machine_unavailable|irregular :: wait_and_reassess(wait_for=readiness)": {
+   "failures": 2,
+   "successes": 2
+  },
+  "seat_workpiece|invalid_seating|billet :: reseat(mode=open_vise)": {
+   "failures": 14,
+   "successes": 6
+  },
+  "seat_workpiece|invalid_seating|cylinder :: reseat(mode=open_vise)": {
+   "failures": 12,
+   "successes": 6
+  },
+  "transport_to_machine|unstable_grasp|billet :: stabilise()": {
+   "failures": 2,
+   "successes": 4
+  }
+ },
+ "context_groups": 21,
+ "controllers": {
+  "explore-v1": 183,
+  "reactive-v1": 180
+ },
+ "duplicate_attempts": 0,
+ "episode_outcomes": {
+  "manufacturing_completed": 172,
+  "safe_escalation": 102,
+  "unsafe_termination": 14
+ },
+ "episodes": 288,
+ "escalations": 114,
+ "evidence_per_group": {
+  "acquire_workpiece|failed_acquisition|billet": {
+   "retry_grasp()": {
+    "n": 14,
+    "successes": 10
+   }
+  },
+  "acquire_workpiece|failed_acquisition|cylinder": {
+   "retry_grasp()": {
+    "n": 6,
+    "successes": 6
+   }
+  },
+  "acquire_workpiece|failed_acquisition|irregular": {
+   "retry_grasp()": {
+    "n": 28,
+    "successes": 0
+   }
+  },
+  "align_with_fixture|blocked_motion|billet": {
+   "replan(mode=reroute,raise_m=0.05)": {
+    "n": 1,
+    "successes": 1
+   },
+   "replan(mode=reroute,raise_m=0.1)": {
+    "n": 1,
+    "successes": 1
+   }
+  },
+  "align_with_fixture|blocked_motion|cylinder": {
+   "replan(mode=reroute,raise_m=0.05)": {
+    "n": 1,
+    "successes": 1
+   },
+   "replan(mode=reroute,raise_m=0.1)": {
+    "n": 1,
+    "successes": 1
+   },
+   "replan(mode=transport)": {
+    "n": 1,
+    "successes": 0
+   }
+  },
+  "align_with_fixture|blocked_motion|irregular": {
+   "replan(mode=reroute,raise_m=0.05)": {
+    "n": 2,
+    "successes": 2
+   }
+  },
+  "clamp|invalid_seating|billet": {
+   "reobserve(target=fixture)": {
+    "n": 6,
+    "successes": 6
+   },
+   "reseat(mode=open_vise)": {
+    "n": 2,
+    "successes": 2
+   }
+  },
+  "clamp|invalid_seating|cylinder": {
+   "reobserve(target=fixture)": {
+    "n": 2,
+    "successes": 2
+   }
+  },
+  "clamp|invalid_seating|irregular": {
+   "reobserve(target=fixture)": {
+    "n": 4,
+    "successes": 4
+   }
+  },
+  "machining|interrupted_machining|billet": {
+   "wait_and_reassess(wait_for=machining)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "machining|interrupted_machining|cylinder": {
+   "wait_and_reassess(wait_for=machining)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "machining|interrupted_machining|irregular": {
+   "wait_and_reassess(wait_for=machining)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "prepare_machine|machine_unavailable|billet": {
+   "wait_and_reassess(wait_for=readiness)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "prepare_machine|machine_unavailable|cylinder": {
+   "wait_and_reassess(wait_for=readiness)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "prepare_machine|machine_unavailable|irregular": {
+   "wait_and_reassess(wait_for=readiness)": {
+    "n": 4,
+    "successes": 2
+   }
+  },
+  "seat_workpiece|invalid_seating|billet": {
+   "reobserve(target=fixture)": {
+    "n": 11,
+    "successes": 11
+   },
+   "reseat(mode=open_vise)": {
+    "n": 20,
+    "successes": 6
+   }
+  },
+  "seat_workpiece|invalid_seating|cylinder": {
+   "reobserve(target=fixture)": {
+    "n": 12,
+    "successes": 12
+   },
+   "reseat(mode=open_vise)": {
+    "n": 18,
+    "successes": 6
+   }
+  },
+  "seat_workpiece|invalid_seating|irregular": {
+   "reobserve(target=fixture)": {
+    "n": 8,
+    "successes": 8
+   },
+   "reseat(mode=open_vise)": {
+    "n": 12,
+    "successes": 0
+   }
+  },
+  "transport_to_machine|unstable_grasp|billet": {
+   "regrasp()": {
+    "n": 4,
+    "successes": 4
+   },
+   "stabilise()": {
+    "n": 6,
+    "successes": 4
+   }
+  },
+  "transport_to_machine|unstable_grasp|cylinder": {
+   "regrasp()": {
+    "n": 2,
+    "successes": 0
+   },
+   "stabilise()": {
+    "n": 6,
+    "successes": 0
+   }
+  },
+  "transport_to_machine|unstable_grasp|irregular": {
+   "regrasp()": {
+    "n": 2,
+    "successes": 0
+   },
+   "stabilise()": {
+    "n": 4,
+    "successes": 0
+   }
+  }
+ },
+ "executed": 312,
+ "experiences": 363,
+ "fingerprint": "d113f745c0f77f74bb5d894c88cee1d490e4783ee7b3cb597a42d66753375c66",
+ "groups_with_alternatives": 9,
+ "levels": {
+  "attempted": 36,
+  "completed": 81,
+  "rejected": 51,
+  "verified": 195
+ },
+ "local_failures": 99,
+ "local_successes": 99,
+ "missing_context": 6,
+ "nearest_other_episode_similarity": {
+  "max": 1.0,
+  "median": 1.0,
+  "min": 0.876371587070374,
+  "n": 198
+ },
+ "part_shapes": {
+  "billet": 105,
+  "cylinder": 89,
+  "irregular": 118
+ },
+ "partitions": {
+  "population": 363
+ },
+ "refused": 51,
+ "sources": {
+  "exploratory": 183,
+  "recorded": 180
+ },
+ "stages": {
+  "acquire_workpiece": 64,
+  "align_with_fixture": 7,
+  "clamp": 44,
+  "extract": 6,
+  "machining": 18,
+  "prepare_machine": 36,
+  "seat_workpiece": 101,
+  "transport_to_machine": 36
+ },
+ "unreadable_records": 0
+}

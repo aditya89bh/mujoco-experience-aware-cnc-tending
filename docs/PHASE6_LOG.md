@@ -83,3 +83,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **I** | | **Memory-specific experiments** |
 | 50 | `258c2f3` | memory population protocol (reactive-v1 plus bounded exploration, declared matrix) |
 | 51 | | memory dataset manifest (288 population episodes, 363 experiences; stores kept out of Git) |
+| 52 | | memory inspection and diagnostics; corrected the success rule for preparatory steps (measure, stabilise), crediting the recovery they enable |
