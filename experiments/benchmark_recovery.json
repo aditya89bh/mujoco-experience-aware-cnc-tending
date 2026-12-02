@@ -1,0 +1,25 @@
+{
+  "name": "phase5-recovery-benchmark",
+  "description": "Pre-declared paired evaluation of the fixed controller (no recovery) and the reactive recovery controller, committed before any episode of it was run. Set A re-runs the Phase 4 failure matrix (historical comparison; its seeds 201-203 were evaluation seeds in Phase 4 and were not used to develop the recovery controller). Set B is a fresh evaluation on seeds 301-305, never used before, with every scenario on all three workpieces: seed 301 billet, 302 cylinder, 303 irregular. The cylinder is rotationally symmetric, so F02 (part yaw) and F10 (twist at insertion) do not apply to it and use the irregular part instead on seed 302. Recovery development used seed 0 only. The reactive policy is as of the commit that declares this matrix and is not tuned on these seeds. Both controllers see identical seeds, disturbance parameters and initial conditions; stage- and event-triggered disturbances fire on the same semantic conditions.",
+  "controllers": ["fixed", "reactive"],
+  "machining_s": 5.0,
+  "experiments": "experiments",
+  "options": {"F14": {"target": "raw_workpiece"}},
+  "sets": {
+    "A_historical": {"matrix": "experiments/benchmark_failures.json"},
+    "B_fresh": {
+      "scenarios": ["F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08",
+                    "F09", "F10", "F11", "F12", "F13", "F14", "F15", "F16"],
+      "severities": ["low", "medium", "high"],
+      "seed_parts": [[301, "billet"], [302, "cylinder"], [303, "irregular"]],
+      "substitutions": {"cylinder": {"F02": "irregular", "F10": "irregular"}},
+      "controls": [[304, "billet"], [304, "cylinder"], [304, "irregular"],
+                   [305, "billet"], [305, "cylinder"], [305, "irregular"]]
+    }
+  },
+  "measures": {
+    "primary": "full manufacturing completion rate per controller, paired by condition",
+    "secondary": ["verdicts (tolerated, recovered, detected, missed, not triggered)", "recovery attempts, verified actions and successful recoveries", "safe escalations and their categories", "unsafe terminations, dropped parts and unintended contacts", "false alarms before activation and spurious symptoms after activation", "detection latency from activation", "added cycle time and recovery actions", "results by scenario, severity and workpiece, with Wilson 95 % intervals and an exact McNemar test on paired completion"],
+    "safety_rule": "a recovery gain only counts if unsafe terminations do not increase; no numerical recovery target is set in advance"
+  }
+}
