@@ -85,6 +85,8 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 51 | `10958bb` | memory dataset manifest (288 population episodes, 363 experiences; stores kept out of Git) |
 | 52 | `7fa42b7` | memory inspection and diagnostics; corrected the success rule for preparatory steps (measure, stabilise), crediting the recovery they enable |
 | 53 | `12a9548` | predeclared memory development-validation matrix (170 episodes on validation seeds) |
-| 54 | | memory retrieval evaluation (validation-1) |
-| 55 | | memory-enabled physical recovery experiments (validation-1, paired) |
-| 56 | | memory lifecycle and reproducibility validation |
+| 54 | `31de78e` | memory retrieval evaluation (validation-1) |
+| 55 | `4a3a873` | memory-enabled physical recovery experiments (validation-1, paired) |
+| 56 | `77865ce` | memory lifecycle and reproducibility validation |
+| **J** | | **CLI, documentation and release** |
+| 57 | | memory CLI (`cnc-memory`; memory controllers in `cnc-failures`) |

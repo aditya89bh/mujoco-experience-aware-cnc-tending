@@ -40,7 +40,7 @@ from cnc_tending.failures.scenarios import SCENARIOS, plan
 from cnc_tending.failures.severity import SEVERITY_LEVELS, Severity
 from cnc_tending.failures.taxonomy import TAXONOMY, FailureId
 from cnc_tending.recovery.budgets import RecoveryBudget
-from cnc_tending.recovery.controller import controller
+from cnc_tending.recovery.controller import MEMORY_CONTROLLERS, controller
 from cnc_tending.recovery.stopping import terminal_verdict
 from cnc_tending.tending.cycle import CycleEpisode, new_cell
 
@@ -73,7 +73,9 @@ def run_scenario(failure: FailureId, severity: Severity, part: str, seed: int,
                  options: dict[str, str], machining_s: float = 5.0,
                  experiments: Path = Path("experiments"),
                  record: Path | None = None, mode: str = "fixed",
-                 budget: RecoveryBudget | None = None) -> FailureEvaluation:
+                 budget: RecoveryBudget | None = None,
+                 memory_store: Path | None = None,
+                 traces_out: Path | None = None) -> FailureEvaluation:
     config = replace(load_config(experiments / f"{part}.json"), seed=seed)
     model = build_model(config)
     data = mujoco.MjData(model)
@@ -87,13 +89,31 @@ def run_scenario(failure: FailureId, severity: Severity, part: str, seed: int,
     cell.robot.arm.step_hooks.extend(hooks)
     injector = FailureInjector([plan(
         FailureScenarioConfig(failure, severity, options=options), part)])
+    memory = None
+    if mode in MEMORY_CONTROLLERS:
+        from cnc_tending.memory.configuration import MemoryConfig
+        from cnc_tending.memory.policies import build_policy
+
+        if memory_store is None:
+            raise SystemExit(f"--controller {mode} needs --memory-store")
+        memory = build_policy(MemoryConfig(path=memory_store, mode="read_only",
+                                           policy=mode))  # type: ignore[arg-type]
     try:
         episode, log = run_injected_cycle(cell, part, seed, injector,
-                                          controller(mode, budget))
+                                          controller(mode, budget, memory))
     finally:
         for hook in hooks:
             hook.close()
     print(timeline(episode))
+    if memory is not None:
+        traces = memory.decision_traces()
+        for trace in traces:
+            print(f"memory {trace['stage']}: {trace['confidence']} "
+                  f"({trace['fallback'] or trace['reason']}) -> "
+                  f"{json.dumps(trace['proposed'])}"
+                  f"; executed {trace['executed'] or '-'}: {trace['outcome'] or '-'}")
+        if traces_out is not None:
+            traces_out.write_text(json.dumps(traces, indent=1))
     return evaluate(episode, log, terminal_verdict(cell, episode))
 
 
@@ -142,7 +162,8 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--record", type=Path, help="write an MP4 of the episode")
     parser.add_argument("--benchmark", type=Path, help="failure matrix (JSON)")
     parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--controller", choices=["fixed", "reactive"],
+    parser.add_argument("--controller",
+                        choices=["fixed", "reactive", *MEMORY_CONTROLLERS],
                         default="fixed", help="fixed: no recovery (Phase 4)")
     parser.add_argument("--max-attempts", type=int,
                         help="recovery attempts per episode (default 8)")
@@ -153,6 +174,10 @@ def main(argv: list[str] | None = None) -> None:
                              "JSON-lines checkpoint")
     parser.add_argument("--analyse", type=Path,
                         help="analyse a recovery benchmark JSON-lines file")
+    parser.add_argument("--memory-store", type=Path,
+                        help="frozen memory store for the memory controllers")
+    parser.add_argument("--traces-out", type=Path,
+                        help="write the memory policy's decision traces (JSON)")
     parser.add_argument("--out", type=Path, help="write results as JSON")
     args = parser.parse_args(argv)
     if args.list:
@@ -186,7 +211,8 @@ def main(argv: list[str] | None = None) -> None:
         time_s=defaults.time_s if args.max_recovery_s is None else args.max_recovery_s)
     result = run_scenario(FailureId(args.scenario), Severity(args.severity),
                           args.part, args.seed, options, args.machining_s,
-                          args.experiments, args.record, args.controller, budget)
+                          args.experiments, args.record, args.controller, budget,
+                          args.memory_store, args.traces_out)
     record = result.to_dict()
     print(json.dumps({k: record[k] for k in (
         "verdict", "success", "failed_stage", "reason", "detection_latency_s",
