@@ -70,3 +70,31 @@ def test_hard_compatibility() -> None:
         verdict = compatibility(query, experience)
         assert not verdict.ok and any(expected in r for r in verdict.reasons), expected
     assert compatibility(query, cases["part"], allow_cross_shape=True).ok
+
+
+def test_numerical_similarity() -> None:
+    import math
+
+    from memory_helpers import observation
+
+    from cnc_tending.memory.features import extract
+    from cnc_tending.memory.normalization import physical
+    from cnc_tending.memory.similarity import physical_similarity
+    from cnc_tending.memory.snapshot import snapshot
+
+    def vec(**obs: object):  # type: ignore[no-untyped-def]
+        return physical().normalise(extract(snapshot(context(obs=observation(**obs)))))
+
+    base = vec()
+    assert physical_similarity(base, base).similarity == 1.0
+    near = physical_similarity(base, vec(part_position_m=(0.43, -0.1, 0.83)))
+    far = physical_similarity(base, vec(part_position_m=(0.52, -0.1, 0.83)))
+    assert 1.0 > near.similarity > far.similarity > 0.0
+    assert near.coverage == 1.0 and not math.isinf(near.distance)
+    # symmetry: a billet turned by 90 degrees is the same state
+    turned = physical_similarity(vec(part_yaw_rad=0.1),
+                                 vec(part_yaw_rad=0.1 + math.pi / 2))
+    assert turned.similarity > 0.999
+    # but a gripper turned by 90 degrees is a different robot state
+    assert physical_similarity(vec(), vec(tcp_yaw_rad=0.1 + math.pi / 2)
+                               ).similarity < 0.9
