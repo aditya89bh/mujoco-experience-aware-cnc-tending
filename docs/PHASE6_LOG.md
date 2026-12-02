@@ -68,9 +68,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 37 | `8ac9372` | structured-memory decision trace |
 | 38 | `efabaed` | structured-memory policy integration tests |
 | **G** | | **Hybrid-memory recovery policy** |
-| 39 | | hybrid retrieval architecture (reuses the upstream tag score) |
-| 40 | | experience semantic (text) representation |
-| 41 | | lexical retrieval adapter (TF-IDF cosine; labelled lexical, not learned embeddings) |
-| 42 | | hybrid score fusion (physical-similarity floor) |
-| 43 | | hybrid-memory policy (registered as `hybrid-memory`) |
-| 44 | | hybrid retrieval and policy tests |
+| 39 | `18922a2` | hybrid retrieval architecture (reuses the upstream tag score) |
+| 40 | `ce33816` | experience semantic (text) representation |
+| 41 | `3a466fc` | lexical retrieval adapter (TF-IDF cosine; labelled lexical, not learned embeddings) |
+| 42 | `a2b7a50` | hybrid score fusion (physical-similarity floor) |
+| 43 | `882b833` | hybrid-memory policy (registered as `hybrid-memory`) |
+| 44 | `d8fe35b` | hybrid retrieval and policy tests |
+| **H** | | **Safety, fairness and information leakage** |
+| 45 | | shared recovery-action capability audit; F08 extraction gap analysed; reactive-v2 not introduced (see SHARED_CAPABILITIES.md) |
