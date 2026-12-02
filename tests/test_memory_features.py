@@ -59,3 +59,14 @@ def test_contact_and_grasp_features() -> None:
     assert loose.get("grasp.stability") == 0.0
     assert loose.get("grasp.width_error_m") is None
     assert loose.get("grasp.slip_m") is None
+
+
+def test_machine_and_fixture_features() -> None:
+    obs = observation(jaw_forces_n=(101.6, 100.1), vise_state="clamped",
+                      machine_state="loaded", seating_error_m=0.0006, machined_s=2.5)
+    f = extract(snapshot(context(stage="clamp", obs=obs, seated=True)))
+    assert abs(f.values["fixture.clamp_fraction"] - 100.1 / 200) < 1e-9
+    assert f.get("fixture.seated") == 1.0
+    assert f.get("fixture.seating_error_m") == 0.0006
+    assert f.get("machine.machined_s") == 2.5
+    assert f.categories["vise_state"] == "clamped"

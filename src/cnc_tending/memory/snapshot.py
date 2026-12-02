@@ -66,6 +66,8 @@ class ObservationSnapshot:
     door_position_m: float
     machine_state: str
     robot_in_machine: bool
+    seating_error_m: float = 0.0
+    machined_s: float = 0.0
 
     @property
     def symptom_kinds(self) -> tuple[str, ...]:
@@ -121,6 +123,8 @@ def snapshot(context: RecoveryContext) -> ObservationSnapshot:
         door_position_m=obs.door_position_m,
         machine_state=obs.machine_state,
         robot_in_machine=False if safety is None else bool(safety.robot_in_machine),
+        seating_error_m=obs.seating_error_m,
+        machined_s=obs.machined_s,
     )
 
 

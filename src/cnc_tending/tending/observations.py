@@ -48,6 +48,8 @@ class Observation:
     part_yaw_rad: float = 0.0       # part x axis about world z
     part_shape: str = ""            # the configured workpiece type
     tcp_yaw_rad: float = 0.0        # gripper x axis about world z
+    seating_error_m: float = 0.0    # the machine's own seating measurement
+    machined_s: float = 0.0         # machining time accumulated this cycle
 
     def summary(self) -> dict[str, object]:
         """Compact, JSON-ready record for episode logs and experience memory."""
@@ -88,6 +90,8 @@ def observe(cell: CncCell) -> Observation:
         part_shape=robot.config.workpiece.shape.value,
         tcp_yaw_rad=round(float(np.arctan2(tcp.rotation[1, 0], tcp.rotation[0, 0])),
                           6),
+        seating_error_m=round(machine.seating()[0], 6),
+        machined_s=round(float(machine.machined_s), 6),
     )
 
 

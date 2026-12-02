@@ -136,9 +136,29 @@ def contact_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
     out.add("contact.depth_m", _symptom_max(snapshot, "depth_m"))
 
 
+VISE_RATED_N = 200.0      # the vise's rated force, not any actual capability
+
+
+def machine_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
+    """Door, vise and jaw forces (relative to the rated force), the
+    machine's seating measurement, readiness and machining progress."""
+    movable, fixed = snapshot.jaw_forces_n
+    out.add("machine.door_position_m", snapshot.door_position_m)
+    out.add("fixture.movable_jaw_n", movable)
+    out.add("fixture.fixed_jaw_n", fixed)
+    out.add("fixture.clamp_fraction", min(movable, fixed) / VISE_RATED_N)
+    out.add("fixture.seating_error_m", snapshot.seating_error_m)
+    out.add("fixture.seated", float(snapshot.seated))
+    out.add("machine.machined_s", snapshot.machined_s)
+    out.add("machine.robot_inside", float(snapshot.robot_in_machine))
+    out.categories["machine_state"] = snapshot.machine_state
+    out.categories["vise_state"] = snapshot.vise_state
+
+
 def extract(snapshot: ObservationSnapshot) -> FeatureVector:
     out = _Builder()
     robot_features(snapshot, out)
     workpiece_features(snapshot, out)
     contact_features(snapshot, out)
+    machine_features(snapshot, out)
     return out.build()
