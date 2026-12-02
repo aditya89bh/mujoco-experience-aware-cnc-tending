@@ -160,3 +160,37 @@ None of these changes was made in Phase 6.
   the protocol allows. It must never be selected on evaluation seeds.
 - **Independent population episodes** instead of reactive/explore twins
   on identical conditions.
+
+## Demonstrations (item 59)
+
+The demonstrations are real simulations. Videos are in `videos/`, which
+Git does not track. The decision traces and outcomes are in
+[`data/memory_demonstrations.json`](data/memory_demonstrations.json).
+Stores are the frozen `population-1` snapshot, plus demonstration stores
+built by `results/memory/demo` scripts. Two of those stores are clearly
+labelled **handcrafted fixture memories**: they reuse a real recorded F08
+snapshot with chosen actions and outcomes, and are not experimental
+data.
+
+| # | What it shows | Run | Result |
+| --- | --- | --- | --- |
+| 1 | Recording after a recovery | reactive-v1 with recording, F05 medium, billet, seed 0 | grasp retry recorded as verified and resumed (part held after); episode outcome recorded separately as manufacturing completed |
+| 2 | Retrieval of a relevant successful experience | structured-memory, population-1, F10 high, billet, seed 2001; `memory_retrieval_success.mp4` | after a measure and a failed reseat, memory recommends reseating (score 0.54 on support 3.5); verified, cycle completed. Same order as reactive: memory confirmed rather than changed it |
+| 3 | Avoiding an ineffective action through negative experience | F05 high, irregular, seed 2002; `memory_negative_reactive.mp4` / `memory_negative_structured.mp4` | reactive retries the hopeless grasp twice; memory, after one retry, finds well-supported similar failures and escalates: one action fewer, same safe stop |
+| 4 | Context-sensitive parameter choice | F08 high, billet, seed 0, *handcrafted fixture memory* favouring the 10 cm re-entry; `memory_adapt_reactive.mp4` / `memory_adapt_structured.mp4` | reactive re-enters 5 cm higher, memory 10 cm higher; both verified. Both then fail at extraction (the shared F08 gap), so the choice does not change the outcome |
+| 5 | Abstention when experience is insufficient | structured-memory, population-1, F05 high, irregular, **seed 0** | no compatible experience, then evidence below minimum support: memory keeps the reactive order every time |
+| 6 | Rejecting unsafe experience-derived proposals | structured-memory with a *handcrafted* store of 5 "successful" re-entries at 30 cm (outside the validated 5-10 cm), F08 high, billet, seed 0 | the out-of-range records never become evidence ("no compatible experience"): the decision and outcome equal the reactive run |
+
+Commands, run from the repository root, with `MUJOCO_GL=osmesa` where
+EGL is unavailable:
+
+```bash
+cnc-failures --scenario F05 --severity high --part irregular --seed 2002 --controller structured-memory --memory-store results/memory/population-1-frozen.sqlite --traces-out results/memory/demo/3_negative_traces.json --record videos/memory_negative_structured.mp4
+```
+
+```bash
+cnc-failures --scenario F10 --severity high --part billet --seed 2001 --controller structured-memory --memory-store results/memory/population-1-frozen.sqlite --record videos/memory_retrieval_success.mp4
+```
+
+Demos 3 and 2 re-run validation conditions for recording only; nothing
+was tuned on them.

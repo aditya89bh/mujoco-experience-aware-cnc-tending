@@ -91,3 +91,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **J** | | **CLI, documentation and release** |
 | 57 | | memory CLI (`cnc-memory`; memory controllers in `cnc-failures`) |
 | 58 | | experience-memory documentation |
+| 59 | | memory-aware demonstrations (6 real runs, 5 videos outside Git; two clearly labelled handcrafted fixture stores) |

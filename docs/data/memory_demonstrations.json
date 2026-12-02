@@ -1,0 +1,415 @@
+{
+ "2_retrieval": {
+  "traces": [
+   {
+    "adaptations": [],
+    "candidates": [
+     [
+      "exp-86118711e06faf2f574cb830",
+      0.889831
+     ],
+     [
+      "exp-d0a9339ba91714fd55476141",
+      0.889831
+     ],
+     [
+      "exp-e92ae5c0ac799282cb44bf84",
+      0.889831
+     ],
+     [
+      "exp-76a64dcc7bc9ed72558372df",
+      0.755799
+     ],
+     [
+      "exp-a0ec2b5804faaf6199a563c6",
+      0.755799
+     ]
+    ],
+    "confidence": "insufficient",
+    "executed": "reobserve(target=fixture)",
+    "fallback": "insufficient: evidence below support 2.0",
+    "outcome": "verified",
+    "proposed": [
+     "reobserve(target=fixture)",
+     "reseat(mode=open_vise)",
+     "escalate()"
+    ],
+    "reason": "evidence below support 2.0",
+    "stage": "seat_workpiece"
+   },
+   {
+    "adaptations": [],
+    "candidates": [
+     [
+      "exp-86118711e06faf2f574cb830",
+      0.889831
+     ],
+     [
+      "exp-d0a9339ba91714fd55476141",
+      0.889831
+     ],
+     [
+      "exp-76a64dcc7bc9ed72558372df",
+      0.755799
+     ],
+     [
+      "exp-a0ec2b5804faaf6199a563c6",
+      0.755799
+     ]
+    ],
+    "confidence": "insufficient",
+    "executed": "reseat(mode=open_vise)",
+    "fallback": "insufficient: evidence below support 2.0",
+    "outcome": "completed",
+    "proposed": [
+     "reseat(mode=open_vise)",
+     "escalate()"
+    ],
+    "reason": "evidence below support 2.0",
+    "stage": "seat_workpiece"
+   },
+   {
+    "adaptations": [],
+    "candidates": [
+     [
+      "exp-76a64dcc7bc9ed72558372df",
+      0.970818
+     ],
+     [
+      "exp-a0ec2b5804faaf6199a563c6",
+      0.970818
+     ],
+     [
+      "exp-86118711e06faf2f574cb830",
+      0.777855
+     ],
+     [
+      "exp-d0a9339ba91714fd55476141",
+      0.777855
+     ]
+    ],
+    "confidence": "recommend",
+    "executed": "reseat(mode=open_vise)",
+    "fallback": "",
+    "outcome": "verified",
+    "proposed": [
+     "reseat(mode=open_vise)",
+     "escalate()"
+    ],
+    "reason": "reseat(mode=open_vise): score 0.54 on support 3.50",
+    "stage": "seat_workpiece"
+   }
+  ]
+ },
+ "3_negative": {
+  "traces": [
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "retry_grasp()",
+    "fallback": "none: no compatible experience",
+    "outcome": "attempted",
+    "proposed": [
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "reason": "no compatible experience",
+    "stage": "acquire_workpiece"
+   },
+   {
+    "adaptations": [],
+    "candidates": [
+     [
+      "exp-949547ffc830e0e0ded4aff4",
+      0.62342
+     ],
+     [
+      "exp-cfc45d142736a805f8e784a7",
+      0.62342
+     ],
+     [
+      "exp-2e37c92e202391ae62ebc69f",
+      0.62342
+     ],
+     [
+      "exp-6a545be0b01e65cf475e3f65",
+      0.62342
+     ],
+     [
+      "exp-91baffb0cee02fa60b69ffe7",
+      0.553014
+     ],
+     [
+      "exp-ffb2d37d54051bc3fd9e3b70",
+      0.553014
+     ],
+     [
+      "exp-34fffd734104116e15f55602",
+      0.553014
+     ],
+     [
+      "exp-848f114194d324a77cb30dee",
+      0.553014
+     ],
+     [
+      "exp-7a864e2e245b95bd2e10dbbc",
+      0.535162
+     ],
+     [
+      "exp-b3e01b69f3aec921457cfd8e",
+      0.535162
+     ]
+    ],
+    "confidence": "discourage",
+    "executed": "escalate()",
+    "fallback": "",
+    "outcome": "verified (no_safe_trajectory)",
+    "proposed": [
+     "escalate()",
+     "retry_grasp()"
+    ],
+    "reason": "similar failures: retry_grasp()",
+    "stage": "acquire_workpiece"
+   }
+  ]
+ },
+ "4_adapt": {
+  "traces": [
+   {
+    "adaptations": [
+     "replan(mode=reroute): replan(mode=reroute,raise_m=0.05) -> replan(mode=reroute,raise_m=0.1)"
+    ],
+    "candidates": [
+     [
+      "exp-370225208b3b47d640a199ea",
+      1.0
+     ],
+     [
+      "exp-5c0840c0f90b4adbd4831145",
+      1.0
+     ],
+     [
+      "exp-62df230087c4704db2319d20",
+      1.0
+     ],
+     [
+      "exp-dc44e2ccfb4faf9de294b20b",
+      1.0
+     ],
+     [
+      "exp-edf54fd2f11951c53b4b02c2",
+      1.0
+     ],
+     [
+      "exp-f95b72b9102ce065601c4418",
+      1.0
+     ]
+    ],
+    "confidence": "recommend",
+    "executed": "replan(mode=reroute,raise_m=0.1)",
+    "fallback": "",
+    "outcome": "verified",
+    "proposed": [
+     "replan(mode=reroute,raise_m=0.1)",
+     "replan(mode=transport)",
+     "replan(mode=reroute,raise_m=0.05)",
+     "escalate()"
+    ],
+    "reason": "replan(mode=reroute,raise_m=0.1): score 0.80 on support 3.00",
+    "stage": "align_with_fixture"
+   },
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "escalate()",
+    "fallback": "only stopping is on offer",
+    "outcome": "verified (no_recovery_for_condition)",
+    "proposed": [
+     "escalate()"
+    ],
+    "reason": "only stopping is on offer",
+    "stage": "extract"
+   }
+  ]
+ },
+ "5_abstain": {
+  "traces": [
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "retry_grasp()",
+    "fallback": "none: no compatible experience",
+    "outcome": "attempted",
+    "proposed": [
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "reason": "no compatible experience",
+    "stage": "acquire_workpiece"
+   },
+   {
+    "adaptations": [],
+    "candidates": [
+     [
+      "exp-3d81964824dba7691576b7ee",
+      0.585835
+     ],
+     [
+      "exp-8c0363717ae21e59a4d23a59",
+      0.585835
+     ],
+     [
+      "exp-b90913bc80d621f31626ea24",
+      0.585834
+     ],
+     [
+      "exp-c9fa262162ecf77f2eae842b",
+      0.585834
+     ]
+    ],
+    "confidence": "insufficient",
+    "executed": "retry_grasp()",
+    "fallback": "insufficient: evidence below support 2.0",
+    "outcome": "attempted",
+    "proposed": [
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "reason": "evidence below support 2.0",
+    "stage": "acquire_workpiece"
+   },
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "escalate()",
+    "fallback": "only stopping is on offer",
+    "outcome": "verified (no_safe_trajectory)",
+    "proposed": [
+     "escalate()"
+    ],
+    "reason": "only stopping is on offer",
+    "stage": "acquire_workpiece"
+   }
+  ]
+ },
+ "6_unsafe": {
+  "traces": [
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "replan(mode=reroute,raise_m=0.05)",
+    "fallback": "none: no compatible experience",
+    "outcome": "verified",
+    "proposed": [
+     "replan(mode=reroute,raise_m=0.05)",
+     "replan(mode=reroute,raise_m=0.1)",
+     "replan(mode=transport)",
+     "escalate()"
+    ],
+    "reason": "no compatible experience",
+    "stage": "align_with_fixture"
+   },
+   {
+    "adaptations": [],
+    "candidates": [],
+    "confidence": "none",
+    "executed": "escalate()",
+    "fallback": "only stopping is on offer",
+    "outcome": "verified (no_recovery_for_condition)",
+    "proposed": [
+     "escalate()"
+    ],
+    "reason": "only stopping is on offer",
+    "stage": "extract"
+   }
+  ]
+ },
+ "outcomes": {
+  "2_retrieval": {
+   "cycle_time_s": 130.7519999998962,
+   "escalation": "",
+   "recovery_actions": 3,
+   "terminal_category": "completed",
+   "verdict": "recovered"
+  },
+  "3_negative_memory": {
+   "cycle_time_s": 13.438000000001157,
+   "escalation": "no_safe_trajectory",
+   "recovery_actions": 1,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  },
+  "3_negative_reactive": {
+   "cycle_time_s": 13.690000000001241,
+   "escalation": "no_safe_trajectory",
+   "recovery_actions": 2,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  },
+  "4_adapt_memory": {
+   "cycle_time_s": 85.28999999998263,
+   "escalation": "no_recovery_for_condition",
+   "recovery_actions": 1,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  },
+  "4_adapt_reactive": {
+   "cycle_time_s": 84.11599999998536,
+   "escalation": "no_recovery_for_condition",
+   "recovery_actions": 1,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  },
+  "5_abstain": {
+   "cycle_time_s": 12.300000000000777,
+   "escalation": "no_safe_trajectory",
+   "recovery_actions": 2,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  },
+  "6_unsafe": {
+   "cycle_time_s": 84.11599999998536,
+   "escalation": "no_recovery_for_condition",
+   "recovery_actions": 1,
+   "terminal_category": "safe_stop",
+   "verdict": "detected"
+  }
+ },
+ "stores": {
+  "1_recording": {
+   "episode": {
+    "cycle_time_s": 126.896,
+    "episode_id": "ep-demo-recording",
+    "escalation": "",
+    "level": "manufacturing_completed",
+    "recovery_attempts": 1,
+    "terminal_category": "completed"
+   },
+   "errors": [],
+   "experiences": [
+    {
+     "action": "retry_grasp()",
+     "after_part_control": "held",
+     "condition": "failed_acquisition",
+     "level": "verified",
+     "resumed": true,
+     "stage": "acquire_workpiece",
+     "symptoms": [
+      "part_pushed",
+      "tracking_error"
+     ]
+    }
+   ],
+   "written": 2
+  },
+  "fixture_source": {
+   "outcome": "verified",
+   "recorded_first_action": "replan(mode=reroute,raise_m=0.05)"
+  }
+ }
+}
