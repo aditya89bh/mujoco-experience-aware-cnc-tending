@@ -66,3 +66,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 35 | | contextual action-parameter adaptation (validated re-entry heights only; other parameters are not exposed by the shared primitives) |
 | 36 | | structured-memory fallback |
 | 37 | | structured-memory decision trace |
+| 38 | | structured-memory policy integration tests |
