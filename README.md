@@ -2,8 +2,8 @@
 
 Research foundation for Franka Panda CNC tending with persistent experience memory.
 The current executable is a **simulated Franka Panda CNC tending cell** with
-failure injection and a reactive, non-memory recovery controller. It is not yet
-evidence of memory-driven improvement. The cell contains the Menagerie Panda arm
+failure injection, a reactive recovery controller and two experience-memory
+recovery controllers. It is not yet evidence of memory-driven improvement. The cell contains the Menagerie Panda arm
 and parallel gripper, a table, input and output trays, a CNC enclosure, sliding
 door, vise with moving jaw, and one configurable free workpiece.
 
@@ -13,8 +13,9 @@ door, vise with moving jaw, and one configurable free workpiece.
 and adaptation in robotic CNC machine tending under variable manufacturing
 conditions? The planned comparison holds motion primitives and safety checks
 constant across fixed, reactive, structured-memory, and hybrid-memory
-controllers. The fixed and reactive controllers are built and benchmarked;
-no conclusion about memory is available yet.
+controllers. All four controllers are built; the fixed and reactive ones are
+benchmarked, and the memory controllers have passed engineering validation. No
+conclusion about memory is available yet: the definitive comparison is Phase 7.
 
 The long-term workflow is to identify and grasp stock, transport and seat it in
 the fixture, clamp and verify it, simulate a machining cycle, unload the part,
@@ -42,6 +43,10 @@ python3 -m venv .venv
 .venv/bin/cnc-failures --scenario F02 --severity high --seed 0 --controller reactive
 .venv/bin/cnc-failures --recovery-benchmark experiments/benchmark_recovery.json --workers 4 --out results/recovery_benchmark.jsonl
 .venv/bin/cnc-failures --analyse results/recovery_benchmark.jsonl
+.venv/bin/cnc-memory --populate experiments/memory_population.json --workers 4 --out results/memory/population-1.jsonl --store results/memory/population-1.sqlite
+.venv/bin/cnc-memory --inspect results/memory/population-1.sqlite
+.venv/bin/cnc-memory --snapshot results/memory/population-1.sqlite results/memory/population-1-frozen.sqlite
+.venv/bin/cnc-failures --scenario F08 --severity high --controller structured-memory --memory-store results/memory/population-1-frozen.sqlite
 MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
@@ -81,8 +86,8 @@ package. An adapter and its integration tests are planned for Phase 6.
 5. Safety architecture and reactive failure recovery: the frozen non-memory
    baseline (complete).
 6. Experience-memory port, upstream adapter, and structured and hybrid
-   memory policies (next).
-7. Four-controller paired evaluation.
+   memory policies (complete).
+7. Four-controller paired evaluation (next).
 8. Generalization studies and memory ablations.
 9. Research release.
 
@@ -169,8 +174,43 @@ See [recovery](docs/RECOVERY.md), the
 [recovery benchmark](docs/RECOVERY_BENCHMARK.md) and the
 [Phase 5 log](docs/PHASE5_LOG.md).
 
-The repository does **not** yet supply experience-memory integration or
-memory benchmarks.
+Phase 6 adds persistent experience memory (`cnc_tending.memory`).
+
+- **Memory package:** built on
+  [robot-experience-memory](https://github.com/aditya89bh/robot-experience-memory)
+  0.2.0, pinned to its tag commit. The package provides storage and tag
+  similarity; this repository adds the CNC experience schema, physical
+  features, retrieval, policies, safety integration and experiments.
+- **Recording:** every recovery attempt can be recorded, together with
+  the state before and after it, its verified outcome and its
+  provenance. Recording does not change what the robot does.
+- **Two controllers:**
+  - `structured-memory` uses physical similarity, hard compatibility
+    rules, outcome-aware ranking, negative evidence and explicit
+    abstention.
+  - `hybrid-memory` adds lexical and tag similarity behind a physical
+    floor.
+  - Both only reorder the reactive controller's proposals. They share
+    its action space, safety supervisor, budgets and success criteria,
+    and fall back to it whenever evidence is insufficient.
+- **Data partitions:** seeds are split into development, population,
+  validation and a reserved Phase 7 evaluation range.
+- **Population corpus:** 288 episodes, 363 experiences.
+- **Validation experiment:** a predeclared 170-episode engineering
+  experiment.
+  - Memory abstained in 93-95 % of decisions.
+  - It changed one decision in 40 paired conditions, ending a hopeless
+    grasp retry one attempt sooner.
+  - Completions and unsafe stops matched the reactive controller.
+  - This is a preliminary, mostly null result, explained by a thin
+    corpus and strict cross-seed similarity. It is not a comparison.
+
+See [memory](docs/MEMORY.md), [memory experiments](docs/MEMORY_EXPERIMENTS.md),
+[shared capabilities](docs/SHARED_CAPABILITIES.md) and the
+[Phase 6 log](docs/PHASE6_LOG.md).
+
+The repository does **not** yet supply the definitive four-controller
+comparison (Phase 7).
 
 ## License
 

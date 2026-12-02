@@ -89,6 +89,149 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 55 | `4a3a873` | memory-enabled physical recovery experiments (validation-1, paired) |
 | 56 | `77865ce` | memory lifecycle and reproducibility validation |
 | **J** | | **CLI, documentation and release** |
-| 57 | | memory CLI (`cnc-memory`; memory controllers in `cnc-failures`) |
-| 58 | | experience-memory documentation |
-| 59 | | memory-aware demonstrations (6 real runs, 5 videos outside Git; two clearly labelled handcrafted fixture stores) |
+| 57 | `a4bebcf` | memory CLI (`cnc-memory`; memory controllers in `cnc-failures`) |
+| 58 | `b561617` | experience-memory documentation |
+| 59 | `f1bbc55` | memory-aware demonstrations (6 real runs, 5 videos outside Git; two clearly labelled handcrafted fixture stores) |
+| 60 | release commit | README, plan, architecture, this log, frozen memory release `phase6-memory-v1`, regression and packaging validation |
+
+Items were committed in map order. Items 52-58 were written while the
+population and validation runs used the CPU, and were committed in
+order once their data existed. No item was consolidated, omitted or
+split.
+
+## Deviations, corrections and findings
+
+- **Baseline tag.** `reactive-baseline-v1` exists only locally at
+  `88a583c`. This session's git proxy refused tag pushes (HTTP 403).
+- **reactive-v2 not introduced (item 45).** Closing the F08 extraction
+  gap needs a classification rule, a candidate, a raised-exit primitive
+  and its dispatch, all inside the frozen package. The gap is identical
+  for every controller. The full reasoning is in
+  [SHARED_CAPABILITIES.md](SHARED_CAPABILITIES.md).
+- **Observation fields (items 08 and 16).** `Observation` gained the
+  part yaw, the configured part shape, the TCP yaw, the machine's own
+  seating error and the machining progress. These are measured values,
+  read only by memory. The reactive-v1 digest is unchanged.
+- **Injected object names.** Contact reports name the injected
+  geometry (`fault_obstacle` and others). Memory records replace these
+  names with `unknown_object`.
+- **Unsafe "successes" (item 49).** A record claiming success with an
+  unsafe after-state is never counted as a success.
+- **Preparatory steps (item 52).** The population diagnostics showed
+  that fixture measurement and stabilisation were always scored as
+  failures, because they never resume the task themselves. Memory would
+  have skipped measuring, and would have escalated instead of
+  stabilising a slipping billet whose regrasp then succeeds (4 of 6).
+  A preparatory step now succeeds when it is verified, or when the
+  recovery it enabled at the same stage of the same episode succeeds.
+  This is a correction of meaning, not tuning: no threshold or weight
+  was changed on any data.
+- **No tuning on validation results.** The 0.5 similarity threshold,
+  the physical scales and the fusion weights are unchanged since they
+  were declared.
+
+## Experiments
+
+These are engineering experiments, described in
+[MEMORY_EXPERIMENTS.md](MEMORY_EXPERIMENTS.md).
+
+- **population-1.**
+  - 288 episodes from `258c2f3`: reactive-v1 and bounded exploration on
+    seeds 1001-1003.
+  - 363 experiences: 195 verified, 81 completed, 36 attempted, 51
+    refused.
+  - 288 episode records, store fingerprint `d113f745…`.
+  - 9 of 21 context groups hold alternatives.
+- **validation-1.**
+  - 170 episodes from `12a9548`, on seeds 2001-2004, with frozen stores.
+  - Memory abstained in 93-95 % of decisions and made 0 incompatible
+    recommendations.
+  - It changed one of 40 paired decisions, ending a hopeless grasp retry
+    one attempt sooner with the same safe stop.
+  - Completions and unsafe stops were identical to reactive-v1.
+  - Retrieval latency: 1-2 ms median.
+
+## Phase 7 readiness
+
+- **Frozen controllers.**
+  - `reactive-v1`: recovery source digest pinned by
+    `tests/test_recovery_baseline_frozen.py`.
+  - `structured-memory-v1` and `hybrid-memory-v1`: memory source digest
+    and all component versions pinned by
+    `tests/test_memory_release_frozen.py`. The components are schema
+    `cnc-experience/1`, `features/1`, `physical-scales/1`, weights `v1`,
+    `text/1`, `lexical-tfidf/1` and `fusion/1`.
+- **Frozen memory dataset.** `population-1` (manifest
+  `docs/data/memory_population_manifest.json`, fingerprint `d113f745…`).
+  It is regenerated deterministically by
+  `cnc-memory --populate experiments/memory_population.json`, as checked
+  in `tests/test_memory_lifecycle.py`.
+- **Benchmark interfaces.**
+  - `analysis.memory_benchmark` runs declared matrices for any of the
+    four controllers, with per-set frozen stores, resumable checkpoints
+    and decision traces.
+  - `analysis.memory_report` reports paired outcomes and retrieval.
+- **Runner generalisations still needed.**
+  - The Phase 5 paired analysis (`analysis.recovery_benchmark.analyse`)
+    still pairs only `fixed` and `reactive`. Phase 7 needs pairwise
+    comparisons of each memory controller against reactive-v1, with
+    Wilson intervals and exact McNemar tests (`memory_report` already
+    does this for validation sets).
+  - It also needs a "fixed" controller in the memory runner.
+- **Remaining fairness concerns.**
+  - The F08 extraction gap affects all controllers equally.
+  - The memory controllers cannot add actions, so their possible
+    benefit is bounded by the reactive candidate set.
+  - A reactive-v2 with more candidates would need its own baseline
+    benchmark.
+- **Pilot estimates.**
+  - At validation-1 rates, memory changed 1 decision in 40 conditions
+    and no outcome. Detecting a completion difference of 5 percentage
+    points by exact McNemar needs on the order of hundreds of
+    *discordant* pairs.
+  - With so few discordant pairs, a 144-condition set like Phase 5's
+    would very likely show no difference. Phase 7 should report effect
+    sizes with exact intervals, and pre-declare that a null result is
+    expected unless the corpus changes.
+- **Suggested configurations.**
+  - The four controllers on the Phase 5 matrix shape, on evaluation
+    seeds 5001-5005 with all three parts, using the frozen population-1
+    store, read-only.
+  - Optionally a second, pre-declared population with independent
+    (non-twin) episodes and more exploration in the 9 alternative
+    groups, evaluated as a separate memory configuration.
+- **Statistical methods.**
+  - Paired exact McNemar per memory controller against reactive-v1.
+  - Wilson intervals for rates.
+  - Paired differences in recovery actions and cycle time.
+  - Unsafe terminations must not increase.
+  - No significance claims without the declared test.
+- **Engineering blockers.** None for running Phase 7. Optional:
+  reactive-v2 (F08), and a validation-partition selection of a
+  `v2` retrieval configuration (scales and threshold).
+
+## Release validation
+
+- **Tests:** 801 passed and 1 skipped, with 94 % line coverage (memory
+  package 79-100 % per module). This was the full suite including the
+  release freeze tests, on the release tree.
+- **Ruff and mypy (strict):** clean on 115 source files.
+- **Package:** the wheel declares the pinned dependencies (MuJoCo 4.0.1,
+  NumPy, pydantic 2.14.4, robot-experience-memory at `c476d5b`). It
+  installed with all dependencies into a fresh Python 3.11.18
+  environment. From outside the repository the installed tools ran
+  successfully:
+  - `cnc-memory --inspect`, which reproduced the population fingerprint;
+  - `cnc-memory --report`;
+  - `cnc-failures --list`;
+  - a full `hybrid-memory` episode, which made the same decision as on
+    Python 3.13.
+- **CI:** every Phase 6 milestone push that completed passed on Python
+  3.11 and 3.14, which confirms the external dependency installs on
+  3.14.
+- **Frozen baseline:** the `reactive-v1` digest is unchanged. The
+  recovery package is identical to `db95ea9` except for the controller
+  registry, which the digest excludes.
+- **Provenance:** every population experience is `partition:
+  population`; validation used seeds 2001-2004 only. No evaluation seed
+  (5000-5999) was used anywhere in Phase 6.

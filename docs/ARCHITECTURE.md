@@ -98,6 +98,23 @@ upstream scoring API before implementing new similarity; reuse its
 `RetrievalWeights` and scoring hooks where suitable. Pin a tested upstream commit
 or release and add contract tests before enabling memory controllers.
 
+### As built in Phase 6
+
+The plan above was checked against the package itself
+([assessment](MEMORY_PACKAGE_ASSESSMENT.md)):
+- **Reused:** its models, append-only stores (SQLite by default) and tag
+  similarity.
+- **Not used:** its `RetrievalEngine` and `RecoveryEngine`. They compare
+  only categorical fields, so physical similarity, compatibility,
+  ranking and the policies are implemented in `cnc_tending.memory`.
+
+The local port is `memory.contracts.MemoryPort`. The adapter is
+`memory.adapter.ExternalMemoryAdapter`, and the package is pinned to its
+`v0.2.0` commit. Memory policies implement the Phase 5 `RecoveryPolicy`
+interface and only reorder the reactive proposals.
+
+See [memory](MEMORY.md).
+
 ## Package layout evolution
 
 Keep code under `src/cnc_tending/` for import and wheel consistency. Add focused
