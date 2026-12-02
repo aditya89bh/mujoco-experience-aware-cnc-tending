@@ -1,0 +1,27 @@
+# Phase 6 development log
+
+Phase 6 adds persistent experience memory and memory-informed recovery
+policies in a 60-item commit map (milestones A-J), one commit per item.
+
+## Preflight (at `88a583c`)
+
+- **Repository:** local and remote HEAD were both `88a583c`, the
+  working tree was clean, and there were no concurrent remote changes.
+  The history held 157 commits.
+- **Phase 5 CI:** run 46832481038 succeeded on Python 3.11 and 3.14.
+- **Baseline:** the `reactive-v1` source digest test passes. `src/` is
+  identical to `db95ea9`, and `experiments/benchmark_recovery.json` was
+  last changed in `763b2f4`.
+- **Tag:** `reactive-baseline-v1` was created locally at `88a583c`.
+  Pushing it was refused by this session's git proxy (HTTP 403), so it
+  is not on the remote. It can be pushed from a machine with tag rights:
+  `git push origin reactive-baseline-v1`.
+- **Git identity:** repository-local Aditya identity, signing off. The
+  global configuration was not modified.
+
+## Commit map
+
+| # | Commit | Change |
+| --- | --- | --- |
+| **A** | | **Existing memory repository integration** |
+| 01 | | external memory package capability assessment |
