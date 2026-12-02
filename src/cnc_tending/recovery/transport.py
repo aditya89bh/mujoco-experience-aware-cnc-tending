@@ -215,16 +215,18 @@ def carry_rotation(cell: CncCell) -> np.ndarray:
 REORIENT_TOLERANCE_RAD = math.radians(2.0)
 
 
-def orient_for_carry(cell: CncCell) -> StageResult | None:
-    """Turn the wrist in place, carrying the part, to the carry orientation
-    (seat planning assumes the wrist already holds it). Commits the cell
-    to the matching seat orientation. None if no turn was needed."""
+def orient_for_carry(cell: CncCell, lift_m: float = 0.0) -> StageResult | None:
+    """Turn the wrist, carrying the part, to the carry orientation (seat
+    planning assumes the wrist already holds it), rising ``lift_m`` in the
+    same collision-checked move. Commits the cell to the matching seat
+    orientation. None if no turn was needed."""
     robot = cell.robot
     rotation = carry_rotation(cell)
     cell.expected_rotation = symmetric_seat_target(cell)
     if rotation_angle(robot.tcp_pose().rotation.T @ rotation) <= REORIENT_TOLERANCE_RAD:
         return None
-    return robot.move_to(Pose(robot.tcp_pose().position, rotation), "orient_for_carry")
+    goal = robot.tcp_pose().position + (0.0, 0.0, lift_m)
+    return robot.move_to(Pose(goal, rotation), "orient_for_carry")
 
 
 def replan_transport(cell: CncCell, stage: str) -> ActionResult:

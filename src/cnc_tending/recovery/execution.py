@@ -76,7 +76,9 @@ def _ready_to_carry(cell: CncCell, result: ActionResult) -> ActionResult:
     nominal stages plan the carry and the seat as they always do."""
     if not result.verified:
         return result
-    turn = orient_for_carry(cell)
+    # Turn the wrist while rising clear of the support, in one collision-
+    # checked move: turning near the tray could sweep the part through it.
+    turn = orient_for_carry(cell, lift_m=cell.robot.settings.approach_height_m)
     if turn is None or turn.ok:
         return result
     return ActionResult(result.action, result.stage, ActionStatus.COMPLETED,

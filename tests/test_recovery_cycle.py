@@ -87,3 +87,13 @@ def test_a_recovery_error_stops_the_cycle_safely() -> None:
     episode, _ = run_injected_cycle(c, "billet", 0, injector, Broken())
     assert not episode.success and "recovery error" in episode.reason
     assert terminal_verdict(c, episode).category == "safe_stop"
+
+
+def test_a_45_degree_yawed_billet_is_recovered_and_completed() -> None:
+    # Regression (recovery benchmark Run 1, found on the F02 high
+    # demonstration): turning the wrist to the carry orientation just above
+    # the tray swept the part into it and recovery escalated. The turn now
+    # rises clear of the tray in the same collision-checked move.
+    episode = _run(FailureId.F02, Severity.HIGH)
+    assert episode.success, episode.reason
+    assert episode.resumed_from == ["acquire_workpiece"]
