@@ -61,9 +61,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 31 | `a2da701` | retrieval confidence and abstention |
 | 32 | `f851488` | retrieval correctness and performance tests (adds a feature-caching experience index) |
 | **F** | | **Structured-memory recovery policy** |
-| 33 | | structured-memory policy (registered as `structured-memory`) |
-| 34 | | experience-to-action translation |
-| 35 | | contextual action-parameter adaptation (validated re-entry heights only; other parameters are not exposed by the shared primitives) |
-| 36 | | structured-memory fallback |
-| 37 | | structured-memory decision trace |
-| 38 | | structured-memory policy integration tests |
+| 33 | `45fd4c1` | structured-memory policy (registered as `structured-memory`) |
+| 34 | `9a5f795` | experience-to-action translation |
+| 35 | `f75d3c9` | contextual action-parameter adaptation (validated re-entry heights only; other parameters are not exposed by the shared primitives) |
+| 36 | `0f93081` | structured-memory fallback |
+| 37 | `8ac9372` | structured-memory decision trace |
+| 38 | `efabaed` | structured-memory policy integration tests |
+| **G** | | **Hybrid-memory recovery policy** |
+| 39 | | hybrid retrieval architecture (reuses the upstream tag score) |
