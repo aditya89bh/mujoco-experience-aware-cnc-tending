@@ -29,3 +29,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 03 | | simulator-independent memory port |
 | 04 | | external memory adapter |
 | 05 | | memory configuration |
+| 06 | | memory integration tests |
