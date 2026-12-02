@@ -36,6 +36,12 @@ RED = "0.85 0.10 0.08 1"
 
 Vec = tuple[float, float, float]
 
+# Surface finish per colour (rendering only): painted sheet metal is glossy,
+# steel is brushed and reflective, glass is clear with strong highlights.
+FINISH = {CABINET: "show_paint", CABINET_SHADE: "show_paint", TRIM: "show_satin",
+          STAINLESS: "show_metal", STEEL: "show_metal", GLASS: "show_glass",
+          BELLOWS: "show_satin", WARNING: "show_paint", RED: "show_paint"}
+
 
 def _geom(parent: ET.Element, name: str, kind: str, size: tuple[float, ...],
           pos: Vec, rgba: str, **extra: str) -> None:
@@ -43,6 +49,8 @@ def _geom(parent: ET.Element, name: str, kind: str, size: tuple[float, ...],
              "size": " ".join(f"{v:.4f}" for v in size),
              "pos": " ".join(f"{v:.4f}" for v in pos), "rgba": rgba,
              "contype": "0", "conaffinity": "0", "mass": "0", "group": "1"}
+    if rgba in FINISH:
+        attrs["material"] = FINISH[rgba]
     attrs.update(extra)
     ET.SubElement(parent, "geom", attrs)
 
@@ -72,11 +80,19 @@ def _workshop(root: ET.Element, world: ET.Element) -> None:
                                      "rgb2": "0.29 0.30 0.32"})
     ET.SubElement(asset, "material", {"name": "show_floor_mat",
                                       "texture": "show_floor_tex",
-                                      "texrepeat": "10 10", "reflectance": "0.06"})
+                                      "texrepeat": "10 10", "reflectance": "0.12",
+                                      "specular": "0.3", "shininess": "0.6"})
     ET.SubElement(asset, "texture", {"name": "show_sky", "type": "skybox",
                                      "builtin": "gradient", "width": "512",
                                      "height": "512", "rgb1": "0.55 0.58 0.62",
                                      "rgb2": "0.16 0.17 0.19"})
+    for name, spec in (("show_paint", ("0.55", "0.7", "0.04")),
+                       ("show_satin", ("0.25", "0.3", "0.0")),
+                       ("show_metal", ("0.9", "0.85", "0.18")),
+                       ("show_glass", ("1.0", "0.95", "0.12"))):
+        ET.SubElement(asset, "material", {"name": name, "specular": spec[0],
+                                          "shininess": spec[1],
+                                          "reflectance": spec[2]})
     ET.SubElement(asset, "material", {"name": "show_glow", "emission": "1"})
     ET.SubElement(asset, "material", {"name": "show_screen", "emission": "0.5"})
     floor = _find(root, "geom", "floor")
