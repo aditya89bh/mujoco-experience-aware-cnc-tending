@@ -75,8 +75,10 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 43 | `882b833` | hybrid-memory policy (registered as `hybrid-memory`) |
 | 44 | `d8fe35b` | hybrid retrieval and policy tests |
 | **H** | | **Safety, fairness and information leakage** |
-| 45 | | shared recovery-action capability audit; F08 extraction gap analysed; reactive-v2 not introduced (see SHARED_CAPABILITIES.md) |
-| 46 | | memory safety supervisor integration |
-| 47 | | ground-truth leakage prevention tests |
-| 48 | | training and evaluation isolation (seed partitions and provenance) |
-| 49 | | adversarial memory safety tests (a claimed success with an unsafe after-state no longer counts) |
+| 45 | `29f7297` | shared recovery-action capability audit; F08 extraction gap analysed; reactive-v2 not introduced (see SHARED_CAPABILITIES.md) |
+| 46 | `ade37b1` | memory safety supervisor integration |
+| 47 | `99215d8` | ground-truth leakage prevention tests |
+| 48 | `fe44bd0` | training and evaluation isolation (seed partitions and provenance) |
+| 49 | `795aed9` | adversarial memory safety tests (a claimed success with an unsafe after-state no longer counts) |
+| **I** | | **Memory-specific experiments** |
+| 50 | | memory population protocol (reactive-v1 plus bounded exploration, declared matrix) |

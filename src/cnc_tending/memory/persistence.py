@@ -76,6 +76,12 @@ class ExperienceSink:
         self._put(entries, report)
         return report
 
+    def write_entries(self, entries: Iterable[MemoryEntry]) -> WriteReport:
+        """Store already-serialised entries (e.g. from a worker process)."""
+        report = WriteReport()
+        self._put(entries, report)
+        return report
+
     def write_episode(self, recorder: EpisodeRecorder) -> WriteReport:
         """Store a finished episode: its experiences, then its outcome."""
         report = self.write(recorder.experiences, recorder.episode)
