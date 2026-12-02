@@ -78,10 +78,12 @@ class StructuredMemoryPolicy:
     def retrieve(self, context: RecoveryContext, offered: Sequence[Proposal]
                  ) -> tuple[RetrievalQuery, list[ScoredExperience], Assessment]:
         query = query_from_context(context, offered, self.index.normaliser)
-        scored = score_experiences(query, self.index, self.settings.min_similarity,
-                                   allow_cross_shape=self.settings.allow_cross_shape)
-        scored = scored[:self.settings.top_k]
+        scored = self.score(query)[:self.settings.top_k]
         return query, scored, assess(rank_actions(scored), self.settings.min_support)
+
+    def score(self, query: RetrievalQuery) -> list[ScoredExperience]:
+        return score_experiences(query, self.index, self.settings.min_similarity,
+                                 allow_cross_shape=self.settings.allow_cross_shape)
 
     def assess(self, context: RecoveryContext,
                offered: Sequence[Proposal]) -> Assessment:

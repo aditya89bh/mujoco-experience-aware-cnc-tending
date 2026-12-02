@@ -15,6 +15,7 @@ from dataclasses import replace
 from cnc_tending.memory.configuration import MemoryConfig
 from cnc_tending.memory.contracts import MemoryUnavailableError
 from cnc_tending.memory.experience import RecoveryExperience
+from cnc_tending.memory.hybrid_policy import HybridMemoryPolicy
 from cnc_tending.memory.persistence import load_valid
 from cnc_tending.memory.structured_policy import MemorySettings, StructuredMemoryPolicy
 
@@ -24,7 +25,13 @@ def settings_of(config: MemoryConfig) -> MemorySettings:
                           min_support=float(config.min_support), top_k=config.top_k)
 
 
-def build_structured_policy(config: MemoryConfig) -> StructuredMemoryPolicy:
+def build_policy(config: MemoryConfig) -> StructuredMemoryPolicy:
+    """The configured memory policy (structured or hybrid)."""
+    return build_structured_policy(config, hybrid=config.policy == "hybrid-memory")
+
+
+def build_structured_policy(config: MemoryConfig,
+                            hybrid: bool = False) -> StructuredMemoryPolicy:
     notes: list[str] = []
     experiences: list[RecoveryExperience] = []
     try:
@@ -37,6 +44,7 @@ def build_structured_policy(config: MemoryConfig) -> StructuredMemoryPolicy:
             notes.extend(f"skipped record: {p}" for p in problems)
     except MemoryUnavailableError as exc:
         notes.append(f"memory unavailable: {exc}")
-    policy = StructuredMemoryPolicy(experiences, settings_of(config))
+    policy = (HybridMemoryPolicy if hybrid else StructuredMemoryPolicy)(
+        experiences, settings_of(config))
     policy.notes.extend(notes)
     return policy

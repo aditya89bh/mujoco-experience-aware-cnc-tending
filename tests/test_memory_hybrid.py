@@ -98,3 +98,24 @@ def test_fusion_never_lets_text_override_physics() -> None:
     scored = scorer.score_experiences(query, index, min_similarity=0.0)
     assert [s.experience for s in scored] == [near]        # but is not admitted
     assert sum(FUSION_WEIGHTS_V1.values()) == 1.0
+
+
+def test_hybrid_policy_is_registered_and_traced(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from cnc_tending.memory.configuration import MemoryConfig
+    from cnc_tending.memory.hybrid_policy import HybridMemoryPolicy
+    from cnc_tending.memory.policies import build_policy
+    from cnc_tending.recovery.controller import controller
+    from cnc_tending.recovery.reactive import ReactivePolicy, variant
+
+    high = Proposal(A.REPLAN, "", {"mode": "reroute", "raise_m": 0.1})
+    policy = HybridMemoryPolicy([stored(high, index=i) for i in range(3)])
+    handler = controller("hybrid-memory", memory=policy)
+    assert handler is not None and handler.coordinator.policy is policy
+    proposals = policy.propose(context())
+    assert variant(proposals[0]) == variant(high)
+    assert sorted(map(variant, proposals)) == sorted(
+        map(variant, ReactivePolicy().propose(context())))
+    assert policy.decision_traces()[0]["confidence"] == "recommend"
+    built = build_policy(MemoryConfig(path=tmp_path / "none.sqlite",
+                                      policy="hybrid-memory"))
+    assert isinstance(built, HybridMemoryPolicy) and built.notes

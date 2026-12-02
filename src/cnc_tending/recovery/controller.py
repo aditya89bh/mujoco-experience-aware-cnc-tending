@@ -41,7 +41,7 @@ CONTROLLERS: dict[str, Callable[[], RecoveryPolicy]] = {
     "fixed": NoRecoveryPolicy, "reactive": ReactivePolicy}
 
 
-MEMORY_CONTROLLERS = ("structured-memory",)
+MEMORY_CONTROLLERS = ("structured-memory", "hybrid-memory")
 
 
 def controller(mode: str, budget: RecoveryBudget | None = None,
