@@ -46,3 +46,16 @@ def test_part_relative_to_gripper() -> None:
     assert abs(f.values["part.rel_tcp_z_m"] - (0.83 - 0.9)) < 1e-9
     assert f.categories["part_shape"] == "billet"
     assert f.categories["part_control"] == "held"
+
+
+def test_contact_and_grasp_features() -> None:
+    held = extract(snapshot(context()))
+    assert held.get("grasp.stability") == 1.0
+    assert held.get("grasp.left_contact") == 1.0
+    assert abs(held.values["grasp.width_error_m"]) < 1e-9
+    assert held.get("contact.depth_m") == 0.0001        # from the contact symptom
+    loose = extract(snapshot(context(obs=observation(finger_forces_n=(6.0, 0.0)))))
+    assert loose.get("grasp.right_contact") == 0.0
+    assert loose.get("grasp.stability") == 0.0
+    assert loose.get("grasp.width_error_m") is None
+    assert loose.get("grasp.slip_m") is None

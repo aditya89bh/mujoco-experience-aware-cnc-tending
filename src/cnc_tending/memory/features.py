@@ -112,8 +112,33 @@ def workpiece_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
     out.categories["part_supports"] = ",".join(sorted(snapshot.part_supports)) or "none"
 
 
+GRIPPER_FORCE_N = 20.0    # the validated gripper force
+
+
+def contact_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
+    """Finger contact and forces, opening, measured slip and push, and a
+    grasp-stability index (the weaker finger's force as a fraction of the
+    commanded force)."""
+    left, right = snapshot.finger_forces_n
+    out.add("grasp.left_contact", float(left > 0.0))
+    out.add("grasp.right_contact", float(right > 0.0))
+    out.add("grasp.left_force_n", left)
+    out.add("grasp.right_force_n", right)
+    out.add("grasp.separation_m", snapshot.finger_separation_m)
+    held = left > 0.0 and right > 0.0
+    narrow = min(snapshot.part_extents_m[0], snapshot.part_extents_m[1])
+    out.add("grasp.width_error_m",
+            snapshot.finger_separation_m - narrow if held else None)
+    out.add("grasp.stability", min(1.0, min(left, right) / GRIPPER_FORCE_N))
+    out.add("grasp.slip_m", _symptom_max(snapshot, "slip_m"))
+    out.add("grasp.pushed_m", _symptom_max(snapshot, "pushed_m"))
+    out.add("contact.robot_contacts", float(snapshot.robot_contacts))
+    out.add("contact.depth_m", _symptom_max(snapshot, "depth_m"))
+
+
 def extract(snapshot: ObservationSnapshot) -> FeatureVector:
     out = _Builder()
     robot_features(snapshot, out)
     workpiece_features(snapshot, out)
+    contact_features(snapshot, out)
     return out.build()
