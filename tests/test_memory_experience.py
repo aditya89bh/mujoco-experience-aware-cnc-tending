@@ -76,3 +76,20 @@ def test_executed_actions_need_an_after_snapshot() -> None:
     original = experience()
     with pytest.raises(SchemaError):
         replace(original, after=None)
+
+
+def test_episode_outcome_is_linked_not_merged() -> None:
+    from cnc_tending.memory.experience import link
+    from cnc_tending.memory.recording import EpisodeRecorder
+
+    recorder = EpisodeRecorder("ep-test", "reactive-v1", "cfg")
+    attempt = experience()
+    recorder.experiences.append(attempt)
+    record = recorder.finish("completed", 131.0)
+    assert record.outcome.recovery_attempts == 1
+    with pytest.raises(RuntimeError):
+        recorder.finish("unsafe_stop", 1.0)
+    views = link([attempt.to_entry(), record.to_entry()])
+    view = views["ep-test"]
+    assert view.attempts == (attempt,)                  # unchanged action result
+    assert view.outcome is not None and view.outcome.terminal_category == "completed"

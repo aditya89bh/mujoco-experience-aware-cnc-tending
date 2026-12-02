@@ -130,3 +130,28 @@ def _checked(payload: Mapping[str, Any],
     if missing:
         raise SchemaError(f"missing fields {missing}")
     return payload
+
+
+@dataclass(frozen=True)
+class EpisodeView:
+    """An episode's recorded attempts joined with its later outcome."""
+
+    episode_id: str
+    attempts: tuple[RecoveryExperience, ...]
+    outcome: EpisodeOutcome | None
+
+
+def link(entries: list[MemoryEntry]) -> dict[str, EpisodeView]:
+    attempts: dict[str, list[RecoveryExperience]] = {}
+    outcomes: dict[str, EpisodeOutcome] = {}
+    for entry in entries:
+        if entry.kind == ATTEMPT:
+            experience = RecoveryExperience.from_entry(entry)
+            attempts.setdefault(experience.identity.episode_id, []).append(experience)
+        elif entry.kind == EPISODE:
+            outcome = EpisodeRecord.from_entry(entry).outcome
+            outcomes[outcome.episode_id] = outcome
+    return {episode: EpisodeView(
+        episode, tuple(sorted(attempts.get(episode, []),
+                              key=lambda e: e.identity.attempt_index)),
+        outcomes.get(episode)) for episode in sorted(set(attempts) | set(outcomes))}

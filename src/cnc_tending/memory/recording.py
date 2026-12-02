@@ -20,9 +20,9 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 
 from cnc_tending.memory.action import represent
-from cnc_tending.memory.experience import RecoveryExperience
+from cnc_tending.memory.experience import EpisodeRecord, RecoveryExperience
 from cnc_tending.memory.identity import ExperienceIdentity
-from cnc_tending.memory.outcome import from_result, rejected
+from cnc_tending.memory.outcome import EpisodeOutcome, from_result, rejected
 from cnc_tending.memory.snapshot import after_action, snapshot
 from cnc_tending.recovery.budgets import RecoveryBudget
 from cnc_tending.recovery.context import RecoveryContext
@@ -70,6 +70,25 @@ class EpisodeRecorder:
     experiences: list[RecoveryExperience] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)
     attempts: int = 0
+    episode: EpisodeRecord | None = None
+
+    @property
+    def finished(self) -> bool:
+        return self.episode is not None
+
+    def finish(self, terminal_category: str, cycle_time_s: float) -> EpisodeRecord:
+        """Close the episode with its measured terminal verdict. The action
+        outcomes already recorded are not changed: the episode outcome is a
+        separate record linked by the episode identifier."""
+        if self.episode is not None:
+            raise RuntimeError("episode already finished")
+        escalations = [e.outcome.escalation for e in self.experiences
+                       if e.outcome.escalation]
+        executed = sum(e.after is not None for e in self.experiences)
+        self.episode = EpisodeRecord(EpisodeOutcome.from_terminal(
+            self.episode_id, terminal_category, executed, cycle_time_s,
+            escalations[-1] if escalations else ""), dict(self.provenance))
+        return self.episode
 
     def _identity(self, sim_time_s: float) -> ExperienceIdentity:
         identity = ExperienceIdentity.create(self.episode_id, self.attempts,
@@ -79,6 +98,8 @@ class EpisodeRecorder:
         return identity
 
     def capture(self, decisions: list[Decision], stage: str, cell: CncCell) -> None:
+        if self.finished:
+            raise RuntimeError("episode already finished")
         final = after_action(stage, observe(cell), safety_context(cell))
         for index, decision in enumerate(decisions):
             before = snapshot(decision.context)
