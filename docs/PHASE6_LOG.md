@@ -35,3 +35,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 08 | | pre-recovery observation snapshot (adds part yaw, part shape and TCP yaw to `Observation`) |
 | 09 | | recovery action representation |
 | 10 | | post-recovery observation snapshot and comparison |
+| 11 | | recovery experience outcome schema |
