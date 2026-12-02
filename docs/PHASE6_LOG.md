@@ -90,3 +90,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 56 | `77865ce` | memory lifecycle and reproducibility validation |
 | **J** | | **CLI, documentation and release** |
 | 57 | | memory CLI (`cnc-memory`; memory controllers in `cnc-failures`) |
+| 58 | | experience-memory documentation |
