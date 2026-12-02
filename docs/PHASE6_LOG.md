@@ -50,3 +50,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 21 | | successful experience recording |
 | 22 | | unsuccessful experience recording |
 | 23 | | persistent storage isolation |
+| 24 | | recording reliability and persistence tests |

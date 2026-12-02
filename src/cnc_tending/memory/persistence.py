@@ -15,11 +15,18 @@ from dataclasses import dataclass, field
 
 from cnc_tending.memory.contracts import (
     DuplicateEntryError,
+    EntryQuery,
     MemoryEntry,
     MemoryPort,
     MemoryStoreError,
 )
-from cnc_tending.memory.experience import EpisodeRecord, RecoveryExperience
+from cnc_tending.memory.experience import (
+    ATTEMPT,
+    EPISODE,
+    EpisodeRecord,
+    RecoveryExperience,
+    SchemaError,
+)
 from cnc_tending.memory.outcome import ActionLevel
 from cnc_tending.memory.recording import EpisodeRecorder
 
@@ -74,3 +81,23 @@ class ExperienceSink:
         report = self.write(recorder.experiences, recorder.episode)
         report.errors.extend(f"recording: {e}" for e in recorder.errors)
         return report
+
+
+def load_valid(port: MemoryPort) -> tuple[list[RecoveryExperience],
+                                          list[EpisodeRecord], list[str]]:
+    """Every readable experience and episode record; corrupted or
+    incompatible entries are reported and skipped, never used."""
+    experiences: list[RecoveryExperience] = []
+    episodes: list[EpisodeRecord] = []
+    problems: list[str] = []
+    for entry in port.retrieve(EntryQuery()):
+        try:
+            if entry.kind == ATTEMPT:
+                experiences.append(RecoveryExperience.from_entry(entry))
+            elif entry.kind == EPISODE:
+                episodes.append(EpisodeRecord.from_entry(entry))
+            else:
+                problems.append(f"{entry.entry_id}: unknown kind {entry.kind!r}")
+        except (SchemaError, KeyError, TypeError, ValueError) as exc:
+            problems.append(f"{entry.entry_id}: {exc}")
+    return experiences, episodes, problems
