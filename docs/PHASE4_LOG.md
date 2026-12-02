@@ -1,7 +1,7 @@
 # Phase 4 development log
 
 Phase 4 builds the failure injection framework in a 50-item commit map
-(milestones A-J), one commit per item. Seven extra fix commits record
+(milestones A-J), one commit per item. Six extra fix commits record
 problems found along the way; they are marked "extra". Validation ran
 targeted tests on every commit and the full suite at every pushed
 milestone boundary.

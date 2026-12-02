@@ -1,9 +1,11 @@
 # Phase 5 development log
 
 Phase 5 builds a reactive, observation-driven recovery controller in a
-50-item commit map (milestones A-J). Items 1-41 (milestones A-H) are done,
-one commit each, with targeted tests per commit and full validation at
-the pushed integration gates.
+50-item commit map (milestones A-J), one commit per item. All 50 items
+are complete. Two extra commits are marked "extra": a progress log and
+one fix found by the benchmark. Every commit ran targeted tests, ruff
+and mypy. The full suite ran at the pushed integration gates and at
+release.
 
 | # | Commit | Change |
 | --- | --- | --- |
@@ -56,6 +58,23 @@ the pushed integration gates.
 | 39 | `de97c5d` | repeated-failure detection within an episode |
 | 40 | `f5bb10e` | explicit escalation policy with recorded reasons |
 | 41 | `8360619` | verified episode termination for every outcome |
+| extra | `4f0e103` | progress log through milestone H |
+| **I** | | **Comparative evaluation** |
+| 42 | `4021149` | selectable fixed and reactive controllers |
+| 43 | `eabc87d` | corrected evaluation metrics for recovery |
+| 44 | `763b2f4` | pre-declared paired recovery benchmark matrix |
+| 45 | `79d89d1` | checkpointed paired benchmark runner |
+| 46 | `eaf15c3` | recovery effectiveness analysis with uncertainty |
+| 47 | `f73f641` | benchmark execution: Run 1 results (600 episodes) |
+| **J** | | **Tooling, documentation and release** |
+| 48 | `710065b` | recovery CLI with controller selection and timelines |
+| extra | `db95ea9` | fix: turn the wrist for the carry while rising clear of the tray (defect found while Run 1 was running) |
+| 49 | `991e842` | recovery documentation, post-remediation Run 2, demonstrations |
+| 50 | release commit | README and roadmap, this log, Phase 4 log correction, frozen baseline `reactive-v1`, regression and packaging validation |
+
+Item 48 was committed before item 47 because the benchmark took hours
+to run; the CLI work proceeded meanwhile against the frozen Run 1 code
+export.
 
 ## Results so far (development seed 0, billet)
 
@@ -78,7 +97,33 @@ the pushed integration gates.
 | F16 machining hold | 3 s resumed for the missing machining time only; persistent hold escalates |
 
 These are development results that informed the design. The evaluation
-in milestone I uses separate, pre-declared seeds.
+in milestone I uses separate, pre-declared seeds. Two of these
+development claims did not hold over the full episode:
+- **F06:** the regrasped part completes the cycle, but the drop still
+  makes the episode unsafe.
+- **F08:** the obstacle also blocks extraction.
+Both are explained under Benchmark results.
+
+## Benchmark results
+
+[Recovery benchmark](RECOVERY_BENCHMARK.md): 600 paired episodes per run.
+Each set has 144 injected episodes and 6 controls per controller.
+
+| | Fixed | Reactive Run 1 (`79d89d1`) | Reactive Run 2 (`db95ea9`) |
+| --- | --- | --- | --- |
+| Historical set completed | 60/144 | 89/144 | 92/144 |
+| Fresh seeds completed | 62/144 | 79/144 | 80/144 |
+| Unsafe terminations (A / B) | 7 / 10 | 7 / 8 | 7 / 8 |
+| False alarms | 0 | 0 | 0 |
+
+- **Paired outcomes:** no pair was completed by the fixed controller and
+  lost by the reactive one. In Run 2 the exact McNemar test gives
+  p = 4.7e-10 (A) and p = 7.6e-6 (B).
+- **Run 1 to Run 2:** exactly the four F02-high billet episodes changed,
+  from safe stop to completed.
+- **Fixed-controller records** were reused in Run 2 after 8 sampled
+  episodes reproduced identically.
+
 
 ## Findings and corrections
 
@@ -100,12 +145,56 @@ in milestone I uses separate, pre-declared seeds.
   results stay as recorded.
 - **Kinematic limitation:** a billet grasped across its other face pair
   cannot be loaded; candidate ordering prefers the smallest grasp turn.
+- **Carry after a turned grasp (fixed in `db95ea9`):** the wrist turned
+  for the carry just above the tray and swept the part through it.
+  Reproduced on development seed 0 while Run 1 was running. Run 1 was
+  kept as it was; Run 2 measures the fixed controller.
+- **Irregular part, turned grasp (open):** the grasp width does not
+  match the expected projection, so F02 escalates on seeds 302 and 303.
+  It was found on fresh seeds, so it was not tuned.
+- **Extraction past a persistent obstacle (open):** F08 high recovers the
+  entry, but the obstacle blocks extraction, which has no re-route.
+- **Drop rule kept:** three F06 medium episodes regrasp a fallen part and
+  complete the cycle, but count as unsafe under the Phase 3 rule. The
+  rule was not relaxed after the results.
+- **Phase 4 log correction:** it recorded seven extra commits; there
+  are six.
 
-## Continuation point
+## Release validation
 
-Next: milestone I (item 42 controller selection, then the corrected
-metrics, the pre-declared paired matrix, its runner, analysis and
-execution), then milestone J (CLI, documentation, demonstrations,
-release). The reactive controller is selected with
-`recovery.controller.controller("reactive")`; the fixed controller is
-no recovery handler at all.
+- **Full suite:** 632 passed and 1 skipped with 93 % line coverage (src/ identical to the release), plus the 4 frozen-baseline tests. Ruff and mypy
+  are clean.
+- **Package:** the wheel built and installed with its dependencies into
+  a fresh environment.
+- **Installed `cnc-failures`:** run from outside the repository. It
+  listed scenarios, ran F02 high with the reactive controller (recovered,
+  cycle completed) and analysed the Run 2 data.
+- **CI:** runs the same checks on Python 3.11 and 3.14.
+
+## Phase 6 readiness
+
+- **Baseline:** frozen as `reactive-v1` ([recovery](RECOVERY.md#frozen-baseline)).
+  Its code, budgets and parameters are pinned by
+  `tests/test_recovery_baseline_frozen.py`.
+- **Extension points:** the `RecoveryPolicy` Protocol and the controller
+  registry are where a memory policy plugs in. It gets the same context
+  (observations, symptoms, safety context, episode history, remaining
+  budget), the same primitives, safety gate, budgets and terminal
+  verdict. Only action selection differs.
+- **Benchmark tooling:** the matrix and the checkpointed runner already
+  take any list of controllers. The analysis still pairs exactly two
+  named controllers (`fixed` and `reactive`). Phase 7 must generalise it
+  to paired comparisons against `reactive-v1`. For leakage control,
+  memory must be built only from development or training episodes,
+  never from the benchmark seeds.
+- **Where memory could plausibly help:**
+  - F02 on the irregular part;
+  - F08 extraction past a known obstacle;
+  - F04 and F12 seating;
+  - persistent faults, where the reactive controller retries before
+    escalating, so memory could escalate sooner.
+- **Where memory should not change outcomes:** debris (F09), a weak
+  clamp (F11), a door block (F13) and heavy loads (F06/F14 high) are
+  physically unrecoverable with these primitives.
+- **Not yet in place:** the simulator-independent memory port, the
+  upstream adapter and its contract tests (Phase 6 scope).

@@ -205,6 +205,29 @@ MUJOCO_GL=egl cnc-failures --scenario F02 --severity high --seed 0 --controller 
 
 Only the first three are successful recoveries.
 
+## Frozen baseline
+
+The reactive controller is frozen as baseline **reactive-v1**. Phases
+6-7 must compare against this version.
+
+| | |
+| --- | --- |
+| Recovery code | commit `db95ea9`. `src/` is unchanged from there to the Phase 5 release. |
+| Benchmark matrix | `experiments/benchmark_recovery.json`, declared in `763b2f4` |
+| Budget | 8 attempts, 5 per stage, 3 per action type, 6 planning actions, 300 s |
+| Policy parameters | repeat limits: grasp retry and reseat 2, others 1; re-entry raises 5 and 10 cm; 0.5 s terminal settle |
+| Recorded result | Run 2, [recovery benchmark](RECOVERY_BENCHMARK.md) |
+| Selection | `recovery.controller.controller("reactive")`, or `--controller reactive` on the command line |
+
+`tests/test_recovery_baseline_frozen.py` pins these parameters and a
+SHA-256 digest of the recovery package's source. The digest excludes
+the controller registry and `__init__.py`, so new controllers can be
+registered beside the baseline. A change to the baseline therefore
+fails the test suite until it is re-benchmarked and recorded as a new
+version. Memory controllers must reuse the same physical primitives,
+safety gates, budgets and evaluation, and differ only in how they choose
+recovery actions.
+
 ## Known limitations
 
 - **Observations:** part and fixture poses are exact simulator state (no

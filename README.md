@@ -1,10 +1,11 @@
 # Experience-aware CNC tending in MuJoCo
 
 Research foundation for Franka Panda CNC tending with persistent experience memory.
-The current executable is a **headless Franka workcell prototype**, not a tending
-robot or evidence of memory-driven improvement. It contains the Menagerie Panda
-arm and parallel gripper, a table, input and output trays, a CNC enclosure,
-sliding door, vise with moving jaw, and one configurable free workpiece.
+The current executable is a **simulated Franka Panda CNC tending cell** with
+failure injection and a reactive, non-memory recovery controller. It is not yet
+evidence of memory-driven improvement. The cell contains the Menagerie Panda arm
+and parallel gripper, a table, input and output trays, a CNC enclosure, sliding
+door, vise with moving jaw, and one configurable free workpiece.
 
 ## Research goal
 
@@ -12,7 +13,8 @@ sliding door, vise with moving jaw, and one configurable free workpiece.
 and adaptation in robotic CNC machine tending under variable manufacturing
 conditions? The planned comparison holds motion primitives and safety checks
 constant across fixed, reactive, structured-memory, and hybrid-memory
-controllers. No experimental conclusion is available yet.
+controllers. The fixed and reactive controllers are built and benchmarked;
+no conclusion about memory is available yet.
 
 The long-term workflow is to identify and grasp stock, transport and seat it in
 the fixture, clamp and verify it, simulate a machining cycle, unload the part,
@@ -37,6 +39,9 @@ python3 -m venv .venv
 .venv/bin/cnc-failures --list
 .venv/bin/cnc-failures --scenario F06 --severity high --part billet --seed 0
 .venv/bin/cnc-failures --benchmark experiments/benchmark_failures.json --workers 4 --out results/failure_benchmark.json
+.venv/bin/cnc-failures --scenario F02 --severity high --seed 0 --controller reactive
+.venv/bin/cnc-failures --recovery-benchmark experiments/benchmark_recovery.json --workers 4 --out results/recovery_benchmark.jsonl
+.venv/bin/cnc-failures --analyse results/recovery_benchmark.jsonl
 MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
@@ -45,9 +50,10 @@ MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_
 
 The CLI prints JSON with simulation time, model counts, seed, engine version, and
 workpiece position. Three example configurations are in `experiments/`.
-The command runs headlessly and does not claim to execute manufacturing stages.
-The automated suite covers configuration, model composition, contact physics,
-fixture state, gripper holding, and reset consistency.
+`cnc-workcell` only steps the scene; `cnc-tend` runs the full tending
+cycle and `cnc-failures` injects failures, optionally with recovery. The
+automated suite covers the physics and model, manipulation, the tending cycle,
+every failure scenario, recovery safety and the benchmark tooling.
 
 ## Design
 
@@ -64,6 +70,7 @@ robot base, timestep, solver, and seeded spawn variation are configurable.
 
 The repository intentionally does not copy the external experience-memory
 package. An adapter and its integration tests are planned for Phase 6.
+[Recovery](docs/RECOVERY.md) describes the reactive recovery architecture.
 
 ## Roadmap
 
@@ -71,8 +78,13 @@ package. An adapter and its integration tests are planned for Phase 6.
 2. Pinned Franka Panda model and configurable workcell (complete).
 3. Nominal tending cycle and motion primitives (complete).
 4. Systematic failure injection, detection and evaluation (complete).
-5. Recovery, memory adapter, four-controller comparison, generalization
-   studies, and research release (Phases 5-8).
+5. Safety architecture and reactive failure recovery: the frozen non-memory
+   baseline (complete).
+6. Experience-memory port, upstream adapter, and structured and hybrid
+   memory policies (next).
+7. Four-controller paired evaluation.
+8. Generalization studies and memory ablations.
+9. Research release.
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
@@ -132,8 +144,33 @@ Phase 4 adds a failure injection framework (`cnc_tending.failures`).
   [failure injection](docs/FAILURE_INJECTION.md) and
   [failure benchmark](docs/FAILURE_BENCHMARK.md)).
 
-The repository does **not** yet supply recovery, experience-memory
-integration, or memory benchmarks.
+Phase 5 adds reactive failure recovery (`cnc_tending.recovery`).
+
+- **Controller:** classifies the failure from observations only, then
+  proposes bounded physical recovery actions (grasp retry, stabilise and
+  regrasp, raised re-entry, reseat, clamp and door retries, waiting,
+  machining resume).
+- **Safety:** every action passes an independent safety gate, budgets and
+  repetition limits. The controller escalates to a verified safe stop with
+  a recorded reason, and every episode ends with a measured terminal
+  verdict.
+- **Benchmark:** a pre-declared paired benchmark of 600 episodes. In the
+  post-remediation run, the reactive controller completes manufacturing in
+  92/144 historical and 80/144 fresh-seed episodes, against 60 and 62 for
+  the fixed controller. It never loses a pair the fixed controller wins
+  (exact McNemar p < 1e-5) and does not increase unsafe terminations
+  (7 vs 7, 8 vs 10).
+- **Run 1:** recorded before one carry fix; it gave 89 and 79 and is
+  preserved.
+- **Baseline:** the controller is frozen as baseline `reactive-v1` for the
+  memory phases.
+
+See [recovery](docs/RECOVERY.md), the
+[recovery benchmark](docs/RECOVERY_BENCHMARK.md) and the
+[Phase 5 log](docs/PHASE5_LOG.md).
+
+The repository does **not** yet supply experience-memory integration or
+memory benchmarks.
 
 ## License
 
