@@ -37,3 +37,26 @@ def test_snapshot_from_a_real_cell_has_no_labels() -> None:
     for label in ("F02", "severity", "inject", "high"):
         assert label not in text
     injector.finish()
+
+
+def test_compare_before_and_after() -> None:
+    from dataclasses import replace
+
+    from memory_helpers import observation, safety
+
+    from cnc_tending.memory.snapshot import after_action, compare
+    from cnc_tending.recovery.safety import PartControl
+
+    before = snapshot(context(obs=observation(part_yaw_rad=3.1)))
+    obs = observation(part_position_m=(0.42, -0.1, 0.80), part_yaw_rad=-3.1,
+                      part_supports=("input_tray",), finger_forces_n=(0.0, 0.0))
+    after = after_action("align_with_fixture", obs,
+                         safety(obs, part_control=PartControl.SUPPORTED))
+    change = compare(before, after)
+    assert abs(change.part_moved_m - 0.03) < 1e-9
+    assert abs(change.part_turned_rad - (2 * 3.141592653589793 - 6.2)) < 1e-5  # wraps
+    assert change.supports_gained == ("input_tray",)
+    assert change.part_control == ("held", "supported")
+    assert change.grip_force_change_n == -20.0
+    assert after.symptoms == () and after.failure_reason == ""
+    assert replace(after, stage="x").stage == "x"

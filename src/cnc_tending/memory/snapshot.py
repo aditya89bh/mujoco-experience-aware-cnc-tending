@@ -11,12 +11,14 @@ scenario.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
 from cnc_tending.recovery.context import RecoveryContext
+from cnc_tending.recovery.safety import SafetyContext
 from cnc_tending.tending.observations import Observation
 
 _INJECTED_NAME = re.compile(r"fault_[a-z_]+")
@@ -119,4 +121,49 @@ def snapshot(context: RecoveryContext) -> ObservationSnapshot:
         door_position_m=obs.door_position_m,
         machine_state=obs.machine_state,
         robot_in_machine=False if safety is None else bool(safety.robot_in_machine),
+    )
+
+
+def after_action(stage: str, observation: Observation,
+                 safety: SafetyContext) -> ObservationSnapshot:
+    """The controller-visible state once a recovery action has finished."""
+    return snapshot(RecoveryContext(stage, "", (), observation, (), 0, 0.0, safety))
+
+
+def _wrap(angle: float) -> float:
+    return math.atan2(math.sin(angle), math.cos(angle))
+
+
+@dataclass(frozen=True)
+class StateChange:
+    """What a recovery action measurably changed."""
+
+    part_moved_m: float
+    part_turned_rad: float
+    tcp_moved_m: float
+    grip_force_change_n: float
+    supports_gained: tuple[str, ...]
+    supports_lost: tuple[str, ...]
+    part_control: tuple[str, str]
+    seated: tuple[bool, bool]
+    machine_state: tuple[str, str]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def compare(before: ObservationSnapshot, after: ObservationSnapshot) -> StateChange:
+    return StateChange(
+        part_moved_m=round(math.dist(before.part_position_m, after.part_position_m), 6),
+        part_turned_rad=round(_wrap(after.part_yaw_rad - before.part_yaw_rad), 6),
+        tcp_moved_m=round(math.dist(before.tcp_position_m, after.tcp_position_m), 6),
+        grip_force_change_n=round(min(after.finger_forces_n)
+                                  - min(before.finger_forces_n), 3),
+        supports_gained=tuple(sorted(set(after.part_supports)
+                                     - set(before.part_supports))),
+        supports_lost=tuple(sorted(set(before.part_supports)
+                                   - set(after.part_supports))),
+        part_control=(before.part_control, after.part_control),
+        seated=(before.seated, after.seated),
+        machine_state=(before.machine_state, after.machine_state),
     )
