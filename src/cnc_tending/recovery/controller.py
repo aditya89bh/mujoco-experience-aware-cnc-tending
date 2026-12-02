@@ -55,5 +55,9 @@ def controller(mode: str, budget: RecoveryBudget | None = None,
     if mode in MEMORY_CONTROLLERS:
         if memory is None or memory.name != mode:
             raise ValueError(f"{mode} needs its memory policy")
-        return RecoveryController(memory, budget)
+        handler = RecoveryController(memory, budget)
+        bind = getattr(memory, "bind", None)
+        if callable(bind):
+            bind(handler.coordinator)     # lets the policy trace what happened
+        return handler
     return RecoveryController(CONTROLLERS[mode](), budget)

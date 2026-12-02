@@ -84,3 +84,34 @@ def test_fallback_is_reactive_and_recorded(tmp_path) -> None:  # type: ignore[no
     thin = StructuredMemoryPolicy([stored(HIGH, index=1)])
     assert variants(thin.propose(context())) == variants(reactive)
     assert thin.fallbacks[0].startswith("insufficient")
+
+
+def test_decision_trace_is_complete_and_reproducible() -> None:
+    import json
+
+    from cnc_tending.recovery.execution import RecoveryEvent
+    from cnc_tending.recovery.results import ActionResult, ActionStatus
+
+    memory = [stored(HIGH, index=i) for i in range(3)]
+
+    def traced() -> list[dict[str, object]]:
+        policy = StructuredMemoryPolicy(memory)
+        handler = controller("structured-memory", memory=policy)
+        assert handler is not None
+        proposed = list(policy.propose(context()))
+        events = handler.coordinator.events
+        events.append(RecoveryEvent("align_with_fixture", proposed[0],
+                                    ("robot touches the world",)))
+        done = ActionResult(proposed[1].action, "align_with_fixture",
+                            ActionStatus.VERIFIED, "ok", start_s=1.0, end_s=2.0,
+                            resume_stage="seat_workpiece")
+        events.append(RecoveryEvent("align_with_fixture", proposed[1], result=done))
+        return policy.decision_traces()
+
+    trace = traced()[0]
+    assert trace["confidence"] == "recommend" and trace["fallback"] == ""
+    assert len(trace["candidates"]) == 3                       # type: ignore[arg-type]
+    assert trace["proposed"][0] == variant(HIGH)               # type: ignore[index]
+    assert trace["refused"] == [[variant(HIGH), ["robot touches the world"]]]
+    assert trace["executed"] and trace["outcome"] == "verified"
+    assert json.dumps(traced()) == json.dumps(traced())
