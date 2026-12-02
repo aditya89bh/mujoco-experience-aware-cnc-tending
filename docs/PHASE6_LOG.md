@@ -59,3 +59,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 29 | | outcome-aware retrieval ranking |
 | 30 | | negative experience handling |
 | 31 | | retrieval confidence and abstention |
+| 32 | | retrieval correctness and performance tests (adds a feature-caching experience index) |

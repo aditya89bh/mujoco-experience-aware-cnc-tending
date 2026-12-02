@@ -24,7 +24,7 @@ from cnc_tending.memory.action import ActionRepresentation
 from cnc_tending.memory.compatibility import compatibility
 from cnc_tending.memory.experience import RecoveryExperience
 from cnc_tending.memory.features import extract
-from cnc_tending.memory.normalization import Normaliser, physical
+from cnc_tending.memory.normalization import NormalisedVector, Normaliser, physical
 from cnc_tending.memory.retrieval import RetrievalQuery
 from cnc_tending.memory.similarity import (
     categorical_similarity,
@@ -64,18 +64,40 @@ class ActionEvidence:
         return (self.successes + 1.0) / (self.support + 2.0)
 
 
-def score_experiences(query: RetrievalQuery, experiences: Iterable[RecoveryExperience],
+class ExperienceIndex:
+    """Loaded experiences with their normalised features computed once."""
+
+    def __init__(self, experiences: Iterable[RecoveryExperience],
+                 normaliser: Normaliser | None = None) -> None:
+        self.normaliser = normaliser or physical()
+        self.experiences = tuple(experiences)
+        self._vectors = {e.identity.experience_id: self.normaliser.normalise(
+            extract(e.before)) for e in self.experiences}
+
+    def vector(self, experience: RecoveryExperience) -> NormalisedVector:
+        key = experience.identity.experience_id
+        if key not in self._vectors:
+            self._vectors[key] = self.normaliser.normalise(extract(experience.before))
+        return self._vectors[key]
+
+    def __len__(self) -> int:
+        return len(self.experiences)
+
+
+def score_experiences(query: RetrievalQuery,
+                      experiences: Iterable[RecoveryExperience] | ExperienceIndex,
                       min_similarity: float, normaliser: Normaliser | None = None,
                       allow_cross_shape: bool = False) -> list[ScoredExperience]:
-    norm = normaliser or physical()
+    index = experiences if isinstance(experiences, ExperienceIndex) else (
+        ExperienceIndex(experiences, normaliser))
     scored = []
     supports = ",".join(sorted(query.snapshot.part_supports)) or "none"
-    for experience in experiences:
+    for experience in index.experiences:
         if not compatibility(query, experience, allow_cross_shape).ok:
             continue
         before = experience.before
-        phys = physical_similarity(query.normalised,
-                                   norm.normalise(extract(before))).similarity
+        phys = physical_similarity(query.normalised, index.vector(experience)
+                                   ).similarity
         cat = categorical_similarity(
             query.symptom_kinds, supports, query.vise_state, query.candidate_variants,
             before.symptom_kinds, ",".join(sorted(before.part_supports)) or "none",
