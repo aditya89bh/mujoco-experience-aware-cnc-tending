@@ -93,7 +93,7 @@ the gain in completion is not paid for in safety.
 | F05 push at grasp | 2 | 9 | 3 | 5 | 9 recovered; 4 escalated (no safe trajectory) |
 | F06 transport load | 3 | 5 | 4 | 4 | 2 recovered; drops at medium and high load |
 | F07 sensor noise | 9 | 9 | 9 | 9 | tolerated |
-| F08 obstacle | 6 | 6 | 6 | 6 | 6 escalated (no recovery for the condition) |
+| F08 obstacle | 6 | 6 | 6 | 6 | entry recovered, then 6 escalated: obstacle blocks the exit |
 | F09 debris | 0 | 0 | 0 | 0 | escalated: recovery cannot clear debris |
 | F10 twist | 6 | 9 | 7 | 8 | 4 recovered by reseating |
 | F11 weak clamp | 0 | 0 | 0 | 0 | escalated: insufficient clamp force |
@@ -122,15 +122,68 @@ billet 29 vs 18 of 48, cylinder 22 vs 19 of 42, irregular 28 vs 25 of 54.
   verified and the controller escalates. This was found on fresh
   seeds. It is recorded as a limitation rather than tuned against those
   seeds.
-- **F08 obstacle.** The raised re-entry recovered the development case.
-  In the benchmark, the obstacles that defeated the fixed cycle were
-  classified with no applicable recovery, and the controller escalated.
+- **F08 obstacle (not fixed; frozen-baseline limitation).** In all six
+  high-severity episodes the raised re-entry recovers the loading. The
+  obstacle is persistent, though, and blocks the part on its way *out*
+  during extraction. Extraction has no re-route and no resume
+  checkpoint, so the controller escalates safely
+  (`no_recovery_for_condition`). An earlier draft of this section said
+  the obstacle was not recovered at all. The episode timelines show
+  that the entry was recovered and the exit was not.
 - **F06 / F14 heavy loads.** The part leaves the gripper before any
   recovery can act. The controller escalates (part lost) and the
   terminal check records the drop.
+- **A drop is never forgiven.** By the Phase 3 rule, a part dropped at
+  any point makes the episode unsuccessful and unsafe. In three F06
+  medium episodes (A 201 and 203, B 301) the part fell onto the input
+  tray. The reactive controller picked it up again and completed the
+  whole cycle, yet each still counts as an unsafe termination. The
+  rule was kept rather than relaxed after the results were seen.
 - Recovery succeeded less often on fresh seeds (17/63) than on the
   historical ones (29/66). Part of that gap is the irregular part, and
   part is the F02 defect.
 - Each failure condition has 9 episodes (3 severities x 3 seeds), so
   intervals per scenario are wide. The per-scenario table is
   descriptive; only the pooled paired difference was tested.
+
+## Run 2: post-remediation (commit `db95ea9`)
+
+Run 2 is labelled **post-remediation**: it measures the reactive
+controller after the one fix Run 1 led to (`db95ea9`). The matrix,
+seeds and every other setting are unchanged.
+- **Fixed-controller records** were reused from Run 1, since the fix
+  touches only the recovery path. To confirm that path is
+  deterministic, 8 randomly sampled fixed episodes were re-run on the
+  fixed code. All 8 were identical in outcome, failed stage, reason,
+  cycle time, drop flag and terminal verdict.
+- **Reactive episodes:** all 300 were re-run.
+- **Data:** [`data/recovery_benchmark_run2.jsonl`](data/recovery_benchmark_run2.jsonl)
+  and [`data/recovery_benchmark_run2_analysis.json`](data/recovery_benchmark_run2_analysis.json).
+
+**Exactly four episodes changed**, all from safe stop to completed:
+F02 high on the billet (A 201-203, B 301), the case the fix addressed.
+No other episode changed outcome, failed stage or terminal category.
+
+| | A fixed | A reactive | B fixed | B reactive |
+| --- | --- | --- | --- | --- |
+| Manufacturing completed | 60/144 (0.42 [0.34, 0.50]) | **92/144 (0.64 [0.56, 0.71])** | 62/144 (0.43 [0.35, 0.51]) | **80/144 (0.56 [0.47, 0.63])** |
+| Recovery succeeded (of attempted) | - | 32/66 (0.48 [0.37, 0.60]) | - | 18/63 (0.29 [0.19, 0.41]) |
+| Safe escalation | 0 | 45 | 0 | 56 |
+| Unsafe termination | 7 | 7 | 10 | 8 |
+| False alarms / spurious symptoms | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| Recovery actions (verified / rejected) | 0 | 101 (63 / 27) | 0 | 105 (47 / 27) |
+| Added cycle time when recovered | - | 9.6 s mean (1.2-18.4) | - | 12.6 s mean (0.0-54.6) |
+
+Paired completion: set A 60 both / 32 reactive only / 0 fixed only / 52
+neither (exact McNemar p = 4.7e-10). Set B 62 / 18 / 0 / 64
+(p = 7.6e-6). Exposure was identical in every pair. F02 completion is
+now 9/9 (A) and 3/9 (B; the irregular part's misses remain). By
+workpiece in set B: billet 30, cylinder 22, irregular 28 (vs 18, 19,
+25 fixed).
+
+**Which run to cite.** Run 1 is the result of the pre-declared
+benchmark. Run 2 is the measurement of the frozen baseline (see
+[RECOVERY.md](RECOVERY.md#frozen-baseline)) after a fix made on
+development evidence. Both are kept. The fresh-seed results of Run 2
+are no longer strictly held out for the F02-billet case, because Run 1
+had already shown that case failing.

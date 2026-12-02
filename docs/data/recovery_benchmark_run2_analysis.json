@@ -1,0 +1,1445 @@
+{
+ "A_historical": {
+  "controllers": {
+   "fixed": {
+    "by_part": {
+     "billet": {
+      "completed": {
+       "high": 0.498331377927321,
+       "k": 60,
+       "low": 0.3393325615965184,
+       "n": 144,
+       "rate": 0.4166666666666667
+      },
+      "verdicts": {
+       "detected": 84,
+       "tolerated": 60
+      }
+     }
+    },
+    "by_scenario": {
+     "F01": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F02": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F03": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F04": {
+      "completed": {
+       "high": 0.434999705576656,
+       "k": 1,
+       "low": 0.019890887638544907,
+       "n": 9,
+       "rate": 0.1111111111111111
+      },
+      "verdicts": {
+       "detected": 8,
+       "tolerated": 1
+      }
+     },
+     "F05": {
+      "completed": {
+       "high": 0.5474110308930111,
+       "k": 2,
+       "low": 0.06322510711784671,
+       "n": 9,
+       "rate": 0.2222222222222222
+      },
+      "verdicts": {
+       "detected": 7,
+       "tolerated": 2
+      }
+     },
+     "F06": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F07": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F08": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F09": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F10": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F11": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F12": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F13": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F14": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F15": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F16": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     }
+    },
+    "by_severity": {
+     "high": {
+      "completed": {
+       "high": 0.31939867149284695,
+       "k": 9,
+       "low": 0.10191390954847647,
+       "n": 48,
+       "rate": 0.1875
+      },
+      "verdicts": {
+       "detected": 39,
+       "tolerated": 9
+      }
+     },
+     "low": {
+      "completed": {
+       "high": 0.8005431655341219,
+       "k": 33,
+       "low": 0.5466692858410841,
+       "n": 48,
+       "rate": 0.6875
+      },
+      "verdicts": {
+       "detected": 15,
+       "tolerated": 33
+      }
+     },
+     "medium": {
+      "completed": {
+       "high": 0.5163723648078473,
+       "k": 18,
+       "low": 0.25215266760868205,
+       "n": 48,
+       "rate": 0.375
+      },
+      "verdicts": {
+       "detected": 30,
+       "tolerated": 18
+      }
+     }
+    },
+    "summary": {
+     "activated": 144,
+     "added_cycle_s_when_recovered": {},
+     "detection_latency_s": {
+      "max": 47.19,
+      "mean": 16.756452380950346,
+      "min": 0.013999999998162593,
+      "n": 84.0
+     },
+     "dropped_parts": 7,
+     "episodes": 144,
+     "escalation_categories": {},
+     "false_alarms": 0,
+     "interlock_refusals": 8,
+     "manufacturing_completed": {
+      "high": 0.498331377927321,
+      "k": 60,
+      "low": 0.3393325615965184,
+      "n": 144,
+      "rate": 0.4166666666666667
+     },
+     "nominal_controls": {
+      "high": 1.0,
+      "k": 6,
+      "low": 0.6096657120978346,
+      "n": 6,
+      "rate": 1.0
+     },
+     "nominal_cycle_s": 119.20733333323692,
+     "recovery_actions": 0,
+     "recovery_actions_verified": 0,
+     "recovery_attempted": {
+      "high": 0.04373172841465989,
+      "k": 0,
+      "low": 0.0,
+      "n": 84,
+      "rate": 0.0
+     },
+     "recovery_rejections": 0,
+     "recovery_succeeded": {
+      "high": null,
+      "k": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "safe_escalation": {
+      "high": 0.025983637143036746,
+      "k": 0,
+      "low": 0.0,
+      "n": 144,
+      "rate": 0.0
+     },
+     "spurious_symptoms": 0,
+     "unintended_contact_episodes": 0,
+     "unsafe_termination": {
+      "high": 0.09693568416564162,
+      "k": 7,
+      "low": 0.023743988255155446,
+      "n": 144,
+      "rate": 0.04861111111111111
+     },
+     "verdicts": {
+      "detected": 84,
+      "tolerated": 60
+     }
+    }
+   },
+   "reactive": {
+    "by_part": {
+     "billet": {
+      "completed": {
+       "high": 0.71278943971626,
+       "k": 92,
+       "low": 0.5577706610773407,
+       "n": 144,
+       "rate": 0.6388888888888888
+      },
+      "verdicts": {
+       "detected": 52,
+       "recovered": 32,
+       "tolerated": 60
+      }
+     }
+    },
+    "by_scenario": {
+     "F01": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F02": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "recovered": 9
+      }
+     },
+     "F03": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F04": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 5,
+       "tolerated": 1
+      }
+     },
+     "F05": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "recovered": 7,
+       "tolerated": 2
+      }
+     },
+     "F06": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "recovered": 2,
+       "tolerated": 3
+      }
+     },
+     "F07": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F08": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F09": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F10": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "recovered": 3,
+       "tolerated": 6
+      }
+     },
+     "F11": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F12": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F13": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F14": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F15": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 3,
+       "tolerated": 3
+      }
+     },
+     "F16": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 3,
+       "tolerated": 3
+      }
+     }
+    },
+    "by_severity": {
+     "high": {
+      "completed": {
+       "high": 0.5970892545435019,
+       "k": 22,
+       "low": 0.32575242292867446,
+       "n": 48,
+       "rate": 0.4583333333333333
+      },
+      "verdicts": {
+       "detected": 26,
+       "recovered": 13,
+       "tolerated": 9
+      }
+     },
+     "low": {
+      "completed": {
+       "high": 0.882697270420944,
+       "k": 38,
+       "low": 0.6574109872738206,
+       "n": 48,
+       "rate": 0.7916666666666666
+      },
+      "verdicts": {
+       "detected": 10,
+       "recovered": 5,
+       "tolerated": 33
+      }
+     },
+     "medium": {
+      "completed": {
+       "high": 0.7832321930518142,
+       "k": 32,
+       "low": 0.5254010970594798,
+       "n": 48,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 16,
+       "recovered": 14,
+       "tolerated": 18
+      }
+     }
+    },
+    "summary": {
+     "activated": 144,
+     "added_cycle_s_when_recovered": {
+      "max": 18.376666666691918,
+      "mean": 9.594729166661976,
+      "min": 1.2166666666638264,
+      "n": 32.0
+     },
+     "detection_latency_s": {
+      "max": 47.19,
+      "mean": 16.756452380950346,
+      "min": 0.013999999998162593,
+      "n": 84.0
+     },
+     "dropped_parts": 7,
+     "episodes": 144,
+     "escalation_categories": {
+      "insufficient_clamp_capability": 9,
+      "machine_unavailable": 6,
+      "no_recovery_for_condition": 3,
+      "part_lost": 5,
+      "persistent_obstruction": 9,
+      "seating_not_achievable": 18
+     },
+     "false_alarms": 0,
+     "interlock_refusals": 3,
+     "manufacturing_completed": {
+      "high": 0.71278943971626,
+      "k": 92,
+      "low": 0.5577706610773407,
+      "n": 144,
+      "rate": 0.6388888888888888
+     },
+     "nominal_controls": {
+      "high": 1.0,
+      "k": 6,
+      "low": 0.6096657120978346,
+      "n": 6,
+      "rate": 1.0
+     },
+     "nominal_cycle_s": 119.20733333323692,
+     "recovery_actions": 101,
+     "recovery_actions_verified": 63,
+     "recovery_attempted": {
+      "high": 0.8599323345500843,
+      "k": 66,
+      "low": 0.6865066777843957,
+      "n": 84,
+      "rate": 0.7857142857142857
+     },
+     "recovery_rejections": 27,
+     "recovery_succeeded": {
+      "high": 0.6028940871428276,
+      "k": 32,
+      "low": 0.3684696267060676,
+      "n": 66,
+      "rate": 0.48484848484848486
+     },
+     "safe_escalation": {
+      "high": 0.39224621168382157,
+      "k": 45,
+      "low": 0.2424976522448172,
+      "n": 144,
+      "rate": 0.3125
+     },
+     "spurious_symptoms": 0,
+     "unintended_contact_episodes": 0,
+     "unsafe_termination": {
+      "high": 0.09693568416564162,
+      "k": 7,
+      "low": 0.023743988255155446,
+      "n": 144,
+      "rate": 0.04861111111111111
+     },
+     "verdicts": {
+      "detected": 52,
+      "recovered": 32,
+      "tolerated": 60
+     }
+    }
+   }
+  },
+  "paired_completion": {
+   "both": 60,
+   "exposure_differs": 0,
+   "fixed_only": 0,
+   "mcnemar_exact_p": 4.656612873077393e-10,
+   "neither": 52,
+   "pairs": 144,
+   "reactive_only": 32
+  }
+ },
+ "B_fresh": {
+  "controllers": {
+   "fixed": {
+    "by_part": {
+     "billet": {
+      "completed": {
+       "high": 0.5163723648078473,
+       "k": 18,
+       "low": 0.25215266760868205,
+       "n": 48,
+       "rate": 0.375
+      },
+      "verdicts": {
+       "detected": 30,
+       "tolerated": 18
+      }
+     },
+     "cylinder": {
+      "completed": {
+       "high": 0.6005088096526652,
+       "k": 19,
+       "low": 0.31223393233454466,
+       "n": 42,
+       "rate": 0.4523809523809524
+      },
+      "verdicts": {
+       "detected": 23,
+       "tolerated": 19
+      }
+     },
+     "irregular": {
+      "completed": {
+       "high": 0.5939464397898851,
+       "k": 25,
+       "low": 0.336899011179811,
+       "n": 54,
+       "rate": 0.46296296296296297
+      },
+      "verdicts": {
+       "detected": 29,
+       "tolerated": 25
+      }
+     }
+    },
+    "by_scenario": {
+     "F01": {
+      "completed": {
+       "high": 0.9801091123614551,
+       "k": 8,
+       "low": 0.5650002944233439,
+       "n": 9,
+       "rate": 0.8888888888888888
+      },
+      "verdicts": {
+       "detected": 1,
+       "tolerated": 8
+      }
+     },
+     "F02": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F03": {
+      "completed": {
+       "high": 0.9367748928821533,
+       "k": 7,
+       "low": 0.45258896910698887,
+       "n": 9,
+       "rate": 0.7777777777777778
+      },
+      "verdicts": {
+       "detected": 2,
+       "tolerated": 7
+      }
+     },
+     "F04": {
+      "completed": {
+       "high": 0.5474110308930111,
+       "k": 2,
+       "low": 0.06322510711784671,
+       "n": 9,
+       "rate": 0.2222222222222222
+      },
+      "verdicts": {
+       "detected": 7,
+       "tolerated": 2
+      }
+     },
+     "F05": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F06": {
+      "completed": {
+       "high": 0.733348706504507,
+       "k": 4,
+       "low": 0.18877852109766452,
+       "n": 9,
+       "rate": 0.4444444444444444
+      },
+      "verdicts": {
+       "detected": 5,
+       "tolerated": 4
+      }
+     },
+     "F07": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F08": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F09": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F10": {
+      "completed": {
+       "high": 0.9367748928821533,
+       "k": 7,
+       "low": 0.45258896910698887,
+       "n": 9,
+       "rate": 0.7777777777777778
+      },
+      "verdicts": {
+       "detected": 2,
+       "tolerated": 7
+      }
+     },
+     "F11": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F12": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "tolerated": 5
+      }
+     },
+     "F13": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F14": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "tolerated": 5
+      }
+     },
+     "F15": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     },
+     "F16": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "tolerated": 3
+      }
+     }
+    },
+    "by_severity": {
+     "high": {
+      "completed": {
+       "high": 0.295778284012556,
+       "k": 8,
+       "low": 0.08695513576485567,
+       "n": 48,
+       "rate": 0.16666666666666666
+      },
+      "verdicts": {
+       "detected": 40,
+       "tolerated": 8
+      }
+     },
+     "low": {
+      "completed": {
+       "high": 0.8175842107348348,
+       "k": 34,
+       "low": 0.5682074019042831,
+       "n": 48,
+       "rate": 0.7083333333333334
+      },
+      "verdicts": {
+       "detected": 14,
+       "tolerated": 34
+      }
+     },
+     "medium": {
+      "completed": {
+       "high": 0.5571866771602373,
+       "k": 20,
+       "low": 0.2884966777841157,
+       "n": 48,
+       "rate": 0.4166666666666667
+      },
+      "verdicts": {
+       "detected": 28,
+       "tolerated": 20
+      }
+     }
+    },
+    "summary": {
+     "activated": 144,
+     "added_cycle_s_when_recovered": {},
+     "detection_latency_s": {
+      "max": 47.924,
+      "mean": 17.788585365851652,
+      "min": 0.013999999998180357,
+      "n": 82.0
+     },
+     "dropped_parts": 8,
+     "episodes": 144,
+     "escalation_categories": {},
+     "false_alarms": 0,
+     "interlock_refusals": 7,
+     "manufacturing_completed": {
+      "high": 0.5121964221329302,
+      "k": 62,
+      "low": 0.3525235274702695,
+      "n": 144,
+      "rate": 0.4305555555555556
+     },
+     "nominal_controls": {
+      "high": 1.0,
+      "k": 6,
+      "low": 0.6096657120978346,
+      "n": 6,
+      "rate": 1.0
+     },
+     "nominal_cycle_s": 120.07699999990155,
+     "recovery_actions": 0,
+     "recovery_actions_verified": 0,
+     "recovery_attempted": {
+      "high": 0.04475062369010033,
+      "k": 0,
+      "low": 0.0,
+      "n": 82,
+      "rate": 0.0
+     },
+     "recovery_rejections": 0,
+     "recovery_succeeded": {
+      "high": null,
+      "k": 0,
+      "low": null,
+      "n": 0,
+      "rate": null
+     },
+     "safe_escalation": {
+      "high": 0.025983637143036746,
+      "k": 0,
+      "low": 0.0,
+      "n": 144,
+      "rate": 0.0
+     },
+     "spurious_symptoms": 0,
+     "unintended_contact_episodes": 1,
+     "unsafe_termination": {
+      "high": 0.12310854629760351,
+      "k": 10,
+      "low": 0.03815514124223368,
+      "n": 144,
+      "rate": 0.06944444444444445
+     },
+     "verdicts": {
+      "detected": 82,
+      "tolerated": 62
+     }
+    }
+   },
+   "reactive": {
+    "by_part": {
+     "billet": {
+      "completed": {
+       "high": 0.747847332391318,
+       "k": 30,
+       "low": 0.4836276351921527,
+       "n": 48,
+       "rate": 0.625
+      },
+      "verdicts": {
+       "detected": 18,
+       "recovered": 12,
+       "tolerated": 18
+      }
+     },
+     "cylinder": {
+      "completed": {
+       "high": 0.6664039876929454,
+       "k": 22,
+       "low": 0.3772246413134498,
+       "n": 42,
+       "rate": 0.5238095238095238
+      },
+      "verdicts": {
+       "detected": 20,
+       "recovered": 3,
+       "tolerated": 19
+      }
+     },
+     "irregular": {
+      "completed": {
+       "high": 0.6460602725338812,
+       "k": 28,
+       "low": 0.3885170019812708,
+       "n": 54,
+       "rate": 0.5185185185185185
+      },
+      "verdicts": {
+       "detected": 26,
+       "recovered": 3,
+       "tolerated": 25
+      }
+     }
+    },
+    "by_scenario": {
+     "F01": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "recovered": 1,
+       "tolerated": 8
+      }
+     },
+     "F02": {
+      "completed": {
+       "high": 0.6457978644196036,
+       "k": 3,
+       "low": 0.1205838183869109,
+       "n": 9,
+       "rate": 0.3333333333333333
+      },
+      "verdicts": {
+       "detected": 6,
+       "recovered": 3
+      }
+     },
+     "F03": {
+      "completed": {
+       "high": 0.9801091123614551,
+       "k": 8,
+       "low": 0.5650002944233439,
+       "n": 9,
+       "rate": 0.8888888888888888
+      },
+      "verdicts": {
+       "detected": 1,
+       "recovered": 1,
+       "tolerated": 7
+      }
+     },
+     "F04": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "recovered": 3,
+       "tolerated": 2
+      }
+     },
+     "F05": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "recovered": 2,
+       "tolerated": 3
+      }
+     },
+     "F06": {
+      "completed": {
+       "high": 0.733348706504507,
+       "k": 4,
+       "low": 0.18877852109766452,
+       "n": 9,
+       "rate": 0.4444444444444444
+      },
+      "verdicts": {
+       "detected": 5,
+       "tolerated": 4
+      }
+     },
+     "F07": {
+      "completed": {
+       "high": 1.0,
+       "k": 9,
+       "low": 0.7008549515804559,
+       "n": 9,
+       "rate": 1.0
+      },
+      "verdicts": {
+       "tolerated": 9
+      }
+     },
+     "F08": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "tolerated": 6
+      }
+     },
+     "F09": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F10": {
+      "completed": {
+       "high": 0.9801091123614551,
+       "k": 8,
+       "low": 0.5650002944233439,
+       "n": 9,
+       "rate": 0.8888888888888888
+      },
+      "verdicts": {
+       "detected": 1,
+       "recovered": 1,
+       "tolerated": 7
+      }
+     },
+     "F11": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F12": {
+      "completed": {
+       "high": 0.8112214789023355,
+       "k": 5,
+       "low": 0.26665129349549305,
+       "n": 9,
+       "rate": 0.5555555555555556
+      },
+      "verdicts": {
+       "detected": 4,
+       "tolerated": 5
+      }
+     },
+     "F13": {
+      "completed": {
+       "high": 0.2991450484195441,
+       "k": 0,
+       "low": 0.0,
+       "n": 9,
+       "rate": 0.0
+      },
+      "verdicts": {
+       "detected": 9
+      }
+     },
+     "F14": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 1,
+       "tolerated": 5
+      }
+     },
+     "F15": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 3,
+       "tolerated": 3
+      }
+     },
+     "F16": {
+      "completed": {
+       "high": 0.879416181613089,
+       "k": 6,
+       "low": 0.3542021355803963,
+       "n": 9,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 3,
+       "recovered": 3,
+       "tolerated": 3
+      }
+     }
+    },
+    "by_severity": {
+     "high": {
+      "completed": {
+       "high": 0.40996964982240613,
+       "k": 13,
+       "low": 0.1656595762745644,
+       "n": 48,
+       "rate": 0.2708333333333333
+      },
+      "verdicts": {
+       "detected": 35,
+       "recovered": 5,
+       "tolerated": 8
+      }
+     },
+     "low": {
+      "completed": {
+       "high": 0.8343404237254355,
+       "k": 35,
+       "low": 0.5900303501775939,
+       "n": 48,
+       "rate": 0.7291666666666666
+      },
+      "verdicts": {
+       "detected": 13,
+       "recovered": 1,
+       "tolerated": 34
+      }
+     },
+     "medium": {
+      "completed": {
+       "high": 0.7832321930518142,
+       "k": 32,
+       "low": 0.5254010970594798,
+       "n": 48,
+       "rate": 0.6666666666666666
+      },
+      "verdicts": {
+       "detected": 16,
+       "recovered": 12,
+       "tolerated": 20
+      }
+     }
+    },
+    "summary": {
+     "activated": 144,
+     "added_cycle_s_when_recovered": {
+      "max": 54.64900000020464,
+      "mean": 12.553444444466983,
+      "min": 0.02499999999994884,
+      "n": 18.0
+     },
+     "detection_latency_s": {
+      "max": 47.924,
+      "mean": 17.788585365851652,
+      "min": 0.013999999998180357,
+      "n": 82.0
+     },
+     "dropped_parts": 8,
+     "episodes": 144,
+     "escalation_categories": {
+      "insufficient_clamp_capability": 9,
+      "machine_unavailable": 6,
+      "no_recovery_for_condition": 3,
+      "no_safe_trajectory": 11,
+      "part_lost": 8,
+      "persistent_obstruction": 9,
+      "seating_not_achievable": 17
+     },
+     "false_alarms": 0,
+     "interlock_refusals": 3,
+     "manufacturing_completed": {
+      "high": 0.6342231721243847,
+      "k": 80,
+      "low": 0.4740008681930556,
+      "n": 144,
+      "rate": 0.5555555555555556
+     },
+     "nominal_controls": {
+      "high": 1.0,
+      "k": 6,
+      "low": 0.6096657120978346,
+      "n": 6,
+      "rate": 1.0
+     },
+     "nominal_cycle_s": 120.07699999990155,
+     "recovery_actions": 105,
+     "recovery_actions_verified": 47,
+     "recovery_attempted": {
+      "high": 0.8463453615061988,
+      "k": 63,
+      "low": 0.666227474562528,
+      "n": 82,
+      "rate": 0.7682926829268293
+     },
+     "recovery_rejections": 27,
+     "recovery_succeeded": {
+      "high": 0.40702716567407127,
+      "k": 18,
+      "low": 0.18903191986400805,
+      "n": 63,
+      "rate": 0.2857142857142857
+     },
+     "safe_escalation": {
+      "high": 0.4704109316720355,
+      "k": 56,
+      "low": 0.31314098769308374,
+      "n": 144,
+      "rate": 0.3888888888888889
+     },
+     "spurious_symptoms": 0,
+     "unintended_contact_episodes": 1,
+     "unsafe_termination": {
+      "high": 0.10579106957172865,
+      "k": 8,
+      "low": 0.028416607888748453,
+      "n": 144,
+      "rate": 0.05555555555555555
+     },
+     "verdicts": {
+      "detected": 64,
+      "recovered": 18,
+      "tolerated": 62
+     }
+    }
+   }
+  },
+  "paired_completion": {
+   "both": 62,
+   "exposure_differs": 0,
+   "fixed_only": 0,
+   "mcnemar_exact_p": 7.62939453125e-06,
+   "neither": 64,
+   "pairs": 144,
+   "reactive_only": 18
+  }
+ }
+}
