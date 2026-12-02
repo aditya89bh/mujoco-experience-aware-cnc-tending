@@ -69,3 +69,18 @@ def test_parameter_adaptation_within_validated_values() -> None:
                      "replan(mode=reroute,raise_m=0.1)"]
     unchanged, none = adapt(offered, [], min_support=2)
     assert unchanged == offered and none == []
+
+
+def test_fallback_is_reactive_and_recorded(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    from cnc_tending.memory.configuration import MemoryConfig
+    from cnc_tending.memory.policies import build_structured_policy
+
+    missing = MemoryConfig(path=tmp_path / "absent.sqlite")
+    policy = build_structured_policy(missing)
+    assert policy.notes and policy.notes[0].startswith("memory unavailable")
+    reactive = ReactivePolicy().propose(context())
+    assert variants(policy.propose(context())) == variants(reactive)
+    assert policy.fallbacks == ["memory is empty"]
+    thin = StructuredMemoryPolicy([stored(HIGH, index=1)])
+    assert variants(thin.propose(context())) == variants(reactive)
+    assert thin.fallbacks[0].startswith("insufficient")

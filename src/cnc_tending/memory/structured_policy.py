@@ -56,6 +56,8 @@ class StructuredMemoryPolicy:
         self.index = ExperienceIndex(experiences)
         self.settings = settings or MemorySettings()
         self.fallback = fallback or ReactivePolicy()
+        self.fallbacks: list[str] = []      # why memory deferred, per decision
+        self.notes: list[str] = []          # e.g. memory unavailable at start
 
     def assess(self, context: RecoveryContext,
                offered: Sequence[Proposal]) -> Assessment:
@@ -69,8 +71,14 @@ class StructuredMemoryPolicy:
         offered = list(self.fallback.propose(context))
         movable = [p for p in offered if p.action not in TERMINAL]
         if not movable:
+            self.fallbacks.append("only stopping is on offer")
+            return offered
+        if not len(self.index):
+            self.fallbacks.append("memory is empty")
             return offered
         verdict = self.assess(context, offered)
+        if verdict.abstains:
+            self.fallbacks.append(f"{verdict.confidence.value}: {verdict.reason}")
         adapted, _ = adapt(offered, verdict.considered, self.settings.min_support)
         return order(adapted, verdict)
 
