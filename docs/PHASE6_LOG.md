@@ -31,9 +31,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 05 | `4d118bb` | memory configuration |
 | 06 | `84b58d9` | memory integration tests |
 | **B** | | **Robotic experience schemas** |
-| 07 | | experience identity and versioning |
-| 08 | | pre-recovery observation snapshot (adds part yaw, part shape and TCP yaw to `Observation`) |
-| 09 | | recovery action representation |
-| 10 | | post-recovery observation snapshot and comparison |
-| 11 | | recovery experience outcome schema |
-| 12 | | experience validation and serialization |
+| 07 | `5e81ac5` | experience identity and versioning |
+| 08 | `4c4b113` | pre-recovery observation snapshot (adds part yaw, part shape and TCP yaw to `Observation`) |
+| 09 | `0399d09` | recovery action representation |
+| 10 | `6a7e27d` | post-recovery observation snapshot and comparison |
+| 11 | `21930d9` | recovery experience outcome schema |
+| 12 | `0da3a49` | experience validation and serialization |
+| **C** | | **Physical context representation** |
+| 13 | | robot-state feature extraction |
