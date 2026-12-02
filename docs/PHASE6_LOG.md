@@ -33,3 +33,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **B** | | **Robotic experience schemas** |
 | 07 | | experience identity and versioning |
 | 08 | | pre-recovery observation snapshot (adds part yaw, part shape and TCP yaw to `Observation`) |
+| 09 | | recovery action representation |
