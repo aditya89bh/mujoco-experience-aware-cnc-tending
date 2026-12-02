@@ -284,6 +284,7 @@ class CycleEpisode:
     config: dict[str, object] = field(default_factory=dict)
     resumed_from: list[str] = field(default_factory=list)   # recovered stages
     recovery_events: list[dict[str, object]] = field(default_factory=list)
+    final_observation: dict[str, object] = field(default_factory=dict)
 
 
 StageHook = Callable[[Stage, CncCell], None]
@@ -356,11 +357,14 @@ def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
         else:
             episode.success = True
             episode.reason = "ok"
+        end = float(cell.data.time)
+        _settle(cell)
     finally:
         cell.robot.arm.step_hooks.remove(monitor)
         if recovery is not None:
             episode.recovery_events = recovery.events()
-    episode.cycle_time_s = float(cell.data.time) - start
+    episode.final_observation = observe(cell).summary()
+    episode.cycle_time_s = end - start
     episode.wall_time_s = time.perf_counter() - wall
     episode.unintended_contacts = list(monitor.unintended_contacts)
     episode.dropped = bool(monitor.drops)
@@ -371,6 +375,19 @@ def run_cycle(cell: CncCell, part: str = "", seed: int = 0,
         episode.reason = ("dropped part" if episode.dropped else
                           f"unintended contact: {episode.unintended_contacts[0]}")
     return episode
+
+
+TERMINAL_SETTLE_S = 0.5
+
+
+def _settle(cell: CncCell) -> None:
+    """After the episode ends, however it ends, hold the arm and let the
+    cell come to rest while the evaluator still watches, so the final state
+    (and a part still falling when the task stopped) is measured, not
+    assumed. Cycle time is taken before this."""
+    cell.robot.arm.hold()
+    for _ in range(int(round(TERMINAL_SETTLE_S / cell.model.opt.timestep))):
+        cell.robot.arm.step()
 
 
 def _record_satisfied(cell: CncCell, spec: StageSpec, episode: CycleEpisode) -> None:
@@ -384,7 +401,12 @@ def _recover(cell: CncCell, spec: StageSpec, episode: CycleEpisode,
              recovery: RecoveryHandler) -> str | None:
     """Ask recovery for a checkpoint and accept it only if it is allowed for
     this failed stage and its entry condition holds, measured now."""
-    resume = recovery.on_failure(cell, episode.stages[-1])
+    try:
+        resume = recovery.on_failure(cell, episode.stages[-1])
+    except Exception as error:  # noqa: BLE001 - any recovery fault stops safely
+        cell.robot.arm.hold()
+        episode.stages[-1].reason += f" (recovery error: {error!r})"
+        return None
     if resume is None:
         return None
     allowed = RESUME_CHECKPOINTS.get(spec.stage.value, frozenset())

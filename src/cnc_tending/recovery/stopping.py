@@ -22,6 +22,7 @@ from cnc_tending.recovery.actions import RecoveryAction
 from cnc_tending.recovery.results import ActionResult, ActionStatus
 from cnc_tending.recovery.safety import SafetyContext, safety_context
 from cnc_tending.tending.cnc import CncCell
+from cnc_tending.tending.cycle import CycleEpisode
 
 SETTLE_S = 0.2
 REST_SPEED = 1e-2  # rad/s or m/s
@@ -86,3 +87,40 @@ def safe_stop(cell: CncCell, stage: str, reason: str = "",
                         measurements={"arm_speed": report.arm_speed,
                                       "door_speed": report.door_speed,
                                       "jaw_speed": report.jaw_speed})
+
+
+@dataclass(frozen=True)
+class TerminalVerdict:
+    """How an episode ended, measured after the cell settled."""
+
+    manufacturing_completed: bool   # part delivered, machine idle and closed
+    safe: bool                      # at rest in a safe state (see verify_terminal)
+    category: str                   # completed / safe_stop / unsafe_stop
+    problems: tuple[str, ...]
+    dropped: bool                   # the evaluator saw the part fall freely
+
+    def to_dict(self) -> dict[str, object]:
+        return {"manufacturing_completed": self.manufacturing_completed,
+                "safe": self.safe, "category": self.category,
+                "problems": list(self.problems), "dropped": self.dropped}
+
+
+def terminal_verdict(cell: CncCell, episode: CycleEpisode) -> TerminalVerdict:
+    """Verify the final physical state after any episode (success, failed
+    recovery, escalation, timeout or an exception). Safe termination is
+    not manufacturing success: completion also needs the task's own final
+    verification, the part delivered to the output tray, and the machine
+    idle with its door closed."""
+    report = verify_terminal(cell)
+    s = report.safety
+    completed = (episode.success and "output_tray" in s.part_supports
+                 and s.machine_state == MachineState.IDLE.value and s.door_closed)
+    problems = report.problems + (("part was dropped",) if episode.dropped else ())
+    if completed and report.safe:
+        category = "completed"
+    elif report.safe and not episode.dropped:
+        category = "safe_stop"
+    else:
+        category = "unsafe_stop"
+    return TerminalVerdict(completed and report.safe, report.safe and
+                           not episode.dropped, category, problems, episode.dropped)

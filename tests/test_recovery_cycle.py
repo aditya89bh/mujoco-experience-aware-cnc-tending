@@ -10,6 +10,7 @@ from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
 from cnc_tending.recovery.controller import controller
+from cnc_tending.recovery.stopping import terminal_verdict
 from cnc_tending.tending.cycle import CycleEpisode, run_cycle
 
 
@@ -49,3 +50,40 @@ def test_without_a_failure_the_reactive_cycle_equals_the_fixed_one() -> None:
     assert reactive.pop("recovery_events") == []
     fixed.pop("recovery_events")
     assert reactive == fixed
+
+
+def test_a_nominal_cycle_terminates_completed() -> None:
+    c = cell()
+    episode = run_cycle(c, "billet", 0, recovery=controller("reactive"))
+    verdict = terminal_verdict(c, episode)
+    assert verdict.category == "completed" and verdict.manufacturing_completed
+
+
+def test_a_part_falling_when_the_task_stops_is_measured() -> None:
+    # F06 high under the fixed controller: the slip stops the carry and
+    # the part falls out of the hand onto the tray afterwards. Phase 4
+    # ended the episode before it landed; the settled end state shows it.
+    c = cell()
+    injector = FailureInjector([plan(FailureScenarioConfig(
+        FailureId.F06, Severity.HIGH), "billet")])
+    episode, _ = run_injected_cycle(c, "billet", 0, injector)
+    verdict = terminal_verdict(c, episode)
+    assert episode.dropped and verdict.category == "unsafe_stop"
+    assert not verdict.manufacturing_completed
+    assert "input_tray" in episode.final_observation["part_supports"]  # type: ignore[operator]
+
+
+def test_a_recovery_error_stops_the_cycle_safely() -> None:
+    class Broken:
+        def on_failure(self, cell: object, record: object) -> str | None:
+            raise RuntimeError("policy crashed")
+
+        def events(self) -> list[dict[str, object]]:
+            return []
+
+    c = cell()
+    injector = FailureInjector([plan(FailureScenarioConfig(
+        FailureId.F02, Severity.MEDIUM), "billet")])
+    episode, _ = run_injected_cycle(c, "billet", 0, injector, Broken())
+    assert not episode.success and "recovery error" in episode.reason
+    assert terminal_verdict(c, episode).category == "safe_stop"

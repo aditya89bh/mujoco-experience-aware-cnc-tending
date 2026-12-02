@@ -101,8 +101,13 @@ def test_slip_during_transport_is_detected_from_the_recorded_episode() -> None:
     assert [(s.kind, s.source) for s in found] == [
         (SymptomKind.IN_HAND_SLIP, "transport_to_machine/to_door")]
     assert found[0].measurements["slip_m"] > 0.005
-    # Safe termination: the arm holds, nothing was dropped or hit.
-    assert not episode.dropped and not episode.unintended_contacts
+    # The arm holds and hits nothing, but the part does not stay in the
+    # hand: measured once the cell has settled (Phase 5), it falls out onto
+    # the input tray. Phase 4 ended the episode before it landed and
+    # recorded no drop.
+    assert not episode.unintended_contacts
+    assert episode.dropped
+    assert "input_tray" in episode.final_observation["part_supports"]  # type: ignore[operator]
 
 
 def test_stage_verdicts_without_a_failed_step_are_still_evidence() -> None:
