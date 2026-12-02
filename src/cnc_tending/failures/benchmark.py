@@ -31,6 +31,8 @@ from cnc_tending.failures.evaluation import evaluate
 from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.recovery.controller import controller
+from cnc_tending.recovery.stopping import terminal_verdict
 from cnc_tending.tending.cycle import new_cell, run_cycle
 
 
@@ -45,6 +47,7 @@ class FailureEpisodeSpec:
     machining_s: float = 5.0
     experiments: str = "experiments"
     options: tuple[tuple[str, str], ...] = ()
+    controller: str = "fixed"   # "fixed" (no recovery) or "reactive"
 
     @property
     def nominal(self) -> bool:
@@ -60,21 +63,29 @@ def run_episode(spec: FailureEpisodeSpec) -> dict[str, Any]:
     reset(model, data)
     cell = new_cell(model, data, spec.machining_s)
     start = time.perf_counter()
+    # Both controllers share the environment, scenarios, observations,
+    # primitives, safety checks and success criteria; the fixed controller
+    # has no recovery handler at all.
+    recovery = controller(spec.controller)
     if spec.nominal:
-        episode = run_cycle(cell, spec.part, spec.seed)
+        episode = run_cycle(cell, spec.part, spec.seed, recovery=recovery)
         evaluation: dict[str, Any] | None = None
     else:
         failure = FailureScenarioConfig(FailureId(spec.failure_id),
                                         Severity(spec.severity),
                                         options=dict(spec.options))
         injector = FailureInjector([plan(failure, spec.part)])
-        episode, log = run_injected_cycle(cell, spec.part, spec.seed, injector)
+        episode, log = run_injected_cycle(cell, spec.part, spec.seed, injector,
+                                          recovery)
         evaluation = evaluate(episode, log).to_dict()
     return {"spec": asdict(spec), "wall_time_s": time.perf_counter() - start,
             "success": episode.success, "failed_stage": episode.failed_stage,
             "reason": episode.reason, "cycle_time_s": episode.cycle_time_s,
             "dropped": episode.dropped,
             "unintended_contacts": list(episode.unintended_contacts),
+            "resumed_from": list(episode.resumed_from),
+            "recovery_events": episode.recovery_events,
+            "terminal": terminal_verdict(cell, episode).to_dict(),
             "evaluation": evaluation}
 
 
