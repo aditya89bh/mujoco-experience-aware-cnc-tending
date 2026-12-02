@@ -32,3 +32,23 @@ def test_a_scenario_run_prints_and_saves_its_evaluation(
 def test_without_an_action_it_explains_the_choices() -> None:
     with pytest.raises(SystemExit):
         main([])
+
+
+def test_a_reactive_run_prints_a_recovery_timeline(
+        tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    out = tmp_path / "f15.json"
+    main(["--scenario", "F15", "--severity", "medium", "--controller", "reactive",
+          "--out", str(out)])
+    printed = capsys.readouterr().out
+    assert "recovery wait_and_reassess(wait_for=readiness): verified" in printed
+    assert "resumed after prepare_machine" in printed
+    saved = json.loads(out.read_text())
+    assert saved["verdict"] == "recovered" and saved["manufacturing_completed"]
+
+
+def test_a_zero_budget_escalates_from_the_command_line(
+        capsys: pytest.CaptureFixture[str]) -> None:
+    main(["--scenario", "F15", "--severity", "medium", "--controller", "reactive",
+          "--max-attempts", "0"])
+    printed = capsys.readouterr().out
+    assert "refused wait_and_reassess" in printed and "budget exhausted" in printed
