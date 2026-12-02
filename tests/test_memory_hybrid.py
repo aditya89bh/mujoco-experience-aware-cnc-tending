@@ -55,3 +55,27 @@ def test_text_representation_is_deterministic_and_label_free() -> None:
     a = describe_context(snapshot(context(obs=observation(finger_forces_n=(20, 19)))))
     b = describe_context(snapshot(context(obs=observation(finger_forces_n=(20, 18)))))
     assert a == b and "grip firm" in a
+
+
+def test_lexical_retrieval() -> None:
+    from memory_helpers import observation
+
+    from cnc_tending.failures.symptoms import SymptomKind
+    from cnc_tending.memory.hybrid import lexical_component, lexical_index
+    from cnc_tending.memory.semantic import LEXICAL_VERSION, LexicalIndex
+
+    same = stored(index=1)
+    other = stored(index=2, stage="align_with_fixture",
+                   finger_forces_n=(0.0, 0.0), part_supports=("input_tray",))
+    index = ExperienceIndex([same, other])
+    lexical = lexical_index(index.experiences)
+    component = lexical_component(lexical)
+    query = query_from_context(context(), OFFER)
+    assert component(query, same, index) > 0.99
+    assert component(query, same, index) > component(query, other, index)
+    slipping = query_from_context(context(kinds=(SymptomKind.IN_HAND_SLIP,),
+                                          obs=observation()), OFFER)
+    assert component(slipping, same, index) < component(query, same, index)
+    tiny = LexicalIndex({"a": "grip firm", "b": "grip weak"})
+    assert tiny.similarity("grip firm", "a") > tiny.similarity("grip firm", "b")
+    assert LEXICAL_VERSION.startswith("lexical")

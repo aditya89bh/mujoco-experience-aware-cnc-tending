@@ -70,3 +70,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **G** | | **Hybrid-memory recovery policy** |
 | 39 | | hybrid retrieval architecture (reuses the upstream tag score) |
 | 40 | | experience semantic (text) representation |
+| 41 | | lexical retrieval adapter (TF-IDF cosine; labelled lexical, not learned embeddings) |

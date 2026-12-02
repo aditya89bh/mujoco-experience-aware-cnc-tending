@@ -30,6 +30,7 @@ from cnc_tending.memory.contracts import MemoryEntry
 from cnc_tending.memory.experience import RecoveryExperience
 from cnc_tending.memory.ranking import ExperienceIndex, ScoredExperience
 from cnc_tending.memory.retrieval import RetrievalQuery
+from cnc_tending.memory.semantic import LexicalIndex, describe_context
 from cnc_tending.memory.similarity import (
     categorical_similarity,
     contextual_similarity,
@@ -106,3 +107,17 @@ class HybridScorer:
                                                parts.get("tags", 0.0), similarity))
         return sorted(scored, key=lambda s: (-s.similarity,
                                              s.experience.identity.experience_id))
+
+
+def lexical_component(lexical: LexicalIndex) -> Component:
+    """Lexical similarity of the two context descriptions (``memory.semantic``)."""
+    def score(query: RetrievalQuery, experience: RecoveryExperience,
+              index: ExperienceIndex) -> float:
+        return lexical.similarity(describe_context(query.snapshot),
+                                  experience.identity.experience_id)
+    return score
+
+
+def lexical_index(experiences: tuple[RecoveryExperience, ...]) -> LexicalIndex:
+    return LexicalIndex({e.identity.experience_id: describe_context(e.before)
+                         for e in experiences})
