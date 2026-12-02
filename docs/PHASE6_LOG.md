@@ -69,3 +69,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 38 | `efabaed` | structured-memory policy integration tests |
 | **G** | | **Hybrid-memory recovery policy** |
 | 39 | | hybrid retrieval architecture (reuses the upstream tag score) |
+| 40 | | experience semantic (text) representation |
