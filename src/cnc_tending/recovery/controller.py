@@ -41,10 +41,19 @@ CONTROLLERS: dict[str, Callable[[], RecoveryPolicy]] = {
     "fixed": NoRecoveryPolicy, "reactive": ReactivePolicy}
 
 
-def controller(mode: str, budget: RecoveryBudget | None = None
-               ) -> RecoveryController | None:
+MEMORY_CONTROLLERS = ("structured-memory",)
+
+
+def controller(mode: str, budget: RecoveryBudget | None = None,
+               memory: RecoveryPolicy | None = None) -> RecoveryController | None:
     """None for the fixed controller (no recovery hook at all, exactly the
-    Phase 3 and 4 cycle); a recovery handler for the reactive one."""
+    Phase 3 and 4 cycle); a recovery handler for the reactive one. Memory
+    controllers (Phase 6) need their policy, built from a memory store, passed
+    as ``memory``."""
     if mode == "fixed":
         return None
+    if mode in MEMORY_CONTROLLERS:
+        if memory is None or memory.name != mode:
+            raise ValueError(f"{mode} needs its memory policy")
+        return RecoveryController(memory, budget)
     return RecoveryController(CONTROLLERS[mode](), budget)

@@ -52,11 +52,13 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 23 | `7bc6c6d` | persistent storage isolation |
 | 24 | `2b3671c` | recording reliability and persistence tests |
 | **E** | | **Contextual similarity and retrieval** |
-| 25 | | retrieval query representation |
-| 26 | | compatibility filtering |
-| 27 | | numerical physical-state similarity |
-| 28 | | categorical and contextual similarity |
-| 29 | | outcome-aware retrieval ranking |
-| 30 | | negative experience handling |
-| 31 | | retrieval confidence and abstention |
-| 32 | | retrieval correctness and performance tests (adds a feature-caching experience index) |
+| 25 | `391a916` | retrieval query representation |
+| 26 | `0dfade8` | compatibility filtering |
+| 27 | `2c29c40` | numerical physical-state similarity |
+| 28 | `47a9025` | categorical and contextual similarity |
+| 29 | `a68b9a4` | outcome-aware retrieval ranking |
+| 30 | `26fd9ee` | negative experience handling |
+| 31 | `a2da701` | retrieval confidence and abstention |
+| 32 | `f851488` | retrieval correctness and performance tests (adds a feature-caching experience index) |
+| **F** | | **Structured-memory recovery policy** |
+| 33 | | structured-memory policy (registered as `structured-memory`) |

@@ -1,0 +1,34 @@
+"""Structured-memory policy decisions (synthetic contexts)."""
+
+import pytest
+from memory_helpers import context
+from test_memory_retrieval import REROUTE, stored
+
+from cnc_tending.memory.structured_policy import StructuredMemoryPolicy
+from cnc_tending.recovery.actions import RecoveryAction as A
+from cnc_tending.recovery.controller import controller
+from cnc_tending.recovery.policy import Proposal
+from cnc_tending.recovery.reactive import ReactivePolicy, variant
+
+HIGH = Proposal(A.REPLAN, "", {"mode": "reroute", "raise_m": 0.1})
+
+
+def variants(proposals) -> list[str]:  # type: ignore[no-untyped-def]
+    return [variant(p) for p in proposals]
+
+
+def test_same_action_space_as_reactive() -> None:
+    reactive = ReactivePolicy().propose(context())
+    remembered = [stored(HIGH, index=i) for i in range(3)]
+    memory = StructuredMemoryPolicy(remembered).propose(context())
+    assert sorted(variants(memory)) == sorted(variants(reactive))
+    assert variants(memory)[0] == variant(HIGH)          # memory reorders only
+    assert variants(reactive)[0] == variant(REROUTE)
+
+
+def test_registered_as_a_separate_controller() -> None:
+    policy = StructuredMemoryPolicy([])
+    handler = controller("structured-memory", memory=policy)
+    assert handler is not None and handler.coordinator.policy is policy
+    with pytest.raises(ValueError):
+        controller("structured-memory")
