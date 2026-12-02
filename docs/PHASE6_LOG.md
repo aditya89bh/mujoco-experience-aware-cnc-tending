@@ -39,3 +39,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 12 | `0da3a49` | experience validation and serialization |
 | **C** | | **Physical context representation** |
 | 13 | | robot-state feature extraction |
+| 14 | | workpiece-state feature extraction |

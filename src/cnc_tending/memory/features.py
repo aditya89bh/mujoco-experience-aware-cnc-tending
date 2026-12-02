@@ -20,6 +20,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from cnc_tending.memory.snapshot import ObservationSnapshot
+from cnc_tending.recovery.grasp import yaw_period
 
 FEATURE_VERSION = "features/1"
 
@@ -73,7 +74,46 @@ def robot_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
     out.categories["stage"] = snapshot.stage
 
 
+def symmetric_yaw(yaw_rad: float, shape: str) -> tuple[float, float] | None:
+    """The yaw as a point on the unit circle after removing the part's
+    symmetry: a billet turned 90 degrees looks the same, so its yaw is
+    encoded at four times the angle; a cylinder has no observable yaw
+    (None); the irregular part repeats only every full turn."""
+    period = yaw_period(shape)
+    if period is None:
+        return None
+    scale = 2 * math.pi / period
+    return math.sin(scale * yaw_rad), math.cos(scale * yaw_rad)
+
+
+def workpiece_features(snapshot: ObservationSnapshot, out: _Builder) -> None:
+    """Part type, size, pose (symmetry-reduced yaw), and pose relative to
+    the gripper; the part's relation to the fixture is in the fixture
+    features."""
+    shape = snapshot.part_shape
+    for axis, value in zip("xyz", snapshot.part_extents_m, strict=True):
+        out.add(f"part.extent_{axis}_m", value)
+    for axis, value in zip("xyz", snapshot.part_position_m, strict=True):
+        out.add(f"part.{axis}_m", value)
+    yaw = symmetric_yaw(snapshot.part_yaw_rad, shape) if shape else None
+    out.add("part.yaw_sin", None if yaw is None else yaw[0])
+    out.add("part.yaw_cos", None if yaw is None else yaw[1])
+    out.add("part.tilt_rad", snapshot.part_tilt_rad)
+    for axis, part, tcp in zip("xyz", snapshot.part_position_m,
+                               snapshot.tcp_position_m, strict=True):
+        out.add(f"part.rel_tcp_{axis}_m", part - tcp)
+    relative = symmetric_yaw(snapshot.part_yaw_rad - snapshot.tcp_yaw_rad,
+                             shape) if shape else None
+    out.add("part.rel_tcp_yaw_sin", None if relative is None else relative[0])
+    out.add("part.rel_tcp_yaw_cos", None if relative is None else relative[1])
+    out.add("part.on_fixture_base", float(snapshot.part_on_fixture_base))
+    out.categories["part_shape"] = shape or "unknown"
+    out.categories["part_control"] = snapshot.part_control
+    out.categories["part_supports"] = ",".join(sorted(snapshot.part_supports)) or "none"
+
+
 def extract(snapshot: ObservationSnapshot) -> FeatureVector:
     out = _Builder()
     robot_features(snapshot, out)
+    workpiece_features(snapshot, out)
     return out.build()

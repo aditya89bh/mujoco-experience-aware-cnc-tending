@@ -26,3 +26,23 @@ def test_tracking_error_from_symptoms() -> None:
     from dataclasses import replace
     features = extract(snapshot(replace(ctx, symptoms=(measured,))))
     assert features.get("robot.tracking_error_m") == 0.02
+
+
+def test_workpiece_symmetry() -> None:
+    def yaw_features(shape: str, yaw: float) -> tuple[float | None, float | None]:
+        f = extract(snapshot(context(obs=observation(part_shape=shape,
+                                                     part_yaw_rad=yaw))))
+        return f.get("part.yaw_sin"), f.get("part.yaw_cos")
+
+    a, b = yaw_features("billet", 0.2), yaw_features("billet", 0.2 + math.pi / 2)
+    assert all(abs(x - y) < 1e-6 for x, y in zip(a, b, strict=True))   # type: ignore
+    assert yaw_features("cylinder", 0.7) == (None, None)
+    c, d = yaw_features("irregular", 0.2), yaw_features("irregular", 0.2 + math.pi / 2)
+    assert abs(c[0] - d[0]) > 0.5   # type: ignore[operator]
+
+
+def test_part_relative_to_gripper() -> None:
+    f = extract(snapshot(context()))
+    assert abs(f.values["part.rel_tcp_z_m"] - (0.83 - 0.9)) < 1e-9
+    assert f.categories["part_shape"] == "billet"
+    assert f.categories["part_control"] == "held"
