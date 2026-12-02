@@ -17,6 +17,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from cnc_tending.recovery.classification import classify
 from cnc_tending.recovery.context import RecoveryContext
 from cnc_tending.recovery.safety import SafetyContext
 from cnc_tending.tending.observations import Observation
@@ -68,6 +69,7 @@ class ObservationSnapshot:
     robot_in_machine: bool
     seating_error_m: float = 0.0
     machined_s: float = 0.0
+    condition: str = ""             # the controller's own observed-condition class
 
     @property
     def symptom_kinds(self) -> tuple[str, ...]:
@@ -125,6 +127,8 @@ def snapshot(context: RecoveryContext) -> ObservationSnapshot:
         robot_in_machine=False if safety is None else bool(safety.robot_in_machine),
         seating_error_m=obs.seating_error_m,
         machined_s=obs.machined_s,
+        condition="" if safety is None or not context.stage else classify(
+            context, safety).value,
     )
 
 

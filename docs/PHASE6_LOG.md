@@ -45,9 +45,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 17 | `0504ad7` | context normalisation (fixed physical scales; fitting restricted to development and population data) |
 | 18 | `b6d653a` | physical feature validation |
 | **D** | | **Experience recording and persistence** |
-| 19 | | recovery lifecycle recording hooks |
-| 20 | | verified outcome finalisation (episode outcome as a linked record) |
-| 21 | | successful experience recording |
-| 22 | | unsuccessful experience recording |
-| 23 | | persistent storage isolation |
-| 24 | | recording reliability and persistence tests |
+| 19 | `c20c379` | recovery lifecycle recording hooks |
+| 20 | `4653fb3` | verified outcome finalisation (episode outcome as a linked record) |
+| 21 | `3b89da5` | successful experience recording |
+| 22 | `a1995dc` | unsuccessful experience recording |
+| 23 | `7bc6c6d` | persistent storage isolation |
+| 24 | `2b3671c` | recording reliability and persistence tests |
+| **E** | | **Contextual similarity and retrieval** |
+| 25 | | retrieval query representation |
