@@ -115,3 +115,21 @@ def test_categorical_similarity() -> None:
     assert contextual_similarity(0.8, 1.0) == 0.8
     assert contextual_similarity(0.8, 0.0) == 0.4
     assert contextual_similarity(0.0, 1.0) == 0.0
+
+
+def test_outcome_aware_ranking() -> None:
+    from cnc_tending.memory.ranking import rank_actions, score_experiences
+
+    high = Proposal(A.REPLAN, "", {"mode": "reroute", "raise_m": 0.1})
+    query = query_from_context(context(), [REROUTE, high, Proposal(A.ESCALATE, "")])
+    memory = [stored(REROUTE, verified=False, index=i) for i in range(3)] + [
+        stored(high, verified=True, index=10 + i) for i in range(3)] + [
+        stored(high, verified=True, index=20, shape="cylinder")]   # incompatible
+    scored = score_experiences(query, memory, min_similarity=0.5)
+    assert len(scored) == 6
+    ranked = rank_actions(scored)
+    assert [e.variant for e in ranked] == ["replan(mode=reroute,raise_m=0.1)",
+                                           "replan(mode=reroute,raise_m=0.05)"]
+    best, worst = ranked
+    assert best.score > 0.5 > worst.score
+    assert worst.failures == worst.support

@@ -1,0 +1,101 @@
+"""Outcome-aware ranking of remembered recovery actions.
+
+Only compatible experiences (``memory.compatibility``) at or above the
+minimum similarity count. Each one is evidence for its action variant,
+weighted by its contextual similarity to the current situation:
+
+    support   n = sum of similarities
+    successes s = sum of similarities of verified attempts that let the
+                  task resume (a local recovery success)
+    score       = (s + 1) / (n + 2)
+
+The score is the mean of a Beta(1, 1)-smoothed success rate: 0.5 with no
+evidence, moving towards the observed rate as similar evidence
+accumulates. It is a ranking score, not a calibrated probability.
+Terminal actions (escalate, safe stop) are not ranked here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+from cnc_tending.memory.action import ActionRepresentation
+from cnc_tending.memory.compatibility import compatibility
+from cnc_tending.memory.experience import RecoveryExperience
+from cnc_tending.memory.features import extract
+from cnc_tending.memory.normalization import Normaliser, physical
+from cnc_tending.memory.retrieval import RetrievalQuery
+from cnc_tending.memory.similarity import (
+    categorical_similarity,
+    contextual_similarity,
+    physical_similarity,
+)
+
+TERMINAL = frozenset({"escalate", "safe_stop"})
+
+
+@dataclass(frozen=True)
+class ScoredExperience:
+    experience: RecoveryExperience
+    physical: float
+    categorical: float
+    similarity: float
+
+    @property
+    def success(self) -> bool:
+        return self.experience.outcome.verified and self.experience.outcome.resumed
+
+
+@dataclass(frozen=True)
+class ActionEvidence:
+    variant: str
+    action: ActionRepresentation
+    support: float
+    successes: float
+    experience_ids: tuple[str, ...]
+
+    @property
+    def failures(self) -> float:
+        return self.support - self.successes
+
+    @property
+    def score(self) -> float:
+        return (self.successes + 1.0) / (self.support + 2.0)
+
+
+def score_experiences(query: RetrievalQuery, experiences: Iterable[RecoveryExperience],
+                      min_similarity: float, normaliser: Normaliser | None = None,
+                      allow_cross_shape: bool = False) -> list[ScoredExperience]:
+    norm = normaliser or physical()
+    scored = []
+    supports = ",".join(sorted(query.snapshot.part_supports)) or "none"
+    for experience in experiences:
+        if not compatibility(query, experience, allow_cross_shape).ok:
+            continue
+        before = experience.before
+        phys = physical_similarity(query.normalised,
+                                   norm.normalise(extract(before))).similarity
+        cat = categorical_similarity(
+            query.symptom_kinds, supports, query.vise_state, query.candidate_variants,
+            before.symptom_kinds, ",".join(sorted(before.part_supports)) or "none",
+            before.vise_state, experience.action.variant)
+        similarity = contextual_similarity(phys, cat)
+        if similarity >= min_similarity:
+            scored.append(ScoredExperience(experience, phys, cat, similarity))
+    return sorted(scored, key=lambda s: (-s.similarity,
+                                         s.experience.identity.experience_id))
+
+
+def rank_actions(scored: Iterable[ScoredExperience]) -> list[ActionEvidence]:
+    groups: dict[str, list[ScoredExperience]] = {}
+    for item in scored:
+        if item.experience.action.action not in TERMINAL:
+            groups.setdefault(item.experience.action.variant, []).append(item)
+    evidence = [ActionEvidence(
+        variant, items[0].experience.action,
+        round(sum(i.similarity for i in items), 9),
+        round(sum(i.similarity for i in items if i.success), 9),
+        tuple(i.experience.identity.experience_id for i in items))
+        for variant, items in groups.items()]
+    return sorted(evidence, key=lambda e: (-e.score, -e.support, e.variant))
