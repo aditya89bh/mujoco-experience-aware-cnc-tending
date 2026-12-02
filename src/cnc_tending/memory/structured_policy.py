@@ -29,6 +29,7 @@ from cnc_tending.memory.confidence import Assessment, assess
 from cnc_tending.memory.experience import RecoveryExperience
 from cnc_tending.memory.ranking import ExperienceIndex, rank_actions, score_experiences
 from cnc_tending.memory.retrieval import query_from_context
+from cnc_tending.memory.translation import translate
 from cnc_tending.recovery.actions import RecoveryAction as A
 from cnc_tending.recovery.context import RecoveryContext
 from cnc_tending.recovery.policy import Proposal, RecoveryPolicy
@@ -82,9 +83,11 @@ def order(offered: list[Proposal], verdict: Assessment) -> list[Proposal]:
     avoid = {e.variant for e in verdict.discouraged}
     first: list[Proposal] = []
     if verdict.recommended is not None:
-        first = [p for p in movable if variant(p) == verdict.recommended.variant]
-    rest = [p for p in movable if p not in first and variant(p) not in avoid]
-    demoted = [p for p in movable if p not in first and variant(p) in avoid]
+        chosen = translate(verdict.recommended, movable)
+        first = [] if chosen is None else [chosen]
+    taken = {variant(p) for p in first}
+    rest = [p for p in movable if variant(p) not in taken and variant(p) not in avoid]
+    demoted = [p for p in movable if variant(p) not in taken and variant(p) in avoid]
     if not first and not rest:
         return terminal + demoted          # every option failed before: escalate
     return first + rest + demoted + terminal

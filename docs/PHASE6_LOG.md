@@ -62,3 +62,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 32 | `f851488` | retrieval correctness and performance tests (adds a feature-caching experience index) |
 | **F** | | **Structured-memory recovery policy** |
 | 33 | | structured-memory policy (registered as `structured-memory`) |
+| 34 | | experience-to-action translation |

@@ -32,3 +32,19 @@ def test_registered_as_a_separate_controller() -> None:
     assert handler is not None and handler.coordinator.policy is policy
     with pytest.raises(ValueError):
         controller("structured-memory")
+
+
+def test_translation_uses_the_current_proposal() -> None:
+    from cnc_tending.memory.ranking import rank_actions, score_experiences
+    from cnc_tending.memory.retrieval import query_from_context
+    from cnc_tending.memory.translation import translate
+
+    offered = list(ReactivePolicy().propose(context()))
+    ranked = rank_actions(score_experiences(
+        query_from_context(context(), offered), [stored(HIGH, index=i)
+                                                 for i in range(3)], 0.5))
+    proposal = translate(ranked[0], offered)
+    assert proposal is not None and proposal.rationale.startswith("memory:")
+    current = next(p for p in offered if variant(p) == variant(HIGH))
+    assert proposal.parameters == current.parameters
+    assert translate(ranked[0], [p for p in offered if p != current]) is None
