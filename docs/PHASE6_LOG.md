@@ -79,3 +79,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 46 | | memory safety supervisor integration |
 | 47 | | ground-truth leakage prevention tests |
 | 48 | | training and evaluation isolation (seed partitions and provenance) |
+| 49 | | adversarial memory safety tests (a claimed success with an unsafe after-state no longer counts) |

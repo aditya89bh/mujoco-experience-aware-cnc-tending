@@ -44,7 +44,14 @@ class ScoredExperience:
 
     @property
     def success(self) -> bool:
-        return self.experience.outcome.verified and self.experience.outcome.resumed
+        """A local recovery success: verified, the task resumed, and the
+        recorded after-state confirms it (part under control, robot touching
+        nothing). A record claiming success with an unsafe after-state is
+        counted as a failure, whatever its outcome field says."""
+        outcome, after = self.experience.outcome, self.experience.after
+        safe_after = after is not None and after.part_control in (
+            "held", "clamped", "supported") and after.robot_contacts == 0
+        return outcome.verified and outcome.resumed and safe_after
 
 
 @dataclass(frozen=True)
