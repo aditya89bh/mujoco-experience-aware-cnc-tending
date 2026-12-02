@@ -1,0 +1,90 @@
+{
+ "name": "phase6-memory-population-1",
+ "schema_version": "cnc-experience/1",
+ "feature_version": "features/1",
+ "source_controllers": {
+  "reactive": "reactive-v1 (recovery code db95ea9, digest-pinned)",
+  "explore": "explore-v1 (bounded reordering of reactive-v1 proposals)"
+ },
+ "source_commit": "258c2f3e13d9",
+ "external_memory_package": "robot-experience-memory 0.2.0 @ c476d5bf73e72facebfd7a65d4646007afb75880",
+ "matrix": {
+  "path": "experiments/memory_population.json",
+  "sha256": "9954481848c2e9b1564425792b8de32dbf9ed67e8444daa5aad3c3e95450d70c"
+ },
+ "seed_partitions": {
+  "population": [
+   1001,
+   1002,
+   1003
+  ],
+  "declared_range": "1000-1999"
+ },
+ "episodes": 288,
+ "episodes_by_controller": {
+  "reactive": 144,
+  "explore": 144
+ },
+ "workpiece_distribution": {
+  "cylinder": 84,
+  "billet": 96,
+  "irregular": 108
+ },
+ "scenario_distribution": {
+  "F01": 18,
+  "F02": 18,
+  "F03": 18,
+  "F04": 18,
+  "F05": 18,
+  "F06": 18,
+  "F07": 18,
+  "F08": 18,
+  "F09": 18,
+  "F10": 18,
+  "F11": 18,
+  "F12": 18,
+  "F13": 18,
+  "F14": 18,
+  "F15": 18,
+  "F16": 18
+ },
+ "severity_distribution": {
+  "low": 96,
+  "medium": 96,
+  "high": 96
+ },
+ "episode_terminal_outcomes": {
+  "completed": 172,
+  "safe_stop": 102,
+  "unsafe_stop": 14
+ },
+ "recording_errors": 0,
+ "stored_entries": 651,
+ "experiences": 363,
+ "episode_records": 288,
+ "unreadable_records": 0,
+ "action_levels": {
+  "verified": 195,
+  "attempted": 36,
+  "rejected": 51,
+  "completed": 81
+ },
+ "verified_actions": 195,
+ "unverified_or_refused_actions": 168,
+ "experiences_by_generation": {
+  "exploratory": 183,
+  "recorded": 180
+ },
+ "store_fingerprints": {
+  "population-1.sqlite": "d113f745c0f77f74bb5d894c88cee1d490e4783ee7b3cb597a42d66753375c66",
+  "population-1-frozen.sqlite": "d113f745c0f77f74bb5d894c88cee1d490e4783ee7b3cb597a42d66753375c66",
+  "population-1-low-medium.sqlite": "a23decea2edd86fefe40190a067737b29c1468a334c26d6d716571059da9a878",
+  "empty.sqlite": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "stores_location": "results/memory/ (not in Git; regenerate with the commands below)",
+ "generation_commands": [
+  "cnc-memory --populate experiments/memory_population.json --workers 4 --out results/memory/population-1.jsonl --store results/memory/population-1.sqlite",
+  "cnc-memory --snapshot results/memory/population-1.sqlite results/memory/population-1-frozen.sqlite"
+ ],
+ "wall_time_s_total": 12305.1
+}

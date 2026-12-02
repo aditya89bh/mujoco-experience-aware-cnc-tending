@@ -81,4 +81,5 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 48 | `fe44bd0` | training and evaluation isolation (seed partitions and provenance) |
 | 49 | `795aed9` | adversarial memory safety tests (a claimed success with an unsafe after-state no longer counts) |
 | **I** | | **Memory-specific experiments** |
-| 50 | | memory population protocol (reactive-v1 plus bounded exploration, declared matrix) |
+| 50 | `258c2f3` | memory population protocol (reactive-v1 plus bounded exploration, declared matrix) |
+| 51 | | memory dataset manifest (288 population episodes, 363 experiences; stores kept out of Git) |
