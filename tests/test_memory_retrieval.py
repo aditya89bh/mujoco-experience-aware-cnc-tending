@@ -98,3 +98,20 @@ def test_numerical_similarity() -> None:
     # but a gripper turned by 90 degrees is a different robot state
     assert physical_similarity(vec(), vec(tcp_yaw_rad=0.1 + math.pi / 2)
                                ).similarity < 0.9
+
+
+def test_categorical_similarity() -> None:
+    from cnc_tending.memory.similarity import (
+        categorical_similarity,
+        contextual_similarity,
+    )
+
+    same = categorical_similarity(("unexpected_contact",), "none", "open", ("v1",),
+                                  ("unexpected_contact",), "none", "open", "v1")
+    assert same == 1.0
+    other = categorical_similarity(("unexpected_contact",), "none", "open", ("v1",),
+                                   ("tracking_error",), "jaw", "clamped", "v2")
+    assert other == 0.0
+    assert contextual_similarity(0.8, 1.0) == 0.8
+    assert contextual_similarity(0.8, 0.0) == 0.4
+    assert contextual_similarity(0.0, 1.0) == 0.0

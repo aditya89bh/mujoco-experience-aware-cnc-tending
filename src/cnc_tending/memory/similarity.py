@@ -74,3 +74,34 @@ def physical_similarity(query: NormalisedVector, other: NormalisedVector,
 
 def weights_table(version: str = WEIGHTS_VERSION) -> Mapping[str, float]:
     return dict(WEIGHTS[version])
+
+
+# --- categorical and contextual similarity --------------------------------
+# Hard rules (stage, observed condition, part control, machine state, part
+# type, action on offer) are applied first by ``memory.compatibility``;
+# what remains here are soft, graded matches between compatible contexts.
+
+CATEGORICAL_WEIGHTS = {"symptoms": 0.4, "supports": 0.2, "vise": 0.2, "variant": 0.2}
+
+
+def jaccard(a: frozenset[str], b: frozenset[str]) -> float:
+    return 1.0 if not a and not b else len(a & b) / len(a | b)
+
+
+def categorical_similarity(query_kinds: tuple[str, ...], query_supports: str,
+                           query_vise: str, query_variants: tuple[str, ...],
+                           kinds: tuple[str, ...], supports: str, vise: str,
+                           variant: str) -> float:
+    """Weighted agreement of symptom kinds (Jaccard), part supports, vise
+    state, and whether the remembered parameters are exactly on offer."""
+    parts = {"symptoms": jaccard(frozenset(query_kinds), frozenset(kinds)),
+             "supports": float(query_supports == supports),
+             "vise": float(query_vise == vise),
+             "variant": float(variant in query_variants)}
+    return sum(CATEGORICAL_WEIGHTS[k] * v for k, v in parts.items())
+
+
+def contextual_similarity(physical: float, categorical: float) -> float:
+    """Physical similarity, scaled down by up to half for categorical
+    disagreement: categories refine, they never create similarity."""
+    return physical * (0.5 + 0.5 * categorical)

@@ -55,3 +55,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 25 | | retrieval query representation |
 | 26 | | compatibility filtering |
 | 27 | | numerical physical-state similarity |
+| 28 | | categorical and contextual similarity |
