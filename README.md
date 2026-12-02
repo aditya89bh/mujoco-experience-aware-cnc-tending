@@ -48,6 +48,7 @@ python3 -m venv .venv
 .venv/bin/cnc-memory --snapshot results/memory/population-1.sqlite results/memory/population-1-frozen.sqlite
 .venv/bin/cnc-failures --scenario F08 --severity high --controller structured-memory --memory-store results/memory/population-1-frozen.sqlite
 MUJOCO_GL=egl .venv/bin/cnc-pick-place --part billet --record videos/pick_place_billet.mp4
+MUJOCO_GL=egl .venv/bin/cnc-tend --part billet --seed 0 --record videos/showcase/tending_cycle.mp4 --showcase
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/mypy src
@@ -59,6 +60,20 @@ workpiece position. Three example configurations are in `experiments/`.
 cycle and `cnc-failures` injects failures, optionally with recovery. The
 automated suite covers the physics and model, manipulation, the tending cycle,
 every failure scenario, recovery safety and the benchmark tooling.
+
+### Showcase rendering
+
+`--showcase` (on `cnc-tend` and `cnc-failures`, with `--record`) renders an
+original, realistic-looking benchtop machining centre:
+- a cabinet with a framed safety window;
+- a spindle head parked at tool change;
+- bellows covers, a control pendant and a stack light;
+- a workshop setting, filmed in 1280x720 from the machine door.
+
+The dress is visual only (`environment/showcase.py`). It adds no contact,
+collision geometry or mass, and `tests/test_showcase.py` checks that a
+recovery episode is bit-identical with and without it. Experiments never
+use it.
 
 ## Design
 

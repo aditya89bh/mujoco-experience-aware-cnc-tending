@@ -134,6 +134,9 @@ def tend_main() -> None:
     parser.add_argument("--benchmark", type=Path, help="evaluation matrix (JSON)")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--record", type=Path, help="write an MP4 of the cycle")
+    parser.add_argument("--showcase", action="store_true",
+                        help="visual-only machine dress for videos (HD, door "
+                             "camera); physics is unchanged")
     parser.add_argument("--viewer", action="store_true")
     parser.add_argument("--out", type=Path, help="write episode results as JSON")
     args = parser.parse_args()
@@ -156,7 +159,7 @@ def tend_main() -> None:
                          seed=args.seed)
         config = replace(config, fixture=replace(config.fixture,
                                                  offset_m=tuple(args.fixture_offset)))
-        model = build_model(config)
+        model = build_model(config, showcase=args.showcase)
         data = mujoco.MjData(model)
         reset(model, data)
         cell = new_cell(model, data, args.machining_s)
@@ -164,7 +167,7 @@ def tend_main() -> None:
         if args.record is not None:
             from cnc_tending.visualization import VideoRecorder
 
-            hooks.append(VideoRecorder(model, args.record))
+            hooks.append(VideoRecorder(model, args.record, showcase=args.showcase))
         if args.viewer:
             from cnc_tending.visualization import LiveViewer
 

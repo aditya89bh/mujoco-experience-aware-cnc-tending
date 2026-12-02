@@ -26,6 +26,17 @@ def demo_camera() -> mujoco.MjvCamera:
     return camera
 
 
+def showcase_camera() -> mujoco.MjvCamera:
+    """Free camera in front of the machine door, for showcase videos."""
+    camera = mujoco.MjvCamera()
+    camera.type = mujoco.mjtCamera.mjCAMERA_FREE
+    camera.lookat[:] = (0.0, -0.08, 0.66)
+    camera.distance = 1.75
+    camera.azimuth = 95.0
+    camera.elevation = -18.0
+    return camera
+
+
 def brighten(model: mujoco.MjModel) -> None:
     """Visual-only headlight settings for the demo (no effect on physics)."""
     model.vis.headlight.ambient[:] = (0.45, 0.45, 0.45)
@@ -36,10 +47,15 @@ class VideoRecorder:
     """Renders the live simulation every 1/fps simulated seconds to an MP4."""
 
     def __init__(self, model: mujoco.MjModel, path: Path, fps: int = 30,
-                 width: int = 960, height: int = 720) -> None:
+                 width: int = 960, height: int = 720, showcase: bool = False) -> None:
         if shutil.which("ffmpeg") is None:
             raise RuntimeError("recording needs the ffmpeg executable on PATH")
         brighten(model)
+        if showcase:   # 16:9 HD, sharper shadows, camera at the machine door
+            width, height = 1280, 720
+            model.vis.quality.shadowsize = 4096
+            model.vis.headlight.ambient[:] = (0.3, 0.3, 0.3)
+            model.vis.headlight.diffuse[:] = (0.35, 0.35, 0.35)
         model.vis.global_.offwidth = max(model.vis.global_.offwidth, width)
         model.vis.global_.offheight = max(model.vis.global_.offheight, height)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -48,7 +64,7 @@ class VideoRecorder:
         self.frames = 0
         self._next = 0.0
         self._renderer = mujoco.Renderer(model, height, width)
-        self._camera = demo_camera()
+        self._camera = showcase_camera() if showcase else demo_camera()
         self._ffmpeg = subprocess.Popen(
             ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
              "-pix_fmt", "rgb24", "-s", f"{width}x{height}", "-r", str(fps),

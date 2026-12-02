@@ -37,8 +37,12 @@ def _named(root: ET.Element, tag: str, name: str) -> ET.Element:
     return result
 
 
-def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
-    """Build an independent model; upstream Panda files remain byte-for-byte intact."""
+def build_model(config: WorkcellConfig | None = None,
+                showcase: bool = False) -> mujoco.MjModel:
+    """Build an independent model; upstream Panda files remain byte-for-byte intact.
+
+    ``showcase`` adds visual-only machine dress for videos
+    (``environment.showcase``); it changes no contact, collision or mass."""
     config = config or WorkcellConfig()
     resources = files("cnc_tending.models")
     root = ET.fromstring(resources.joinpath("workcell.xml").read_text())
@@ -163,6 +167,11 @@ def build_model(config: WorkcellConfig | None = None) -> mujoco.MjModel:
         "name": CONFIG_TEXT,
         "data": json.dumps(config_to_dict(config), sort_keys=True),
     })
+
+    if showcase:
+        from cnc_tending.environment.showcase import dress
+
+        dress(root)
 
     assets = {
         "franka/assets/" + item.attrib["file"]: resources.joinpath(

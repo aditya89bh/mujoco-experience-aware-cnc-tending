@@ -75,9 +75,11 @@ def run_scenario(failure: FailureId, severity: Severity, part: str, seed: int,
                  record: Path | None = None, mode: str = "fixed",
                  budget: RecoveryBudget | None = None,
                  memory_store: Path | None = None,
-                 traces_out: Path | None = None) -> FailureEvaluation:
+                 traces_out: Path | None = None,
+                 showcase: bool = False) -> FailureEvaluation:
     config = replace(load_config(experiments / f"{part}.json"), seed=seed)
-    model = build_model(config)
+    # Showcase dress is visual only and used only for recordings.
+    model = build_model(config, showcase=showcase and record is not None)
     data = mujoco.MjData(model)
     reset(model, data)
     cell = new_cell(model, data, machining_s)
@@ -85,7 +87,7 @@ def run_scenario(failure: FailureId, severity: Severity, part: str, seed: int,
     if record is not None:
         from cnc_tending.visualization import VideoRecorder
 
-        hooks.append(VideoRecorder(model, record))
+        hooks.append(VideoRecorder(model, record, showcase=showcase))
     cell.robot.arm.step_hooks.extend(hooks)
     injector = FailureInjector([plan(
         FailureScenarioConfig(failure, severity, options=options), part)])
@@ -160,6 +162,9 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--machining-s", type=float, default=5.0)
     parser.add_argument("--experiments", type=Path, default=Path("experiments"))
     parser.add_argument("--record", type=Path, help="write an MP4 of the episode")
+    parser.add_argument("--showcase", action="store_true",
+                        help="record with the visual-only machine dress (HD, door "
+                             "camera); physics is unchanged")
     parser.add_argument("--benchmark", type=Path, help="failure matrix (JSON)")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--controller",
@@ -212,7 +217,7 @@ def main(argv: list[str] | None = None) -> None:
     result = run_scenario(FailureId(args.scenario), Severity(args.severity),
                           args.part, args.seed, options, args.machining_s,
                           args.experiments, args.record, args.controller, budget,
-                          args.memory_store, args.traces_out)
+                          args.memory_store, args.traces_out, args.showcase)
     record = result.to_dict()
     print(json.dumps({k: record[k] for k in (
         "verdict", "success", "failed_stage", "reason", "detection_latency_s",
