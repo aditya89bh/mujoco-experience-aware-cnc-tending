@@ -22,9 +22,11 @@ decides (frozen memory).
 
 from __future__ import annotations
 
+import time
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
+from cnc_tending.memory.compatibility import compatibility
 from cnc_tending.memory.confidence import Assessment, assess
 from cnc_tending.memory.experience import RecoveryExperience
 from cnc_tending.memory.ranking import (
@@ -66,6 +68,9 @@ class StructuredMemoryPolicy:
         self.fallbacks: list[str] = []      # why memory deferred, per decision
         self.notes: list[str] = []          # e.g. memory unavailable at start
         self.traces: list[DecisionTrace] = []
+        # per decision: wall-clock latency (not in the deterministic trace),
+        # store size, compatible and admitted experience counts
+        self.retrieval_stats: list[dict[str, float]] = []
 
     def bind(self, coordinator: RecoveryCoordinator) -> None:
         """Let traces be completed with the coordinator's events."""
@@ -77,9 +82,18 @@ class StructuredMemoryPolicy:
 
     def retrieve(self, context: RecoveryContext, offered: Sequence[Proposal]
                  ) -> tuple[RetrievalQuery, list[ScoredExperience], Assessment]:
+        start = time.perf_counter()
         query = query_from_context(context, offered, self.index.normaliser)
-        scored = self.score(query)[:self.settings.top_k]
-        return query, scored, assess(rank_actions(scored), self.settings.min_support)
+        admitted = self.score(query)
+        scored = admitted[:self.settings.top_k]
+        verdict = assess(rank_actions(scored), self.settings.min_support)
+        self.retrieval_stats.append({
+            "latency_s": time.perf_counter() - start, "store_size": len(self.index),
+            "compatible": sum(
+                compatibility(query, e, self.settings.allow_cross_shape).ok
+                for e in self.index.experiences),
+            "admitted": len(admitted)})
+        return query, scored, verdict
 
     def score(self, query: RetrievalQuery) -> list[ScoredExperience]:
         return score_experiences(query, self.index, self.settings.min_similarity,

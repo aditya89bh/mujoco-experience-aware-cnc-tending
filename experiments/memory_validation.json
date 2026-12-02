@@ -1,0 +1,32 @@
+{
+  "name": "phase6-memory-validation-1",
+  "description": "Phase 6 memory development-validation experiment, committed before any of its episodes ran. It is an engineering check of the memory controllers, not the definitive comparison (Phase 7). Seeds 2001-2005 are validation seeds, never used for population or development; Phase 7 evaluation seeds (5000-5999) are untouched. Memory is read-only from frozen snapshots of the population-1 store. Set V_observed: scenarios where recovery acts and the corpus may hold alternatives or repeated failures, at medium and high severity on the billet and the irregular part, for reactive-v1, structured-memory and hybrid-memory on identical conditions. Set V_unseen_severity: high severity on a new seed with memory built only from the population episodes at low and medium severity (the severity is used only to select population episodes for that store, never by a policy). Set V_empty: both memory controllers with an empty store, which must reproduce the reactive decisions. Multiple eligible actions arise in blocked motion (two re-entry heights and replanning), unstable grasps (replan or regrasp) and invalid seating (measure or reseat); low-similarity cases arise from the new seeds and parts.",
+  "run": "validation-1",
+  "partitions": ["validation"],
+  "controllers": ["reactive", "structured-memory", "hybrid-memory"],
+  "record": false,
+  "machining_s": 5.0,
+  "experiments": "experiments",
+  "options": {"F14": {"target": "raw_workpiece"}},
+  "store": "results/memory/population-1-frozen.sqlite",
+  "sets": {
+    "V_observed": {
+      "scenarios": ["F04", "F05", "F06", "F08", "F10", "F11", "F12", "F13", "F15", "F16"],
+      "severities": ["medium", "high"],
+      "seed_parts": [[2001, "billet"], [2002, "irregular"]]
+    },
+    "V_unseen_severity": {
+      "scenarios": ["F04", "F05", "F06", "F08", "F10", "F11", "F12", "F13", "F15", "F16"],
+      "severities": ["high"],
+      "seed_parts": [[2003, "billet"]],
+      "store": "results/memory/population-1-low-medium.sqlite"
+    },
+    "V_empty": {
+      "scenarios": ["F04", "F05", "F06", "F08", "F10", "F11", "F12", "F13", "F15", "F16"],
+      "severities": ["medium"],
+      "seed_parts": [[2004, "billet"]],
+      "controllers": ["structured-memory", "hybrid-memory"],
+      "store": "results/memory/empty.sqlite"
+    }
+  }
+}

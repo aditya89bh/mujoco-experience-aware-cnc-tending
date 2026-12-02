@@ -138,6 +138,7 @@ def run_memory_episode(item: MemoryEpisode, commit: str = "unknown") -> dict[str
         record["fallbacks"] = list(policy.fallbacks)
         record["memory_notes"] = list(policy.notes)
         record["memory_size"] = len(policy.index)
+        record["retrieval_stats"] = list(policy.retrieval_stats)
     if item.record:
         recorder.finish(terminal.category, episode.cycle_time_s)
         entries = [e.to_entry() for e in recorder.experiences]
@@ -214,5 +215,5 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[MemoryEpisode]]:
                 items.append(MemoryEpisode(
                     name, replace(spec, controller=name_c), matrix["run"],
                     record=bool(matrix.get("record", False)),
-                    store=str(matrix.get("store", ""))))
+                    store=str(definition.get("store", matrix.get("store", "")))))
     return matrix, items

@@ -56,3 +56,18 @@ def test_population_episode_records_and_ingests(tmp_path: Path) -> None:
     assert problems == [] and len(episodes) == 1
     assert all(e.provenance["partition"] == "population"
                and e.provenance["generation"] == "exploratory" for e in experiences)
+
+
+def test_validation_matrix_is_declared_on_validation_seeds() -> None:
+    from collections import Counter
+
+    from cnc_tending.memory.provenance import Partition, partition_of_seed
+
+    matrix, items = load_matrix(Path("experiments/memory_validation.json"))
+    assert len(items) == 170
+    assert {partition_of_seed(i.spec.seed) for i in items} == {Partition.VALIDATION}
+    counts = Counter((i.set, i.spec.controller) for i in items)
+    assert counts[("V_observed", "reactive")] == counts[("V_observed",
+                                                          "hybrid-memory")] == 40
+    assert {i.store for i in items if i.set == "V_empty"} == {
+        "results/memory/empty.sqlite"}
