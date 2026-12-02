@@ -48,3 +48,24 @@ def test_translation_uses_the_current_proposal() -> None:
     current = next(p for p in offered if variant(p) == variant(HIGH))
     assert proposal.parameters == current.parameters
     assert translate(ranked[0], [p for p in offered if p != current]) is None
+
+
+def test_parameter_adaptation_within_validated_values() -> None:
+    from cnc_tending.memory.ranking import rank_actions, score_experiences
+    from cnc_tending.memory.retrieval import query_from_context
+    from cnc_tending.memory.translation import adapt
+
+    offered = list(ReactivePolicy().propose(context()))
+    # one success at 10 cm: too little to recommend, enough evidence on the
+    # 5 cm failure to prefer the other validated height
+    memory = [stored(REROUTE, verified=False, index=i) for i in range(2)] + [
+        stored(HIGH, index=5)]
+    evidence = rank_actions(score_experiences(query_from_context(context(), offered),
+                                              memory, 0.5))
+    adapted, notes = adapt(offered, evidence, min_support=2)
+    assert variants(adapted)[:2] == [variant(HIGH), variant(REROUTE)]
+    assert sorted(variants(adapted)) == sorted(variants(offered))
+    assert notes == ["replan(mode=reroute): replan(mode=reroute,raise_m=0.05) -> "
+                     "replan(mode=reroute,raise_m=0.1)"]
+    unchanged, none = adapt(offered, [], min_support=2)
+    assert unchanged == offered and none == []

@@ -29,7 +29,7 @@ from cnc_tending.memory.confidence import Assessment, assess
 from cnc_tending.memory.experience import RecoveryExperience
 from cnc_tending.memory.ranking import ExperienceIndex, rank_actions, score_experiences
 from cnc_tending.memory.retrieval import query_from_context
-from cnc_tending.memory.translation import translate
+from cnc_tending.memory.translation import adapt, translate
 from cnc_tending.recovery.actions import RecoveryAction as A
 from cnc_tending.recovery.context import RecoveryContext
 from cnc_tending.recovery.policy import Proposal, RecoveryPolicy
@@ -71,7 +71,8 @@ class StructuredMemoryPolicy:
         if not movable:
             return offered
         verdict = self.assess(context, offered)
-        return order(offered, verdict)
+        adapted, _ = adapt(offered, verdict.considered, self.settings.min_support)
+        return order(adapted, verdict)
 
 
 def order(offered: list[Proposal], verdict: Assessment) -> list[Proposal]:

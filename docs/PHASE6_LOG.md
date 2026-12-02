@@ -63,3 +63,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **F** | | **Structured-memory recovery policy** |
 | 33 | | structured-memory policy (registered as `structured-memory`) |
 | 34 | | experience-to-action translation |
+| 35 | | contextual action-parameter adaptation (validated re-entry heights only; other parameters are not exposed by the shared primitives) |
