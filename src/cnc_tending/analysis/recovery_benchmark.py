@@ -5,6 +5,9 @@ identical episodes (pre-declared in ``experiments/benchmark_recovery.json``).
 from __future__ import annotations
 
 import json
+import math
+import statistics
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import replace
 from itertools import product
@@ -126,3 +129,131 @@ def pair(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
                       "exposure_differs": (a is None) != (b is None) or (
                           a is not None and b is not None and abs(a - b) > 1e-6)})
     return pairs
+
+
+# --- analysis -------------------------------------------------------------------
+Z95 = 1.959963984540054
+
+
+def wilson(k: int, n: int) -> dict[str, float]:
+    """Proportion with its Wilson score 95 % interval."""
+    if n == 0:
+        return {"k": 0, "n": 0, "rate": float("nan"), "low": float("nan"),
+                "high": float("nan")}
+    p = k / n
+    denominator = 1 + Z95 ** 2 / n
+    centre = (p + Z95 ** 2 / (2 * n)) / denominator
+    half = Z95 * math.sqrt(p * (1 - p) / n + Z95 ** 2 / (4 * n * n)) / denominator
+    return {"k": k, "n": n, "rate": p, "low": max(0.0, centre - half),
+            "high": min(1.0, centre + half)}
+
+
+def mcnemar_exact(b: int, c: int) -> float:
+    """Two-sided exact McNemar p-value for discordant pair counts b and c."""
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = float(sum(math.comb(n, i) for i in range(min(b, c) + 1))) / float(2 ** n)
+    return min(1.0, 2 * tail)
+
+
+def _injected(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [r for r in records if r.get("evaluation")]
+
+
+def controller_summary(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Measures for one controller's records. Denominators are explicit:
+    injected episodes unless stated otherwise."""
+    injected = _injected(records)
+    controls = [r for r in records if not r.get("evaluation")]
+    n = len(injected)
+    ev = [r["evaluation"] for r in injected]
+    verdicts = Counter(e["verdict"] for e in ev)
+    activated = sum(e["injection"]["activation_time_s"] is not None for e in ev)
+    harmed = [e for e in ev if e["verdict"] in ("recovered", "detected", "missed")]
+    attempted = [e for e in ev if e["recovery_actions"] > 0]
+    completed = sum(r["terminal"]["category"] == "completed" for r in injected)
+    escalated = [r for r in injected if r["evaluation"]["escalation"]]
+    nominal = [r["cycle_time_s"] for r in controls if r["success"]]
+    base = statistics.fmean(nominal) if nominal else float("nan")
+    recovered_times = [r["cycle_time_s"] for r in injected
+                       if r["evaluation"]["verdict"] == "recovered"]
+    return {
+        "episodes": n,
+        "activated": activated,
+        "verdicts": dict(verdicts),
+        "manufacturing_completed": wilson(completed, n),
+        "recovery_attempted": wilson(len(attempted), len(harmed)),  # of harmed
+        "recovery_succeeded": wilson(verdicts["recovered"], len(attempted)),
+        "safe_escalation": wilson(sum(r["terminal"]["category"] == "safe_stop"
+                                      for r in escalated), n),
+        "unsafe_termination": wilson(sum(r["terminal"]["category"] == "unsafe_stop"
+                                         for r in injected), n),
+        "escalation_categories": dict(Counter(r["evaluation"]["escalation"]
+                                              for r in escalated)),
+        "dropped_parts": sum(bool(r["dropped"]) for r in injected),
+        "unintended_contact_episodes": sum(bool(r["unintended_contacts"])
+                                           for r in injected),
+        "interlock_refusals": sum("interlock:" in r["reason"] for r in injected),
+        "false_alarms": sum(e["false_alarms"] for e in ev),
+        "spurious_symptoms": sum(e["spurious_symptoms"] for e in ev),
+        "recovery_actions": sum(e["recovery_actions"] for e in ev),
+        "recovery_actions_verified": sum(e["recovery_verified"] for e in ev),
+        "recovery_rejections": sum(e["recovery_rejected"] for e in ev),
+        "detection_latency_s": _stats([e["detection_latency_s"] for e in ev
+                                       if e["detection_latency_s"] is not None]),
+        "nominal_controls": wilson(sum(r["success"] for r in controls), len(controls)),
+        "nominal_cycle_s": base,
+        "added_cycle_s_when_recovered": _stats([t - base for t in recovered_times]),
+    }
+
+
+def _stats(values: list[float]) -> dict[str, float]:
+    if not values:
+        return {}
+    return {"mean": statistics.fmean(values), "min": min(values),
+            "max": max(values), "n": float(len(values))}
+
+
+def breakdown(records: list[dict[str, Any]], field: str) -> dict[str, Any]:
+    groups: dict[str, list[dict[str, Any]]] = {}
+    for r in _injected(records):
+        groups.setdefault(str(r["spec"][field]), []).append(r)
+    return {k: {"completed": wilson(sum(r["terminal"]["category"] == "completed"
+                                        for r in v), len(v)),
+                "verdicts": dict(Counter(r["evaluation"]["verdict"] for r in v))}
+            for k, v in sorted(groups.items())}
+
+
+def analyse(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per set: each controller's measures, breakdowns, and the paired
+    comparison of manufacturing completion."""
+    result: dict[str, Any] = {}
+    for name in sorted({r["set"] for r in records}):
+        subset = [r for r in records if r["set"] == name]
+        pairs = [p for p in pair(subset) if p["fixed"].get("evaluation")]
+        done = [(p["fixed"]["terminal"]["category"] == "completed",
+                 p["reactive"]["terminal"]["category"] == "completed") for p in pairs]
+        b = sum(f and not r for f, r in done)
+        c = sum(r and not f for f, r in done)
+        result[name] = {
+            "controllers": {
+                mode: {"summary": controller_summary(
+                           [r for r in subset if r["spec"]["controller"] == mode]),
+                       "by_scenario": breakdown([r for r in subset if
+                                                 r["spec"]["controller"] == mode],
+                                                "failure_id"),
+                       "by_severity": breakdown([r for r in subset if
+                                                 r["spec"]["controller"] == mode],
+                                                "severity"),
+                       "by_part": breakdown([r for r in subset if
+                                             r["spec"]["controller"] == mode], "part")}
+                for mode in ("fixed", "reactive")},
+            "paired_completion": {
+                "pairs": len(done), "both": sum(f and r for f, r in done),
+                "fixed_only": b, "reactive_only": c,
+                "neither": sum(not f and not r for f, r in done),
+                "mcnemar_exact_p": mcnemar_exact(b, c),
+                "exposure_differs": sum(p["exposure_differs"] for p in pairs)},
+        }
+    return result
