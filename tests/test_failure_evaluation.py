@@ -12,6 +12,7 @@ from cnc_tending.failures.records import GroundTruthLog, InjectionRecord
 from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import Severity
 from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.recovery.stopping import TerminalVerdict
 from cnc_tending.tending.cycle import CycleEpisode, StageRecord
 
 OBSERVATION: dict[str, object] = {
@@ -80,3 +81,36 @@ def test_a_refused_load_is_scored_as_detected_with_its_latency() -> None:
     assert 2.0 <= result.detection_latency_s < 2.1
     assert result.safe_termination
     assert result.to_dict()["injection"]["failure_id"] == "F15"  # type: ignore[index]
+
+
+def test_recovered_and_spurious_symptom_metrics() -> None:
+    recovered = _episode(True, failure_at=2.0)
+    recovered.resumed_from = ["initialise"]
+    recovered.recovery_events = [
+        {"action": "retry_grasp", "rejected": [], "escalation": "",
+         "result": {"status": "verified"}},
+        {"action": "reseat", "rejected": ["machining is running"], "escalation": "",
+         "result": None}]
+    result = evaluate(recovered, _log(0.5))
+    assert result.verdict is Verdict.RECOVERED
+    assert result.detection_latency_s == 1.5
+    assert (result.recovery_actions, result.recovery_verified,
+            result.recovery_rejected) == (1, 1, 1)
+    # A symptom after activation in an episode that succeeded without any
+    # recovery is spurious evidence (Phase 4's false-alarm measure missed it).
+    tolerated = _episode(True, failure_at=2.0)
+    spurious = evaluate(tolerated, _log(0.5))
+    assert spurious.verdict is Verdict.TOLERATED and spurious.spurious_symptoms == 1
+    assert spurious.to_dict()["symptom_onset_measurable"] is False
+
+
+def test_escalation_and_terminal_outcome_are_scored() -> None:
+    episode = _episode(False, failure_at=2.0)
+    episode.recovery_events = [{"action": "escalate", "rejected": [],
+                                "escalation": "insufficient_clamp_capability",
+                                "result": {"status": "verified"}}]
+    verdict = TerminalVerdict(False, True, "safe_stop", (), False)
+    result = evaluate(episode, _log(0.5), verdict)
+    assert result.escalation == "insufficient_clamp_capability"
+    assert result.recovery_actions == 0 and result.terminal_category == "safe_stop"
+    assert result.safe_termination and not result.manufacturing_completed

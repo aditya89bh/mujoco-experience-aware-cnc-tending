@@ -77,7 +77,7 @@ def run_episode(spec: FailureEpisodeSpec) -> dict[str, Any]:
         injector = FailureInjector([plan(failure, spec.part)])
         episode, log = run_injected_cycle(cell, spec.part, spec.seed, injector,
                                           recovery)
-        evaluation = evaluate(episode, log).to_dict()
+        evaluation = evaluate(episode, log, terminal_verdict(cell, episode)).to_dict()
     return {"spec": asdict(spec), "wall_time_s": time.perf_counter() - start,
             "success": episode.success, "failed_stage": episode.failed_stage,
             "reason": episode.reason, "cycle_time_s": episode.cycle_time_s,
