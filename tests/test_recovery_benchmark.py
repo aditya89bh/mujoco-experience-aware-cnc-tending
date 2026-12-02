@@ -3,7 +3,13 @@
 from collections import Counter
 from pathlib import Path
 
-from cnc_tending.analysis.recovery_benchmark import load_recovery_matrix
+from cnc_tending.analysis.recovery_benchmark import (
+    load_records,
+    load_recovery_matrix,
+    pair,
+    run_paired,
+)
+from cnc_tending.failures.benchmark import FailureEpisodeSpec
 from cnc_tending.failures.configuration import FailureScenarioConfig
 from cnc_tending.failures.scenarios import plan
 from cnc_tending.failures.severity import Severity
@@ -36,3 +42,18 @@ def test_the_fresh_set_is_valid_balanced_and_disjoint_from_development() -> None
     for spec in injected:  # every condition is a valid scenario configuration
         plan(FailureScenarioConfig(FailureId(spec.failure_id), Severity(spec.severity),
                                    options=dict(spec.options)), spec.part)
+
+
+def test_the_runner_checkpoints_resumes_and_pairs(tmp_path: Path) -> None:
+    specs = [("T", FailureEpisodeSpec("F15", "medium", "billet", 7)),
+             ("T", FailureEpisodeSpec("F15", "medium", "billet", 7,
+                                      controller="reactive"))]
+    out = tmp_path / "episodes.jsonl"
+    first = run_paired(specs[:1], out)
+    assert len(first) == 1
+    both = run_paired(specs, out, workers=2)  # resumes: only the second runs
+    assert len(both) == 2 and len(load_records(out)) == 2
+    (paired,) = pair(both)
+    assert not paired["exposure_differs"]
+    assert paired["fixed"]["evaluation"]["verdict"] == "detected"
+    assert paired["reactive"]["evaluation"]["verdict"] in ("recovered", "detected")
