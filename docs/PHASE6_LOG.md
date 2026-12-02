@@ -73,3 +73,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 41 | | lexical retrieval adapter (TF-IDF cosine; labelled lexical, not learned embeddings) |
 | 42 | | hybrid score fusion (physical-similarity floor) |
 | 43 | | hybrid-memory policy (registered as `hybrid-memory`) |
+| 44 | | hybrid retrieval and policy tests |
