@@ -13,6 +13,9 @@ dependencies = [
   "mujoco==4.0.1",
   "numpy==2.4.6; python_version < '3.12'",
   "numpy==2.5.5; python_version >= '3.12'",
+  "pydantic==2.14.4",
+  # Pinned to the v0.2.0 release tag commit (not published on PyPI).
+  "robot-experience-memory @ git+https://github.com/aditya89bh/robot-experience-memory@c476d5bf73e72facebfd7a65d4646007afb75880",
 ]
 
 [project.optional-dependencies]
@@ -28,6 +31,9 @@ cnc-failures = "cnc_tending.failures.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cnc_tending"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.hatch.build]
 include = ["src/cnc_tending/**"]
