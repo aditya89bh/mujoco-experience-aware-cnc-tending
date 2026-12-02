@@ -28,3 +28,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 02 | | dependency integration and version pinning |
 | 03 | | simulator-independent memory port |
 | 04 | | external memory adapter |
+| 05 | | memory configuration |
