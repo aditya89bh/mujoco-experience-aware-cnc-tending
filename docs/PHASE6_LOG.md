@@ -47,3 +47,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | **D** | | **Experience recording and persistence** |
 | 19 | | recovery lifecycle recording hooks |
 | 20 | | verified outcome finalisation (episode outcome as a linked record) |
+| 21 | | successful experience recording |
