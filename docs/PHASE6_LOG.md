@@ -78,3 +78,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 45 | | shared recovery-action capability audit; F08 extraction gap analysed; reactive-v2 not introduced (see SHARED_CAPABILITIES.md) |
 | 46 | | memory safety supervisor integration |
 | 47 | | ground-truth leakage prevention tests |
+| 48 | | training and evaluation isolation (seed partitions and provenance) |
