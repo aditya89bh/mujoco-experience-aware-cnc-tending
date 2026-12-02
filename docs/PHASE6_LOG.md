@@ -87,3 +87,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 53 | `12a9548` | predeclared memory development-validation matrix (170 episodes on validation seeds) |
 | 54 | | memory retrieval evaluation (validation-1) |
 | 55 | | memory-enabled physical recovery experiments (validation-1, paired) |
+| 56 | | memory lifecycle and reproducibility validation |
