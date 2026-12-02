@@ -27,13 +27,13 @@ def demo_camera() -> mujoco.MjvCamera:
 
 
 def showcase_camera() -> mujoco.MjvCamera:
-    """Free camera in front of the machine door, for showcase videos."""
+    """Free camera framing the robot, the machine and its controls."""
     camera = mujoco.MjvCamera()
     camera.type = mujoco.mjtCamera.mjCAMERA_FREE
-    camera.lookat[:] = (0.0, -0.08, 0.66)
-    camera.distance = 1.75
-    camera.azimuth = 95.0
-    camera.elevation = -18.0
+    camera.lookat[:] = (0.33, -0.1, 0.64)
+    camera.distance = 2.35
+    camera.azimuth = 115.0
+    camera.elevation = -16.0
     return camera
 
 

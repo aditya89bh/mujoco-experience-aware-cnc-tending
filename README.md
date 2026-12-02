@@ -64,16 +64,22 @@ every failure scenario, recovery safety and the benchmark tooling.
 ### Showcase rendering
 
 `--showcase` (on `cnc-tend` and `cnc-failures`, with `--record`) renders an
-original, realistic-looking benchtop machining centre:
-- a cabinet with a framed safety window;
-- a spindle head parked at tool change;
-- bellows covers, a control pendant and a stack light;
-- a workshop setting, filmed in 1280x720 from the machine door.
+original model in the style of a compact vertical machining centre (VMC):
+- a pedestal with a stainless band;
+- a glazed sliding door with handle and safety labels, behind a fixed
+  glass section;
+- the spindle head and vise inside;
+- a cable carrier and motor housing on the roof;
+- a control cabinet with screen, keypad and emergency stop, under a stack
+  light;
+- a workshop setting, filmed in 1280x720.
 
 The dress is visual only (`environment/showcase.py`). It adds no contact,
-collision geometry or mass, and `tests/test_showcase.py` checks that a
-recovery episode is bit-identical with and without it. Experiments never
-use it.
+collision geometry or mass. `tests/test_showcase.py` checks two things:
+- a recovery episode is bit-identical with and without the dress;
+- the arm and the carried part never pass through it.
+
+Experiments never use it.
 
 ## Design
 
