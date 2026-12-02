@@ -79,3 +79,22 @@ def test_lexical_retrieval() -> None:
     tiny = LexicalIndex({"a": "grip firm", "b": "grip weak"})
     assert tiny.similarity("grip firm", "a") > tiny.similarity("grip firm", "b")
     assert LEXICAL_VERSION.startswith("lexical")
+
+
+def test_fusion_never_lets_text_override_physics() -> None:
+
+    from cnc_tending.memory.hybrid import FUSION_WEIGHTS_V1, fused_scorer
+
+    query = query_from_context(context(), OFFER)
+    near = stored(index=1)
+    # same words (stage, condition, symptoms, grip, vise ...) but the part is
+    # 30 cm away: physically a different situation
+    far = stored(index=2, part_position_m=(0.72, -0.1, 0.83),
+                 tcp_position_m=(0.72, -0.1, 0.9))
+    index = ExperienceIndex([near, far])
+    scorer = fused_scorer(index.experiences)
+    lexical = scorer.scores(query, far, index)["lexical"]
+    assert lexical > 0.9                                   # reads the same
+    scored = scorer.score_experiences(query, index, min_similarity=0.0)
+    assert [s.experience for s in scored] == [near]        # but is not admitted
+    assert sum(FUSION_WEIGHTS_V1.values()) == 1.0

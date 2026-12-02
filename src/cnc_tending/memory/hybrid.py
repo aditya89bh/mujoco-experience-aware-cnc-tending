@@ -72,10 +72,23 @@ def tag_component(query: RetrievalQuery, experience: RecoveryExperience,
     return float(tag_similarity_score(upstream, to_bundle(entry)))
 
 
+FUSION_VERSION = "fusion/1"
+FUSION_WEIGHTS_V1 = {"structured": 0.6, "lexical": 0.25, "tags": 0.15}
+PHYSICAL_FLOOR = 0.3      # below this structured score, nothing else counts
+
+
 @dataclass(frozen=True)
 class HybridScorer:
+    """Weighted mean of component scores, applied only to experiences that
+    passed the hard compatibility filter *and* whose structured (physical)
+    score reaches ``floor``: lexical or tag agreement can raise or lower
+    the rank of physically similar experiences, never admit a physically
+    dissimilar one."""
+
     components: Mapping[str, Component]
     weights: Mapping[str, float]
+    floor: float = 0.0
+    gate: str = "structured"
 
     def __post_init__(self) -> None:
         if set(self.components) != set(self.weights):
@@ -101,6 +114,8 @@ class HybridScorer:
             if not compatibility(query, experience, allow_cross_shape).ok:
                 continue
             parts = self.scores(query, experience, index)
+            if self.gate in parts and parts[self.gate] < self.floor:
+                continue
             similarity = self.fuse(parts)
             if similarity >= min_similarity:
                 scored.append(ScoredExperience(experience, parts.get("structured", 0.0),
@@ -121,3 +136,13 @@ def lexical_component(lexical: LexicalIndex) -> Component:
 def lexical_index(experiences: tuple[RecoveryExperience, ...]) -> LexicalIndex:
     return LexicalIndex({e.identity.experience_id: describe_context(e.before)
                          for e in experiences})
+
+
+def fused_scorer(experiences: tuple[RecoveryExperience, ...],
+                 weights: Mapping[str, float] | None = None,
+                 floor: float = PHYSICAL_FLOOR) -> HybridScorer:
+    """The versioned hybrid scorer (fusion/1) for a memory corpus."""
+    return HybridScorer({"structured": structured_component,
+                         "lexical": lexical_component(lexical_index(experiences)),
+                         "tags": tag_component},
+                        dict(weights or FUSION_WEIGHTS_V1), floor)
