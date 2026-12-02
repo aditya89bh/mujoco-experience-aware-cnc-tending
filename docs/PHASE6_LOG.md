@@ -38,9 +38,11 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 11 | `21930d9` | recovery experience outcome schema |
 | 12 | `0da3a49` | experience validation and serialization |
 | **C** | | **Physical context representation** |
-| 13 | | robot-state feature extraction |
-| 14 | | workpiece-state feature extraction |
-| 15 | | contact and grasp features |
-| 16 | | machine and fixture features (adds the machine's seating measurement and machining progress to `Observation`) |
-| 17 | | context normalisation (fixed physical scales; fitting restricted to development and population data) |
-| 18 | | physical feature validation |
+| 13 | `f905a7c` | robot-state feature extraction |
+| 14 | `406a1bd` | workpiece-state feature extraction |
+| 15 | `1f5db54` | contact and grasp features |
+| 16 | `dd70f1c` | machine and fixture features (adds the machine's seating measurement and machining progress to `Observation`) |
+| 17 | `0504ad7` | context normalisation (fixed physical scales; fitting restricted to development and population data) |
+| 18 | `b6d653a` | physical feature validation |
+| **D** | | **Experience recording and persistence** |
+| 19 | | recovery lifecycle recording hooks |
