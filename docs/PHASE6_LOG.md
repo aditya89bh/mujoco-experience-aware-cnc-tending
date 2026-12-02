@@ -86,3 +86,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 52 | `7fa42b7` | memory inspection and diagnostics; corrected the success rule for preparatory steps (measure, stabilise), crediting the recovery they enable |
 | 53 | `12a9548` | predeclared memory development-validation matrix (170 episodes on validation seeds) |
 | 54 | | memory retrieval evaluation (validation-1) |
+| 55 | | memory-enabled physical recovery experiments (validation-1, paired) |

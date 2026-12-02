@@ -1,0 +1,226 @@
+{
+ "V_empty": {
+  "controllers": {
+   "hybrid-memory": {
+    "completed": {
+     "high": 0.8318196702937638,
+     "k": 6,
+     "low": 0.31267376973365824,
+     "n": 10,
+     "rate": 0.6
+    },
+    "episodes": 10,
+    "fallback_decisions": 11,
+    "mean_cycle_s_completed": 123.96533333323558,
+    "mean_recovery_actions": 1.1,
+    "recovered": 4,
+    "recovery_actions": 11,
+    "safe_stop": 3,
+    "unsafe_stop": 1
+   },
+   "structured-memory": {
+    "completed": {
+     "high": 0.8318196702937638,
+     "k": 6,
+     "low": 0.31267376973365824,
+     "n": 10,
+     "rate": 0.6
+    },
+    "episodes": 10,
+    "fallback_decisions": 11,
+    "mean_cycle_s_completed": 123.96533333323558,
+    "mean_recovery_actions": 1.1,
+    "recovered": 4,
+    "recovery_actions": 11,
+    "safe_stop": 3,
+    "unsafe_stop": 1
+   }
+  }
+ },
+ "V_observed": {
+  "controllers": {
+   "hybrid-memory": {
+    "completed": {
+     "high": 0.5296756086269889,
+     "k": 15,
+     "low": 0.24222979167233266,
+     "n": 40,
+     "rate": 0.375
+    },
+    "episodes": 40,
+    "fallback_decisions": 47,
+    "mean_cycle_s_completed": 123.43253333323133,
+    "mean_recovery_actions": 1.275,
+    "recovered": 7,
+    "recovery_actions": 51,
+    "safe_stop": 21,
+    "unsafe_stop": 4
+   },
+   "reactive": {
+    "completed": {
+     "high": 0.5296756086269889,
+     "k": 15,
+     "low": 0.24222979167233266,
+     "n": 40,
+     "rate": 0.375
+    },
+    "episodes": 40,
+    "fallback_decisions": 0,
+    "mean_cycle_s_completed": 123.43253333323133,
+    "mean_recovery_actions": 1.3,
+    "recovered": 7,
+    "recovery_actions": 52,
+    "safe_stop": 21,
+    "unsafe_stop": 4
+   },
+   "structured-memory": {
+    "completed": {
+     "high": 0.5296756086269889,
+     "k": 15,
+     "low": 0.24222979167233266,
+     "n": 40,
+     "rate": 0.375
+    },
+    "episodes": 40,
+    "fallback_decisions": 45,
+    "mean_cycle_s_completed": 123.43253333323133,
+    "mean_recovery_actions": 1.275,
+    "recovered": 7,
+    "recovery_actions": 51,
+    "safe_stop": 21,
+    "unsafe_stop": 4
+   }
+  },
+  "reactive_vs_hybrid-memory": {
+   "conditions_with_different_actions": [
+    "V_observed|F05|high|irregular|2002"
+   ],
+   "cycle_s_difference_when_both_complete": {
+    "mean": 0.0,
+    "n": 15
+   },
+   "different_actions": 1,
+   "fewer_recovery_actions": 1,
+   "mcnemar_exact_p": 1.0,
+   "memory_completed_reactive_not": [],
+   "more_recovery_actions": 0,
+   "pairs": 40,
+   "reactive_completed_memory_not": [],
+   "unsafe_reactive_vs_memory": [
+    4,
+    4
+   ]
+  },
+  "reactive_vs_structured-memory": {
+   "conditions_with_different_actions": [
+    "V_observed|F05|high|irregular|2002"
+   ],
+   "cycle_s_difference_when_both_complete": {
+    "mean": 0.0,
+    "n": 15
+   },
+   "different_actions": 1,
+   "fewer_recovery_actions": 1,
+   "mcnemar_exact_p": 1.0,
+   "memory_completed_reactive_not": [],
+   "more_recovery_actions": 0,
+   "pairs": 40,
+   "reactive_completed_memory_not": [],
+   "unsafe_reactive_vs_memory": [
+    4,
+    4
+   ]
+  }
+ },
+ "V_unseen_severity": {
+  "controllers": {
+   "hybrid-memory": {
+    "completed": {
+     "high": 0.5098375284633583,
+     "k": 2,
+     "low": 0.05668215145437519,
+     "n": 10,
+     "rate": 0.2
+    },
+    "episodes": 10,
+    "fallback_decisions": 19,
+    "mean_cycle_s_completed": 130.63299999989565,
+    "mean_recovery_actions": 1.9,
+    "recovered": 2,
+    "recovery_actions": 19,
+    "safe_stop": 7,
+    "unsafe_stop": 1
+   },
+   "reactive": {
+    "completed": {
+     "high": 0.5098375284633583,
+     "k": 2,
+     "low": 0.05668215145437519,
+     "n": 10,
+     "rate": 0.2
+    },
+    "episodes": 10,
+    "fallback_decisions": 0,
+    "mean_cycle_s_completed": 130.63299999989565,
+    "mean_recovery_actions": 1.9,
+    "recovered": 2,
+    "recovery_actions": 19,
+    "safe_stop": 7,
+    "unsafe_stop": 1
+   },
+   "structured-memory": {
+    "completed": {
+     "high": 0.5098375284633583,
+     "k": 2,
+     "low": 0.05668215145437519,
+     "n": 10,
+     "rate": 0.2
+    },
+    "episodes": 10,
+    "fallback_decisions": 19,
+    "mean_cycle_s_completed": 130.63299999989565,
+    "mean_recovery_actions": 1.9,
+    "recovered": 2,
+    "recovery_actions": 19,
+    "safe_stop": 7,
+    "unsafe_stop": 1
+   }
+  },
+  "reactive_vs_hybrid-memory": {
+   "conditions_with_different_actions": [],
+   "cycle_s_difference_when_both_complete": {
+    "mean": 0.0,
+    "n": 2
+   },
+   "different_actions": 0,
+   "fewer_recovery_actions": 0,
+   "mcnemar_exact_p": 1.0,
+   "memory_completed_reactive_not": [],
+   "more_recovery_actions": 0,
+   "pairs": 10,
+   "reactive_completed_memory_not": [],
+   "unsafe_reactive_vs_memory": [
+    1,
+    1
+   ]
+  },
+  "reactive_vs_structured-memory": {
+   "conditions_with_different_actions": [],
+   "cycle_s_difference_when_both_complete": {
+    "mean": 0.0,
+    "n": 2
+   },
+   "different_actions": 0,
+   "fewer_recovery_actions": 0,
+   "mcnemar_exact_p": 1.0,
+   "memory_completed_reactive_not": [],
+   "more_recovery_actions": 0,
+   "pairs": 10,
+   "reactive_completed_memory_not": [],
+   "unsafe_reactive_vs_memory": [
+    1,
+    1
+   ]
+  }
+ }
+}

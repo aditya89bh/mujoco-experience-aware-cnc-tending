@@ -98,3 +98,65 @@ Observations:
   too mixed to recommend.
 - **Latency is negligible:** milliseconds against recovery actions that
   take seconds of simulated time.
+
+### Physical recovery (item 55)
+
+The full report is in
+[`data/memory_validation_physical.json`](data/memory_validation_physical.json).
+
+| Set (episodes per controller) | reactive-v1 | structured-memory | hybrid-memory |
+| --- | --- | --- | --- |
+| V_observed (40): completed / safe stop / unsafe stop | 15 / 21 / 4 | 15 / 21 / 4 | 15 / 21 / 4 |
+| V_unseen_severity (10) | 2 / 7 / 1 | 2 / 7 / 1 | 2 / 7 / 1 |
+| V_empty (10, memory controllers only) | - | 6 / 3 / 1 | 6 / 3 / 1 |
+| Recovery actions executed, V_observed | 52 | 51 | 51 |
+
+In the paired comparison (V_observed, 40 pairs), the executed actions
+differed in **one** condition, F05 high on the irregular part:
+- the reactive controller retried the grasp twice, then escalated;
+- both memory controllers retried once, then escalated. Memory had
+  well-supported evidence that the grasp retry fails in this situation
+  (28 failures in 28 attempts on the irregular part in the population).
+
+The terminal outcome was the same safe stop, reached 0.3 s sooner with
+one fewer recovery action. No condition was completed by one controller
+and not the other (McNemar p = 1.0), and unsafe stops were identical
+(4 vs 4, 1 vs 1). With an empty store, both memory controllers
+reproduced reactive decisions in every decision, as designed.
+
+**What this shows:**
+- **Mechanics work.** The memory controllers make real, traced, safe
+  decisions from a real corpus. Abstention and fallback work. Negative
+  evidence can shorten a hopeless recovery.
+- **No measurable benefit, no harm.** In this small validation set,
+  memory produced no measurable improvement in manufacturing completion
+  and no degradation. This is a valid, preliminary result, mostly
+  explained by the limitations above.
+
+### Limitations investigated
+
+| Limitation | Found? |
+| --- | --- |
+| Insufficient experience diversity | **Yes**: 9 of 21 context groups have alternatives; persistent faults leave no effect evidence |
+| Sparse coverage of rare conditions | **Yes**: most validation retrievals fell below the similarity threshold |
+| Retrieval of physically incompatible experiences | No: 0 incompatible recommendations (hard filter) |
+| Negative transfer between geometries | Not observed (cross-shape retrieval is off by default) |
+| Overfitting to historical configurations | Not measurable at this size |
+| Excessive fallback to reactive rules | **Yes**: 93-95 % abstention |
+| Retrieval overhead exceeding benefits | No: milliseconds |
+| Repeated retrieval of unsuccessful actions | No: negative evidence shortened the one hopeless retry sequence |
+| Structured vs semantic conflicts | Hybrid admits more evidence but recommends less; no conflicting recommendation observed |
+| Schema incompatibility after controller changes | Guarded: unknown schema versions are skipped and reported |
+
+### What would have to change for memory to matter (input to Phase 7)
+
+None of these changes was made in Phase 6.
+- **A corpus with real alternatives.** That means more exploratory
+  population on the 9 alternative groups, or more candidate actions in
+  the shared generator. The latter is a reactive-v2 decision that must
+  also benefit the baseline.
+- **Similarity calibrated for cross-seed variation.** Phase 7 can select
+  a versioned retrieval configuration on the validation partition, which
+  the protocol allows. It must never be selected on evaluation seeds.
+- **Independent population episodes** instead of reactive/explore twins
+  on identical conditions.
