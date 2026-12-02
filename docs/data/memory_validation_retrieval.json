@@ -1,0 +1,90 @@
+{
+ "hybrid-memory": {
+  "abstention_rate": 0.9506172839506173,
+  "adaptations": 0,
+  "admitted_candidates_median": 2.0,
+  "compatible_candidates_median": 4.0,
+  "confidence": {
+   "discourage": 1,
+   "insufficient": 22,
+   "none": 55,
+   "recommend": 3
+  },
+  "decided_with_evidence": 41,
+  "decisions": 81,
+  "decisions_with_retrieval": 56,
+  "demotions": 1,
+  "episodes": 60,
+  "escalated_first_by_memory": 1,
+  "fallback_reasons": {
+   "insufficient": 22,
+   "memory is empty": 11,
+   "none": 30,
+   "only stopping is on offer": 14
+  },
+  "incompatible_recommendations": 0,
+  "latency_s": {
+   "max": 0.014861166000628145,
+   "median": 0.0022009394997439813,
+   "p95": 0.00732908200006932
+  },
+  "memory_notes": [],
+  "recommendations": 3,
+  "recommended_and_executed_first": 3,
+  "relevant_rate": 0.7321428571428571,
+  "reordered_decisions": 1,
+  "store_size": [
+   181,
+   363
+  ],
+  "top_similarity": {
+   "max": 0.999921,
+   "median": 0.930856,
+   "min": 0.595968
+  }
+ },
+ "structured-memory": {
+  "abstention_rate": 0.9259259259259259,
+  "adaptations": 0,
+  "admitted_candidates_median": 2.0,
+  "compatible_candidates_median": 4.0,
+  "confidence": {
+   "discourage": 1,
+   "insufficient": 15,
+   "none": 60,
+   "recommend": 5
+  },
+  "decided_with_evidence": 33,
+  "decisions": 81,
+  "decisions_with_retrieval": 56,
+  "demotions": 1,
+  "episodes": 60,
+  "escalated_first_by_memory": 1,
+  "fallback_reasons": {
+   "insufficient": 15,
+   "memory is empty": 11,
+   "none": 35,
+   "only stopping is on offer": 14
+  },
+  "incompatible_recommendations": 0,
+  "latency_s": {
+   "max": 0.0056820520003384445,
+   "median": 0.0012864875006926013,
+   "p95": 0.0021115230010764208
+  },
+  "memory_notes": [],
+  "recommendations": 5,
+  "recommended_and_executed_first": 5,
+  "relevant_rate": 0.5892857142857143,
+  "reordered_decisions": 1,
+  "store_size": [
+   181,
+   363
+  ],
+  "top_similarity": {
+   "max": 0.999869,
+   "median": 0.889831,
+   "min": 0.558001
+  }
+ }
+}
