@@ -43,3 +43,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 15 | | contact and grasp features |
 | 16 | | machine and fixture features (adds the machine's seating measurement and machining progress to `Observation`) |
 | 17 | | context normalisation (fixed physical scales; fitting restricted to development and population data) |
+| 18 | | physical feature validation |
