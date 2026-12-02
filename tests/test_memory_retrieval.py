@@ -133,3 +133,24 @@ def test_outcome_aware_ranking() -> None:
     best, worst = ranked
     assert best.score > 0.5 > worst.score
     assert worst.failures == worst.support
+
+
+def test_negative_experience_needs_enough_evidence() -> None:
+    from cnc_tending.memory.ranking import (
+        discouraged,
+        rank_actions,
+        score_experiences,
+        split_by_evidence,
+    )
+
+    query = query_from_context(context(), [REROUTE, Proposal(A.ESCALATE, "")])
+    one = rank_actions(score_experiences(query, [stored(verified=False)], 0.5))
+    assert not discouraged(one[0], min_support=2)          # a single failure
+    three = rank_actions(score_experiences(
+        query, [stored(verified=False, index=i) for i in range(3)], 0.5))
+    assert discouraged(three[0], min_support=2)
+    mixed = rank_actions(score_experiences(
+        query, [stored(verified=i % 2 == 0, index=i) for i in range(4)], 0.5))
+    assert not discouraged(mixed[0], min_support=2)        # successes too
+    usable, demoted = split_by_evidence(three, 2)
+    assert usable == [] and demoted == three

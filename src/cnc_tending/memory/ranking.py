@@ -99,3 +99,28 @@ def rank_actions(scored: Iterable[ScoredExperience]) -> list[ActionEvidence]:
         tuple(i.experience.identity.experience_id for i in items))
         for variant, items in groups.items()]
     return sorted(evidence, key=lambda e: (-e.score, -e.support, e.variant))
+
+
+# --- negative experience ---------------------------------------------------
+
+DISCOURAGE_BELOW = 0.35     # ranking score below which failures dominate
+
+
+def discouraged(evidence: ActionEvidence, min_support: float) -> bool:
+    """Similar failures outweigh successes, with enough similar evidence.
+
+    One failed attempt is never enough: the summed similarity of the
+    evidence must reach ``min_support`` (a single perfectly similar
+    failure contributes 1.0, and ``min_support`` is at least 2 in the
+    default configuration). A discouraged action is demoted, not
+    forbidden; whether skipping it entirely is justified is decided by the
+    policy, and the safety supervisor still checks whatever is proposed.
+    """
+    return evidence.support >= min_support and evidence.score < DISCOURAGE_BELOW
+
+
+def split_by_evidence(ranked: list[ActionEvidence], min_support: float
+                      ) -> tuple[list[ActionEvidence], list[ActionEvidence]]:
+    """(usable, discouraged), each keeping its ranked order."""
+    usable = [e for e in ranked if not discouraged(e, min_support)]
+    return usable, [e for e in ranked if discouraged(e, min_support)]

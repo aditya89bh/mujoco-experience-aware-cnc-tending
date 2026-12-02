@@ -57,3 +57,4 @@ policies in a 60-item commit map (milestones A-J), one commit per item.
 | 27 | | numerical physical-state similarity |
 | 28 | | categorical and contextual similarity |
 | 29 | | outcome-aware retrieval ranking |
+| 30 | | negative experience handling |
