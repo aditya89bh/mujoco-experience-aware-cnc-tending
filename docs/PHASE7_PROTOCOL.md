@@ -121,3 +121,66 @@ three of the following:
 
 The memory overhead (retrieval time, store size) is reported alongside.
 It does not change the classification of the manufacturing outcomes.
+
+## 3. Sample size (item 11)
+
+**Inputs from the Phase 6C pilot** (30 configurations, hybrid against
+tuned):
+
+- **Primary outcome:** 2 configurations better, 1 worse (retries only),
+  27 the same.
+- **Completion:** never discordant (0 / 30). The 95 % upper bound on the
+  discordance rate is about 10 %.
+- **Cycle time, both completed (19):** mean difference -1.8 s,
+  SD 5.0 s, median 0. The distribution is heavy-tailed: mostly zero, two
+  values near -15 s.
+- **Recovery attempts:** mean difference +0.07, SD 0.37, in fault-free
+  episodes. Failure episodes will vary more. hybrid against
+  memory-disabled gave SD 1.0.
+
+**Calculations** (`evaluation.sample_size`, values in
+`docs/data/phase7_sample_size.json`). All tests are two-sided at α = 0.05.
+
+| Outcome | Assumption | Configurations needed or power |
+| --- | --- | --- |
+| Time, 3 s | SD 5 s | 22 completed pairs for 80 % power |
+| Time, 1.5 s | SD 5 s | 88 completed pairs |
+| Time, 3 s, heavy failure spread | SD 13.6 s | 162 completed pairs |
+| Retries, 0.25 | SD 0.37 / 1.0 / 1.5 | 18 / 126 / 283 pairs |
+| Completion, 5 pp one-way | 5 % better, 0 % worse | power 0.77 / 0.96 / 1.00 at n = 150 / 216 / 300 |
+| Completion, 5 pp mixed | 7 % better, 2 % worse | power 0.44 / 0.63 / 0.79 |
+| Completion, 10 pp mixed | 12 % better, 2 % worse | power 0.91 / 0.98 / 1.00 |
+| Primary outcome, pilot rate | 6.7 % better, 3.3 % worse | power 0.19 / 0.27 / 0.39 |
+| Primary outcome | 10 % better, 3 % worse | power 0.60 / 0.78 / 0.91 |
+| Unsafe, 0 observed | rule of three | 95 % upper bound 2.0 % / 1.4 % / 1.0 % |
+
+**Decision: a fixed 300 configurations, 1,500 episodes.** There is no
+staged expansion and no interim look.
+
+- **Group A (normal variation):** 156 configurations, 52 per workpiece.
+- **Group B (injected failures):** 144 configurations: each of the 16
+  scenarios at each of 3 severities on each of the 3 workpieces, one
+  configuration per cell. Scenarios that do not apply to the cylinder
+  (F02, F10) use the irregular part in its place.
+
+**What this size can and cannot show:**
+
+- **It can show:**
+  - a time difference of 1.5-3 s, if one exists, with high power;
+  - a one-way completion difference of 5 pp;
+  - a 10 pp mixed completion difference;
+  - a recovery-attempt difference of 0.25 when the spread is moderate;
+  - with no unsafe episodes, an unsafe rate below about 1 %.
+- **It cannot show** the primary outcome effect at the pilot's rate
+  (power about 0.4). If the true effect is as small as the pilot
+  suggests, the expected result is "not detected". That is reported as
+  such. It is not evidence of no effect. The sample is not enlarged
+  after the results are seen.
+- **Subgroups** (one scenario × severity has 3 configurations, one
+  workpiece has 52 in Group A) are exploratory.
+
+**Cost.** In the Phase 6C pilot, 150 episodes took about 35 minutes on
+4 workers, about 4.3 episodes per minute. 1,500 episodes are about
+6 hours of wall time. 216 configurations would have saved about 1.7
+hours. 300 was chosen because it balances Group B exactly and raises
+the power for a 10 % / 3 % primary effect from 0.78 to 0.91.

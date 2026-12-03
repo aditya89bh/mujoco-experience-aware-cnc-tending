@@ -1,0 +1,51 @@
+{
+ "time_pairs_needed": {
+  "sd 5 s, detect 3 s": 22,
+  "sd 5 s, detect 1.5 s": 88,
+  "sd 13.6 s, detect 3 s": 162
+ },
+ "retry_pairs_needed": {
+  "sd 0.37, detect 0.25": 18,
+  "sd 1.0, detect 0.25": 126,
+  "sd 1.5, detect 0.25": 283
+ },
+ "completion_power": {
+  "n=150": {
+   "5pp one-way (5 % vs 0 %)": 0.7681,
+   "5pp mixed (7 % vs 2 %)": 0.44315,
+   "10pp mixed (12 % vs 2 %)": 0.91195
+  },
+  "n=216": {
+   "5pp one-way (5 % vs 0 %)": 0.9626,
+   "5pp mixed (7 % vs 2 %)": 0.63265,
+   "10pp mixed (12 % vs 2 %)": 0.98195
+  },
+  "n=300": {
+   "5pp one-way (5 % vs 0 %)": 0.9982,
+   "5pp mixed (7 % vs 2 %)": 0.79105,
+   "10pp mixed (12 % vs 2 %)": 0.99825
+  }
+ },
+ "primary_outcome_power": {
+  "n=150": {
+   "pilot rate (6.7 % vs 3.3 %)": 0.18615,
+   "10 % vs 3 %": 0.60265,
+   "15 % vs 5 %": 0.73865
+  },
+  "n=216": {
+   "pilot rate (6.7 % vs 3.3 %)": 0.274,
+   "10 % vs 3 %": 0.7802,
+   "15 % vs 5 %": 0.90455
+  },
+  "n=300": {
+   "pilot rate (6.7 % vs 3.3 %)": 0.38725,
+   "10 % vs 3 %": 0.9145,
+   "15 % vs 5 %": 0.9741
+  }
+ },
+ "zero_events_upper_95": {
+  "n=150": 0.02,
+  "n=216": 0.0139,
+  "n=300": 0.01
+ }
+}
