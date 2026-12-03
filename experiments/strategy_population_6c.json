@@ -1,0 +1,13 @@
+{
+  "run": "population-1",
+  "description": "Phase 6C item 32: strategy experience collection on 6c-population seeds for the v3 memory store. Carry: brisk (the reactive-v3 pick), fast and validated; insertion: nominal (the reactive-v3 pick) and staged; every other choice nominal. Part and fixture varied as in insertion-compare-1. Fault-free, reactive-v2 recovery. Targets use disjoint seeds. Declared before execution (collection plan: docs/PHASE6C_HEADROOM.md).",
+  "partition": "6c-population",
+  "seed": 632,
+  "offset": 0,
+  "targets": [
+    {"choice": "carry", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 10,
+     "vary_fixture": true, "options": ["brisk", "fast", "validated"]},
+    {"choice": "insertion", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 10,
+     "vary_fixture": true, "options": ["nominal", "staged"]}
+  ]
+}
