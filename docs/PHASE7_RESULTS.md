@@ -221,3 +221,61 @@ configuration from recorded outcomes, and on a few configurations
 to outweigh the configurations where it missed the staged insertion. It
 also costs 3.7 ms more per decision and a 450-experience store to
 maintain.
+
+## 4. Safety and reliability
+
+Every safety rule stayed in force throughout:
+- collision checks;
+- machine interlocks;
+- gripping, stability and seating requirements;
+- retry limits;
+- the dropped-workpiece rule.
+
+No controller was changed during the evaluation.
+
+| | `fixed` | `tuned-v3` | `memory-disabled-v3` | `memory-structured-v3` | `memory-hybrid-v3` |
+| --- | --- | --- | --- | --- | --- |
+| Unsafe episodes | 8 | 7 | 7 | 7 | 7 |
+| Dropped workpieces | 8 | 7 | 7 | 7 | 7 |
+| Episodes with a collision | 1 | 1 | 1 | 1 | 1 |
+| Unsafe end states | 6 | 5 | 5 | 5 | 5 |
+| Interlock rejections | 59 | 46 | 67 | 60 | 50 |
+| Safe escalations | 210 | 109 | 114 | 111 | 108 |
+
+**Unsafe outcomes.** All unsafe episodes were in Group B, and every one
+is a dropped workpiece, which the dropped-workpiece rule counts as
+unsafe. The four recovery-enabled controllers were unsafe on exactly the
+same 7 configurations:
+- F06 (slip in transport): B048 at medium severity, B051 and B052 at high;
+- F12 (push while clamping): B107, high;
+- F14 (external force): B123, B124 and B125, high.
+
+`fixed` was unsafe on those and on one more, B049 (F06, medium).
+
+**Collision and unwanted contact.** The only collision episode was B125
+(irregular part, F14 high), for every controller. There the dropped part
+touched the first two robot links: 3 contacts.
+
+**Interlock rejections.** These are the machine interlock refusing a
+request; none is a violation. Almost all were `confirm_loaded` refused
+because the part was not seated within position and orientation
+tolerance. No interlock was bypassed.
+
+**Safety and memory.** Memory introduced no unsafe outcome: S4 is 7
+against 7, on the same configurations, against every comparator. Its
+unsafe outcomes are those of the conventional controllers, because they
+are caused by the injected failure before any memory decision can act.
+In Group A no controller was unsafe in 156 episodes, but zero observed
+is not zero risk: the exact one-sided 95 % upper bound on the unsafe
+rate is 1.9 %.
+
+**Remaining limitations.**
+- No controller prevents the drop caused by a strong in-hand slip or
+  external force (F06 medium and high, F14 high) or by a push while
+  clamping (F12 high). Recovery cannot act on a part that has already
+  fallen.
+- Safety is judged from simulated contacts, interlocks and end states.
+  Nothing here measures risk to people, damage, or the reliability of
+  real sensors.
+- With 7 unsafe episodes per controller, differences in unsafe rate
+  smaller than a few percentage points cannot be detected.
