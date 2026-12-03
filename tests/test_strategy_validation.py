@@ -15,7 +15,7 @@ from cnc_tending.tending.cycle import run_cycle
 
 def test_every_generated_grip_validates_for_the_billet_at_reset() -> None:
     cell = strategy_cell("billet")
-    for option in options("grip", cell.robot.part_extents().tolist()):
+    for option in options("grip", cell.part_view()):
         assert validate(cell, option) == [], option.name
 
 
@@ -47,7 +47,7 @@ def test_insertion_needs_an_open_door_and_a_held_part() -> None:
 def test_validation_does_not_move_anything() -> None:
     cell = strategy_cell("billet")
     qpos = cell.data.qpos.copy()
-    for option in options("grip", cell.robot.part_extents().tolist()):
+    for option in options("grip", cell.part_view()):
         validate(cell, option)
     assert (cell.data.qpos == qpos).all()
 

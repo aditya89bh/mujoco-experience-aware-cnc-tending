@@ -3,11 +3,13 @@
 Each choice point offers the validated nominal option plus variations of
 one parameter at a time, so every option is interpretable and its effect
 attributable. Options are generated from controller-visible observations
-only (the part's shape, measured extents and pose) and options that the
-part's geometry rules out are not offered:
+only (the part's model, i.e. shape and dimensions, and its observed pose)
+and options that the part's geometry rules out are not offered:
 
-- a grip offset must keep both finger pads on the face (face half-width
-  minus the pad half-width and a 3 mm margin);
+- a grip position must give both finger pads proper contact with the
+  faces the grasp verification expects (``strategy.contact``): on the
+  irregular part only positions toward its full-depth lobe qualify, on
+  the cylinder only positions that keep the tangent line on the pads;
 - a grip depth must leave at least 5 mm of part below the fingertips.
 
 Whether an offered option can actually be executed from the current
@@ -17,9 +19,12 @@ state (reachability, collisions, interlocks) is checked separately by
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
+import numpy as np
+
+from cnc_tending.robot.kinematics import FloatArray
+from cnc_tending.strategy.contact import GripGeometry, grip_geometry
 from cnc_tending.strategy.parameters import (
     ActionOption,
     CarryParameters,
@@ -27,9 +32,7 @@ from cnc_tending.strategy.parameters import (
     InsertionParameters,
 )
 
-OPTIONS_VERSION = "options/1"
-PAD_HALF_WIDTH_M = 0.009
-PAD_MARGIN_M = 0.003
+OPTIONS_VERSION = "options/2"
 MIN_BELOW_PADS_M = 0.005
 
 GRIP = GripParameters()
@@ -39,8 +42,12 @@ INSERTION = InsertionParameters()
 # One-parameter variations of the validated grip.
 GRIP_VARIATIONS: tuple[tuple[str, GripParameters], ...] = (
     ("centred", GRIP),
-    ("offset-10mm", replace(GRIP, offset_m=-0.010)),
-    ("offset+10mm", replace(GRIP, offset_m=0.010)),
+    ("offset-4mm", replace(GRIP, offset_m=-0.004)),
+    ("offset+4mm", replace(GRIP, offset_m=0.004)),
+    ("offset-8mm", replace(GRIP, offset_m=-0.008)),
+    ("offset+8mm", replace(GRIP, offset_m=0.008)),
+    ("offset-16mm", replace(GRIP, offset_m=-0.016)),
+    ("offset+16mm", replace(GRIP, offset_m=0.016)),
     ("shallow", replace(GRIP, depth_m=0.010)),
     ("deep", replace(GRIP, depth_m=0.022)),
     ("tilt-25", replace(GRIP, tilt_deg=25.0)),
@@ -65,21 +72,47 @@ INSERTION_VARIATIONS: tuple[tuple[str, InsertionParameters], ...] = (
 )
 
 
-def grip_options(extents_m: Sequence[float],
-                 closing_axis: int = 0) -> list[ActionOption]:
-    """``extents_m``: the part's measured world extents (x, y, z);
-    ``closing_axis``: the world axis the fingers close along (0 = x)."""
-    face_half = float(extents_m[1 - closing_axis]) / 2
-    height = float(extents_m[2])
-    room = face_half - PAD_HALF_WIDTH_M - PAD_MARGIN_M
+@dataclass(frozen=True)
+class PartView:
+    """What option generation may use: the part's model and observed pose."""
+
+    shape: str
+    dims_m: tuple[float, float, float]
+    xy_m: tuple[float, float]
+    rotation: FloatArray
+    extents_m: tuple[float, float, float]
+
+
+def grip_options(part: PartView) -> list[ActionOption]:
     out = []
     for name, grip in GRIP_VARIATIONS:
-        if abs(grip.offset_m) > room + 1e-9:
+        if grip.depth_m > part.extents_m[2] - MIN_BELOW_PADS_M + 1e-9:
             continue
-        if grip.depth_m > height - MIN_BELOW_PADS_M + 1e-9:
+        if grip.offset_m and not _offset_feasible(part, grip.offset_m):
             continue
         out.append(ActionOption(name, grip))
     return out
+
+
+def grip_rejections(part: PartView) -> dict[str, str]:
+    """Why each generated grip position that is not offered was ruled out."""
+    out = {}
+    for name, grip in GRIP_VARIATIONS:
+        if grip.offset_m:
+            ok, reason = _geometry(part, grip.offset_m).feasible()
+            if not ok:
+                out[name] = reason
+    return out
+
+
+def _geometry(part: PartView, offset_m: float) -> GripGeometry:
+    # Both mirrored x-closing grasps see the same faces.
+    return grip_geometry(part.shape, part.dims_m, part.xy_m, part.rotation,
+                         np.array((1.0, 0.0, 0.0)), offset_m)
+
+
+def _offset_feasible(part: PartView, offset_m: float) -> bool:
+    return _geometry(part, offset_m).feasible()[0]
 
 
 def carry_options() -> list[ActionOption]:
@@ -90,10 +123,11 @@ def insertion_options() -> list[ActionOption]:
     return [ActionOption(n, p) for n, p in INSERTION_VARIATIONS]
 
 
-def options(choice: str, extents_m: Sequence[float] = (0.0, 0.0, 0.0)
-            ) -> list[ActionOption]:
+def options(choice: str, part: PartView | None = None) -> list[ActionOption]:
     if choice == "grip":
-        return grip_options(extents_m)
+        if part is None:
+            raise ValueError("grip options need the part's model and pose")
+        return grip_options(part)
     if choice == "carry":
         return carry_options()
     if choice == "insertion":
@@ -102,4 +136,6 @@ def options(choice: str, extents_m: Sequence[float] = (0.0, 0.0, 0.0)
 
 
 def nominal_option(choice: str) -> ActionOption:
-    return options(choice, (1.0, 1.0, 1.0))[0]
+    if choice == "grip":
+        return ActionOption(*GRIP_VARIATIONS[0])
+    return options(choice)[0]

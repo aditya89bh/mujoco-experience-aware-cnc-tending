@@ -4,8 +4,9 @@
 handling parameters made choosable:
 
 - **grip**: the grasp pose (offset along the face, engagement depth),
-  wrist tilt and closing direction used to take the part from the tray
-  (and by any grasp retry, which uses the cell's grasp rotations);
+  wrist tilt and closing direction used to take the part from the tray.
+  It governs that acquisition only; grasp retries and the unloading
+  regrasp use the validated grip;
 - **carry**: the speed and acceleration limits for every held motion
   (recovery may still lower them after a slip, never raise them);
 - **insertion**: the above-seat and door waypoints of the loading route,
@@ -34,7 +35,12 @@ from cnc_tending.machine.controller import MachineSettings
 from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_down
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.robot.kinematics import FloatArray, Pose
-from cnc_tending.strategy.options import OPTIONS_VERSION, options
+from cnc_tending.strategy.options import (
+    OPTIONS_VERSION,
+    PartView,
+    grip_rejections,
+    options,
+)
 from cnc_tending.strategy.parameters import (
     NOMINAL,
     PARAMETERS_VERSION,
@@ -148,10 +154,13 @@ class StrategyCell(CncCell):
             return self.chosen[choice]
         from cnc_tending.strategy.validation import validate
 
-        offered = options(choice, self.robot.part_extents().tolist())
+        view = self.part_view()
+        offered = options(choice, view)
         checked = [(o, validate(self, o)) for o in offered]
         valid = [o for o, reasons in checked if not reasons]
         rejected = {o.name: reasons for o, reasons in checked if reasons}
+        if choice == "grip":
+            rejected.update({n: [r] for n, r in grip_rejections(view).items()})
         if not valid:
             # Nothing validates from here: keep the nominal option and let the
             # stage fail physically, as the fixed controller would.
@@ -174,7 +183,14 @@ class StrategyCell(CncCell):
     # --- choice points ---------------------------------------------------------------
     def acquire(self) -> list[StageResult]:
         self.choose("grip")
-        results = super().acquire()
+        try:
+            results = super().acquire()
+        finally:
+            # The chosen grip governs this acquisition only. Grasp retries
+            # and the unloading regrasp use the validated grip: the chosen
+            # position was checked for the part as it lay on the tray.
+            self.manipulator.grip = GripParameters()
+            self.grasp_rotations = grip_rotations(GripParameters())
         for result in results:
             if result.stage == "lift":
                 self.lift_slip_m = float(result.metrics.get("slip_m", float("nan")))
@@ -190,6 +206,16 @@ class StrategyCell(CncCell):
             self.choose("insertion")
             self._loading = True
         return super()._route_to_door(held, rotation)
+
+    def part_view(self) -> PartView:
+        pose = self.robot.part_pose()
+        dims = self.robot.config.workpiece.dimensions_m
+        extents = self.robot.part_extents()
+        return PartView(self.robot.config.workpiece.shape.value,
+                        (float(dims[0]), float(dims[1]), float(dims[2])),
+                        (float(pose.position[0]), float(pose.position[1])),
+                        pose.rotation,
+                        (float(extents[0]), float(extents[1]), float(extents[2])))
 
     # --- controller-visible context ------------------------------------------------
     def context(self) -> dict[str, Any]:

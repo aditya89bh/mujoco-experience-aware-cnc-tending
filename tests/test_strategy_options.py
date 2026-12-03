@@ -1,22 +1,39 @@
-"""Alternative options per choice point (Phase 6C item 03)."""
+"""Alternative options per choice point (Phase 6C items 03 and 06)."""
 
+import numpy as np
 import pytest
 
+from cnc_tending.strategy.contact import grip_geometry
 from cnc_tending.strategy.options import (
     CARRY_VARIATIONS,
     GRIP_VARIATIONS,
     INSERTION_VARIATIONS,
+    PartView,
     grip_options,
+    grip_rejections,
     nominal_option,
     options,
 )
 from cnc_tending.strategy.parameters import NOMINAL
 
+YAW_90 = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+BILLET = PartView("billet", (0.07, 0.07, 0.07), (-0.48, -0.18), np.eye(3),
+                  (0.07, 0.07, 0.07))
+CYLINDER = PartView("cylinder", (0.06, 0.06, 0.08), (-0.48, -0.18), np.eye(3),
+                    (0.06, 0.06, 0.08))
+# As spawned: turned 90 degrees, so its full-depth lobe points to world +y.
+IRREGULAR = PartView("irregular", (0.08, 0.07, 0.06), (-0.48, -0.18), YAW_90,
+                     (0.07, 0.08, 0.06))
+
+
+def names(part: PartView) -> set[str]:
+    return {o.name for o in grip_options(part)}
+
 
 def test_every_declared_option_is_within_limits_and_named_once() -> None:
     for menu in (GRIP_VARIATIONS, CARRY_VARIATIONS, INSERTION_VARIATIONS):
-        names = [n for n, _ in menu]
-        assert len(names) == len(set(names))
+        labels = [n for n, _ in menu]
+        assert len(labels) == len(set(labels))
         for _, parameters in menu:
             assert parameters.violations() == []
 
@@ -24,6 +41,7 @@ def test_every_declared_option_is_within_limits_and_named_once() -> None:
 def test_first_option_is_the_validated_nominal() -> None:
     for choice in ("grip", "carry", "insertion"):
         assert nominal_option(choice).parameters == NOMINAL[choice]
+    assert grip_options(BILLET)[0].parameters == NOMINAL["grip"]
 
 
 def test_options_vary_one_parameter_at_a_time() -> None:
@@ -34,22 +52,33 @@ def test_options_vary_one_parameter_at_a_time() -> None:
                        if base[k] != v]
             assert len(changed) == (2 if choice == "carry" else 1)
     base = NOMINAL["grip"].as_dict()
-    for option in grip_options((0.07, 0.07, 0.07))[1:]:
+    for option in grip_options(BILLET)[1:]:
         changed = [k for k, v in option.parameters.as_dict().items() if base[k] != v]
         assert len(changed) == 1
 
 
-@pytest.mark.parametrize(("extents", "absent"), [
-    ((0.07, 0.04, 0.07), {"offset-10mm", "offset+10mm"}),  # 40 mm face: no room
-    ((0.07, 0.07, 0.025), {"deep"}),                       # low part: no deep grip
-])
-def test_geometrically_impossible_grips_are_not_offered(extents: tuple[float, ...],
-                                                        absent: set[str]) -> None:
-    names = {o.name for o in grip_options(extents)}
-    assert not names & absent
-    assert "centred" in names
+def test_grip_positions_follow_the_part_geometry() -> None:
+    assert names(BILLET) == {n for n, _ in GRIP_VARIATIONS}
+    # Flat pads touch a cylinder on its tangent lines: only small offsets
+    # keep that line on the 18 mm pads.
+    assert {n for n in names(CYLINDER) if n.startswith("offset")} == {
+        "offset-4mm", "offset+4mm"}
+    # The irregular part is full depth only on its lobe side (+y as spawned).
+    offsets = {n for n in names(IRREGULAR) if n.startswith("offset")}
+    assert offsets == {"offset+4mm", "offset+8mm", "offset+16mm"}
+    reasons = grip_rejections(IRREGULAR)
+    assert "step" in reasons["offset-16mm"]
+    assert "supported" in reasons["offset-8mm"]
 
 
-def test_every_part_in_the_workcell_has_several_grips() -> None:
-    for extents in ((0.07, 0.07, 0.07), (0.06, 0.06, 0.08), (0.07, 0.08, 0.06)):
-        assert len(grip_options(extents)) == len(GRIP_VARIATIONS)
+def test_contact_widths_match_the_part_model() -> None:
+    x = np.array((1.0, 0.0, 0.0))
+    for part, width in ((BILLET, 0.07), (CYLINDER, 0.06), (IRREGULAR, 0.07)):
+        g = grip_geometry(part.shape, part.dims_m, part.xy_m, part.rotation, x, 0.0)
+        assert g.width_m == pytest.approx(width) and g.feasible()[0]
+
+
+def test_a_low_part_gets_no_deep_grip() -> None:
+    low = PartView("billet", (0.07, 0.07, 0.025), (-0.48, -0.18), np.eye(3),
+                   (0.07, 0.07, 0.025))
+    assert "deep" not in names(low) and "centred" in names(low)

@@ -21,3 +21,5 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 03 | | option generation: validated nominal plus one-parameter variations, geometry-pruned |
 | 04 | | option validation (limits, reachability, collision, opening, interlocks); StrategyCell applies chosen parameters; nominal selector reproduces the fixed cycle exactly |
 | 05 | | strategy experience: context, exact parameters, implementation versions, measured execution, local and episode outcomes; 6C seed partitions |
+| **B** | | **Different gripping strategies** |
+| 06 | | grip positions from the part's contact geometry (flat faces, L-shaped step, cylinder tangent lines); executed offsets measured |
