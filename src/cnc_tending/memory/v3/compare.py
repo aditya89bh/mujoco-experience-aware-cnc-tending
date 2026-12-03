@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from cnc_tending.memory.v3.retrieval import Neighbour
@@ -90,5 +90,5 @@ def summarise(option: str, neighbours: Sequence[Neighbour]) -> OptionEvidence:
                           time_sum / time_w if time_w else nan, bound)
 
 
-def compare(evidence: dict[str, Sequence[Neighbour]]) -> dict[str, OptionEvidence]:
+def compare(evidence: Mapping[str, Sequence[Neighbour]]) -> dict[str, OptionEvidence]:
     return {name: summarise(name, ns) for name, ns in evidence.items()}
