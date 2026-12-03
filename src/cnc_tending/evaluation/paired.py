@@ -10,12 +10,14 @@ here unchanged.
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from cnc_tending.analysis.strategy_pilot import TIME_MARGIN_S, compare_outcomes
 from cnc_tending.evaluation.exposure import pair_exposure
+from cnc_tending.evaluation.metrics import completion_metrics, unsafe
 
 Record = Mapping[str, Any]
 
@@ -69,3 +71,43 @@ def pairs(records: Sequence[Record], a: str, b: str) -> tuple[list[Pair], list[s
         elif a in group or b in group:
             missing.append(configuration)
     return found, missing
+
+
+# --- item 37: better, equal, worse ----------------------------------------------
+
+def decided_by(a: Record, b: Record) -> str:
+    """Which criterion of the ordering separates ``a`` from ``b``."""
+    if unsafe(a) != unsafe(b):
+        return "safety"
+    ca, cb = completion_metrics(a)["completed"], completion_metrics(b)["completed"]
+    if ca != cb:
+        return "completion"
+    if ca and abs(float(a["cycle_time_s"]) - float(b["cycle_time_s"])) > TIME_MARGIN_S:
+        return "time"
+    if int(a.get("recovery_attempts", 0)) != int(b.get("recovery_attempts", 0)):
+        return "retries"
+    return "same"
+
+
+def outcome(pair: Pair) -> str:
+    """``better``, ``same`` or ``worse`` for ``a`` (the protocol's primary
+    outcome: a difference in recovery attempts alone counts)."""
+    found = compare_outcomes(pair.a, pair.b)
+    return found.split(":")[0]
+
+
+def classify(found: Sequence[Pair]) -> dict[str, Any]:
+    """Counts of better, same and worse, and which criterion decided them."""
+    rows = Counter(outcome(p) for p in found)
+    criteria = Counter(f"{outcome(p)}: {decided_by(p.a, p.b)}" for p in found
+                       if outcome(p) != "same")
+    return {"pairs": len(found), "better": rows["better"], "same": rows["same"],
+            "worse": rows["worse"], "decided_by": dict(sorted(criteria.items()))}
+
+
+def compare(records: Sequence[Record], a: str, b: str) -> dict[str, Any]:
+    found, missing = pairs(records, a, b)
+    return {"a": a, "b": b, **classify(found), "missing": missing,
+            "rows": [{"configuration": p.configuration, "outcome": outcome(p),
+                      "decided_by": decided_by(p.a, p.b), "exposure": p.exposure}
+                     for p in found]}
