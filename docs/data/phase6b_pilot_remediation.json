@@ -1,0 +1,154 @@
+{
+ "label": "POST-REMEDIATION, exploratory (not pre-declared)",
+ "episodes": 40,
+ "summary": {
+  "hybrid-v2r": {
+   "episodes": 20,
+   "completed": 13,
+   "completion_rate": 0.65,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 125.9,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 2,
+    "transport_to_machine": 2
+   }
+  },
+  "structured-v2r": {
+   "episodes": 20,
+   "completed": 14,
+   "completion_rate": 0.7,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 126.4,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "transport_to_machine": 2
+   }
+  }
+ },
+ "paired": {
+  "reactive-v2->structured-v2r": {
+   "base": "reactive-v2",
+   "other": "structured-v2r",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [],
+   "unchanged": 20,
+   "unsafe_added": []
+  },
+  "reactive-v2->hybrid-v2r": {
+   "base": "reactive-v2",
+   "other": "hybrid-v2r",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [
+    "F10|high|billet|3870"
+   ],
+   "unchanged": 19,
+   "unsafe_added": []
+  },
+  "structured-v2->structured-v2r": {
+   "base": "structured-v2",
+   "other": "structured-v2r",
+   "pairs": 20,
+   "helped": [
+    "F02|medium|irregular|3816"
+   ],
+   "harmed": [],
+   "unchanged": 19,
+   "unsafe_added": []
+  },
+  "hybrid-v2->hybrid-v2r": {
+   "base": "hybrid-v2",
+   "other": "hybrid-v2r",
+   "pairs": 20,
+   "helped": [
+    "F02|medium|irregular|3816"
+   ],
+   "harmed": [],
+   "unchanged": 19,
+   "unsafe_added": []
+  },
+  "reactive-v1->structured-v2r": {
+   "base": "reactive-v1",
+   "other": "structured-v2r",
+   "pairs": 20,
+   "helped": [
+    "F02|low|irregular|3830",
+    "F02|medium|irregular|3816",
+    "F05|high|irregular|3877",
+    "F08|high|billet|3724",
+    "F08|high|cylinder|3834",
+    "F08|high|irregular|3781"
+   ],
+   "harmed": [],
+   "unchanged": 14,
+   "unsafe_added": []
+  }
+ },
+ "memory_decisions": {
+  "structured-v2r": {
+   "decisions": 28,
+   "acted": 2,
+   "abstained": 24,
+   "recommended": 0,
+   "escalate_first": 1
+  },
+  "hybrid-v2r": {
+   "decisions": 27,
+   "acted": 4,
+   "abstained": 21,
+   "recommended": 0,
+   "escalate_first": 2
+  }
+ },
+ "differing_from_reactive_v2": {
+  "structured-v2r": [
+   {
+    "configuration": "F06|medium|cylinder|3754",
+    "base": [
+     "stabilise()",
+     "regrasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false
+   }
+  ],
+  "hybrid-v2r": [
+   {
+    "configuration": "F10|high|billet|3870",
+    "base": [
+     "reobserve(target=fixture)",
+     "reseat(mode=open_vise)",
+     "reseat(mode=open_vise)"
+    ],
+    "arm": [
+     "reobserve(target=fixture)",
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false
+   },
+   {
+    "configuration": "F06|medium|cylinder|3754",
+    "base": [
+     "stabilise()",
+     "regrasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false
+   }
+  ]
+ }
+}
