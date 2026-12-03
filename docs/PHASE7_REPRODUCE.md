@@ -43,7 +43,8 @@ List the declared episodes without running them:
 cnc-phase7 run experiments/phase7_group_a.json --out /dev/null --dry-run
 ```
 
-At 4 workers, a group takes about 2.5 hours.
+At 4 workers each group took about 2 hours 11 minutes (Group A
+18:36-20:48 UTC, Group B 20:48-22:58 UTC; `docs/data/phase7_execution.json`).
 
 ## Resuming
 
@@ -87,6 +88,14 @@ B, all five controllers) is re-run into its own file and compared:
 cnc-phase7 reproduce experiments/phase7_group_a.json results/phase7/group_a.jsonl --out results/phase7/reproduce_a.jsonl
 ```
 
+```bash
+cnc-phase7 reproduce experiments/phase7_group_b.json results/phase7/group_b.jsonl --out results/phase7/reproduce_b.jsonl
+```
+
+Each prints the number of episodes and how many are identical, and
+names any field that differs. In the final evaluation all 30 were
+identical (`docs/data/phase7_reproduction.json`).
+
 ## Regenerating the analysis and reports
 
 ```bash
@@ -97,6 +106,29 @@ cnc-phase7 analyse results/phase7/group_a.jsonl results/phase7/group_b.jsonl --o
 cnc-phase7 tables results/phase7/group_a.jsonl results/phase7/group_b.jsonl --analysis docs/data/phase7_analysis.json --out docs/PHASE7_TABLES.md
 ```
 
-The committed raw records are compressed in `docs/data/phase7_records/`.
-Decompress them to `results/phase7/` first, and check their SHA-256 against
-`docs/data/phase7_results_manifest.json`.
+The analysis and tables are regenerated from the committed records, not
+from a new run. Decompress them to `results/phase7/` first:
+
+```bash
+mkdir -p results/phase7
+```
+
+```bash
+for g in a b; do gunzip -c docs/data/phase7_records/group_$g.jsonl.gz > results/phase7/group_$g.jsonl; done
+```
+
+Check them against `docs/data/phase7_results_manifest.json`
+(`group_a.jsonl` 5a10124b…87ec9, `group_b.jsonl` 7ab0eb63…3735):
+
+```bash
+sha256sum results/phase7/group_a.jsonl results/phase7/group_b.jsonl
+```
+
+Then run the two commands above. Both outputs must equal the committed
+files; `tests/test_phase7_analysis_result.py` checks this, and
+`tests/test_phase7_results.py` checks the records, their checksums,
+completeness and controller fingerprints:
+
+```bash
+pytest tests/test_phase7_results.py tests/test_phase7_analysis_result.py
+```
