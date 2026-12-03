@@ -130,3 +130,19 @@ def test_subgroups_by_workpiece() -> None:
     assert rows["all"]["billet"]["pairs"] == 2 and rows["all"]["billet"]["better"] == 2
     assert rows["A"]["cylinder"]["same"] == 1
     assert rows["B"]["billet"]["mean_cycle_saving_s"] == pytest.approx(10.0)
+
+
+def test_subgroups_by_scenario_record_exposure() -> None:
+    records = []
+    for i, (failure, fired) in enumerate([("F01", 1.0), ("F01", None), ("F02", 2.0)]):
+        cfg = f"B{i:03d}|billet|1|{failure}-low"
+        for name, at in (("memory-hybrid-v3", fired), ("tuned-v3", 1.5)):
+            records.append(rec(name, i, "B", configuration=cfg, failure_id=failure,
+                               severity="low",
+                               injection={"injections": [{"activation_time_s": at}]}))
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    rows = s.by_scenario(found)
+    assert rows["F01"]["pairs"] == 2
+    assert rows["F01"]["exposure"] == {"both": 1, "neither": 0, "only_a": 0,
+                                       "only_b": 1}
+    assert rows["F02"]["exposure"]["both"] == 1

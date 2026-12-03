@@ -313,3 +313,18 @@ def by_workpiece(found: Sequence[Pair]) -> dict[str, Any]:
     return {"all": subgroups(found, lambda p: p.part),
             **{g: subgroups([p for p in found if p.group == g], lambda p: p.part)
                for g in GROUPS}}
+
+
+def by_scenario(found: Sequence[Pair]) -> dict[str, Any]:
+    """Item 51: each of the 16 injected failure scenarios (Group B), with
+    how many pairs the failure triggered under both, neither or only one
+    controller (rule 2)."""
+    injected = [p for p in found if p.failure]
+    out = subgroups(injected, lambda p: p.failure)
+    for scenario in list(out):
+        if scenario == "status":
+            continue
+        mine = [p for p in injected if p.failure == scenario]
+        out[scenario]["exposure"] = {e: sum(1 for p in mine if p.exposure == e)
+                                     for e in ("both", "neither", "only_a", "only_b")}
+    return out
