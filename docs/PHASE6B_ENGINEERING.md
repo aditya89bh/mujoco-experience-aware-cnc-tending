@@ -149,3 +149,38 @@ The high-severity irregular case stops at `withdraw` because the retreat
 plan finds 9.9 mm of clearance against the 10 mm required (vise jaw to
 hand). This is a remaining limitation of the shared retreat planning,
 not of memory. The clearance requirement is not relaxed.
+
+## 27. reactive-v2 baseline and fairness
+
+**reactive-v2 is frozen.** `tests/test_recovery_v2_frozen.py` checks
+two things:
+
+- the sha256 digest of every module in `cnc_tending.recovery.v2`;
+- its configuration: policy version, v2 coordinator, budget, repeat
+  limits, height grid and the `extract` → `place_output` checkpoint.
+
+reactive-v1 stays frozen by `test_recovery_baseline_frozen.py`. Any
+further change to v2 recovery must become reactive-v3.
+
+**Fairness.** reactive-v2, structured-memory-v2 and hybrid-memory-v2
+share:
+
+- the same coordinator;
+- the same candidates, primitives and parameter grid;
+- the same safety supervisor, budgets and repeat limits.
+
+The memory policies can only reorder what reactive-v2 proposes. Memory
+therefore has no recovery primitive, parameter or observation that the
+reactive baseline lacks. The pilot can then separate three effects:
+
+- **A. Engineering:** reactive-v1 vs reactive-v2.
+- **B. Data:** population-1 vs population-2, with the same v2
+  retrieval.
+- **C. Retrieval:** v1-style vs calibrated v2 retrieval, on the same
+  population-2 corpus.
+
+**Remaining fairness caveat.** population-2 was collected with the v2
+height grid, but before extraction re-planning existed. Its episode-level
+outcomes for F08 understate completion: every F08 branch ends at
+extraction. Local (stage-level) outcomes, which drive the ranking, are
+unaffected.
