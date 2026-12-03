@@ -1,0 +1,24 @@
+{
+  "name": "phase6b-memory-population-2",
+  "description": "Phase 6B targeted memory population, declared before execution (see docs/PHASE6B_PLAN.md). Paired branches re-simulate each configuration from the start once per option forced at the first genuine decision; options are only those the reactive policy with the shared v2 parameter grid offers. Targets follow the Milestone A diagnostics: the blocked re-entry (F08), measure-or-reseat for seating failures (F04, F10, F12), and more independent configurations (reactive order, option '') for single-option decisions where stop-or-retry matters (F02, F05 on billet and irregular parts; F06, F14; F15, F16). Weak clamp (F11) and door block (F13) are excluded: their retries are always refused by the interlocks, so more episodes add no evidence. Seeds come from the 6b-population partition (3100-3499) in a seeded order. The result is a new store population-2 = population-1 plus these experiences; population-1 is not modified.",
+  "run": "population-2",
+  "seed": 6,
+  "partition": "6b-population",
+  "budget": {"episodes": 220, "per_scenario": 80, "per_option": 60},
+  "targets": [
+    {"failure_id": "F08", "severities": ["high", "medium"], "parts": ["billet", "cylinder", "irregular"], "configurations": 4,
+     "options": ["replan(mode=reroute,raise_m=0.05)", "replan(mode=reroute,raise_m=0.075)", "replan(mode=reroute,raise_m=0.1)", "replan(mode=transport)"]},
+    {"failure_id": "F04", "severities": ["high", "medium"], "parts": ["billet", "cylinder", "irregular"], "configurations": 4,
+     "options": ["reobserve(target=fixture)", "reseat(mode=open_vise)"]},
+    {"failure_id": "F10", "severities": ["high", "medium"], "parts": ["billet", "irregular"], "configurations": 4,
+     "options": ["reobserve(target=fixture)", "reseat(mode=open_vise)"]},
+    {"failure_id": "F12", "severities": ["medium", "high"], "parts": ["billet", "cylinder", "irregular"], "configurations": 4,
+     "options": ["reobserve(target=fixture)", "reseat(mode=clamped)"]},
+    {"failure_id": "F02", "severities": ["high", "medium"], "parts": ["billet", "irregular"], "configurations": 4, "options": [""]},
+    {"failure_id": "F05", "severities": ["high", "medium"], "parts": ["billet", "irregular"], "configurations": 4, "options": [""]},
+    {"failure_id": "F06", "severities": ["medium", "high"], "parts": ["billet", "cylinder"], "configurations": 3, "options": [""]},
+    {"failure_id": "F14", "severities": ["medium", "high"], "parts": ["billet", "irregular"], "configurations": 3, "options": [""]},
+    {"failure_id": "F15", "severities": ["medium", "high"], "parts": ["billet", "irregular"], "configurations": 3, "options": [""]},
+    {"failure_id": "F16", "severities": ["medium", "high"], "parts": ["billet", "cylinder"], "configurations": 3, "options": [""]}
+  ]
+}

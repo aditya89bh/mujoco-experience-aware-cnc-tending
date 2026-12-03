@@ -36,4 +36,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 08 | `86644e4` | paired alternative-action experiment design (re-simulated branches, equivalence checks) |
 | 09 | `bfe36bd` | safe action-parameter exploration (shared 7.5 cm re-entry height; other parameters need new primitives, documented) |
 | 10 | `eba4308` | experience collection budgets and coverage-driven stopping |
-| 11 | | experience deduplication and independence accounting |
+| 11 | `06d5c1e` | experience deduplication and independence accounting |
+| 12 | | expanded memory-population matrix and runner (declared before execution) |
