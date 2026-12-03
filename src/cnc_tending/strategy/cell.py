@@ -12,8 +12,10 @@ handling parameters made choosable:
   the alignment height over the jaws and the final descent speed. They
   apply while loading; unloading keeps the validated geometry.
 
-At each choice point (start of acquisition for grip and carry; start of
-the carry to the machine for insertion) the cell generates the options
+At each choice point (start of acquisition for the grip; start of the
+carry to the machine for carrying limits and insertion, when the grip and
+the in-hand behaviour during the lift have been measured) the cell
+generates the options
 (``strategy.options``), validates them from the current state
 (``strategy.validation``) and asks its ``selector`` to pick one valid
 option. With the default ``NominalSelector`` the cell behaves exactly as
@@ -30,7 +32,7 @@ import numpy as np
 
 from cnc_tending.machine.controller import MachineSettings
 from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_down
-from cnc_tending.manipulation.trajectory import MotionLimits
+from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.robot.kinematics import FloatArray, Pose
 from cnc_tending.strategy.options import OPTIONS_VERSION, options
 from cnc_tending.strategy.parameters import (
@@ -106,6 +108,8 @@ class StrategyCell(CncCell):
         self.decisions: list[dict[str, Any]] = []
         self.insertion: InsertionParameters = InsertionParameters()
         self.carry: CarryParameters = CarryParameters()
+        self.lift_slip_m = float("nan")
+        self.capped_by_recovery = False
         self._loading = False
 
     @property
@@ -121,11 +125,20 @@ class StrategyCell(CncCell):
             self.grasp_rotations = grip_rotations(p)
         elif isinstance(p, CarryParameters):
             self.carry = p
+            current = self.robot.held_limits
+            if current.max_tcp_speed_m_s < HELD_LIMITS.max_tcp_speed_m_s:
+                # Recovery already slowed carrying after a slip: a choice
+                # never raises the limits recovery lowered.
+                self.capped_by_recovery = True
+                return self._record_choice(option)
             self.robot.held_limits = MotionLimits(
                 max_tcp_speed_m_s=p.speed_m_s,
                 max_tcp_acceleration_m_s2=p.acceleration_m_s2)
         else:
             self.insertion = p
+        self._record_choice(option)
+
+    def _record_choice(self, option: ActionOption) -> None:
         self.chosen[option.choice] = option
 
     def choose(self, choice: str) -> ActionOption:
@@ -151,22 +164,64 @@ class StrategyCell(CncCell):
         self.apply(picked)
         self.decisions.append({
             "choice": choice, "time_s": float(self.data.time),
+            "context": self.context(),
             "selector": self.selector.name, "offered": [o.name for o in offered],
             "valid": [o.name for o in valid], "rejected": rejected,
-            "chosen": picked.to_dict(), "versions": versions()})
+            "chosen": picked.to_dict(), "versions": versions(),
+            "capped_by_recovery": choice == "carry" and self.capped_by_recovery})
         return picked
 
     # --- choice points ---------------------------------------------------------------
     def acquire(self) -> list[StageResult]:
         self.choose("grip")
-        self.choose("carry")
-        return super().acquire()
+        results = super().acquire()
+        for result in results:
+            if result.stage == "lift":
+                self.lift_slip_m = float(result.metrics.get("slip_m", float("nan")))
+        grip = [d for d in self.decisions if d["choice"] == "grip"]
+        if grip and "executed_context" not in grip[-1] and self.robot.held is not None:
+            # The grasp as actually executed (measured, not commanded).
+            grip[-1]["executed_context"] = self.context()
+        return results
 
     def _route_to_door(self, held: bool, rotation: FloatArray) -> StageResult:
         if held:
+            self.choose("carry")
             self.choose("insertion")
             self._loading = True
         return super()._route_to_door(held, rotation)
+
+    # --- controller-visible context ------------------------------------------------
+    def context(self) -> dict[str, Any]:
+        """What any controller may observe at a choice point: the part's
+        shape and measured extents and pose, the fixture's measured offset,
+        and, once held, the measured grasp (in-hand offset, tilt, finger
+        forces and the slip measured during the lift). Never the injected
+        or configured mass, friction or centre of mass."""
+        robot = self.robot
+        pose = robot.part_pose()
+        extents = robot.part_extents()
+        yaw = float(np.arctan2(pose.rotation[1, 0], pose.rotation[0, 0]))
+        out: dict[str, Any] = {
+            "shape": robot.config.workpiece.shape.value,
+            "extent_x_m": float(extents[0]), "extent_y_m": float(extents[1]),
+            "extent_z_m": float(extents[2]), "part_yaw_rad": yaw,
+            "part_x_m": float(pose.position[0]), "part_y_m": float(pose.position[1]),
+            "fixture_x_m": float(self.vise.centre_x),
+            "fixture_jaw_y_m": float(self.vise.fixed_jaw_face_y),
+            "held": robot.held is not None}
+        if robot.held is not None:
+            in_hand = robot.part_in_tcp()
+            contact = robot.gripper.contact()
+            relative = robot.held.tcp_from_object.rotation
+            out.update({
+                "in_hand_x_m": float(in_hand[0]), "in_hand_y_m": float(in_hand[1]),
+                "in_hand_z_m": float(in_hand[2]),
+                "in_hand_tilt_rad": float(np.arccos(np.clip(
+                    abs(float(relative[2, 2])), -1.0, 1.0))),
+                "finger_force_n": float(contact.left_force_n + contact.right_force_n),
+                "lift_slip_m": self.lift_slip_m})
+        return out
 
     # --- insertion geometry (loading only) ---------------------------------------
     def _active_insertion(self) -> InsertionParameters:
@@ -230,8 +285,10 @@ class StrategyCell(CncCell):
 
 
 def versions() -> dict[str, str]:
+    from cnc_tending.strategy.validation import VALIDATION_VERSION
+
     return {"cell": STRATEGY_VERSION, "options": OPTIONS_VERSION,
-            "parameters": PARAMETERS_VERSION}
+            "parameters": PARAMETERS_VERSION, "validation": VALIDATION_VERSION}
 
 
 def new_strategy_cell(model: mujoco.MjModel, data: mujoco.MjData,
