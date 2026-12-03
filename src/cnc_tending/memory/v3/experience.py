@@ -137,7 +137,11 @@ def execution_of(choice: str, episode: Any,
                  if s["name"] in ("to_door", "enter_machine")]
         slip = max((float(s.get("slip_m", 0.0)) for s in steps), default=nan)
         duration = sum(float(s["end_s"]) - float(s["start_s"]) for s in steps)
-        return {"max_slip_m": slip, "carry_s": duration if steps else nan}
+        tracking = max((float(s.get("max_tracking_error_m", 0.0)) for s in steps),
+                       default=nan)
+        stability = {k: float(v) for k, v in decision.get("stability", {}).items()}
+        return {"max_slip_m": slip, "carry_s": duration if steps else nan,
+                "max_tracking_error_m": tracking, **stability}
     steps = _steps(episode, LOADING_STAGES)
     seating = [s for s in steps if s["name"] == "verify_seating"]
     attempts = sum(1 for stage in _stages(episode) if stage.stage == "seat_workpiece")

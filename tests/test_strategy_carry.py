@@ -50,3 +50,22 @@ def test_lower_acceleration_lengthens_a_short_held_move() -> None:
                                       kin=cell.robot.arm.kin)
         durations.append(trajectory.duration)
     assert durations[1] > durations[0]
+
+
+def test_carry_stability_is_measured_from_lift_to_release() -> None:
+    from cnc_tending.memory.v3.experience import experiences
+    from cnc_tending.tending.cycle import run_cycle
+
+    cell = strategy_cell("billet", seed=6002)
+    episode = run_cycle(cell, "billet", 6002)
+    stability = cell.stop_monitor()
+    assert episode.success
+    assert stability["stability_samples"] > 100
+    assert 0.0 <= stability["in_hand_translation_m"] < 0.005
+    assert stability["finger_force_min_n"] > 10.0
+    assert stability["lost_contact_s"] == 0.0
+    assert cell.monitor is not None and cell.monitor not in cell.robot.arm.step_hooks
+    carry = next(e for e in experiences(episode, cell.decisions, "e", "c", 6002)
+                 if e.choice == "carry")
+    assert carry.execution["in_hand_rotation_rad"] >= 0.0
+    assert carry.execution["max_tracking_error_m"] > 0.0

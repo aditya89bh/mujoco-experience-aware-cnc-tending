@@ -35,6 +35,7 @@ from cnc_tending.machine.controller import MachineSettings
 from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_down
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.robot.kinematics import FloatArray, Pose
+from cnc_tending.strategy.monitor import CarryMonitor
 from cnc_tending.strategy.options import (
     OPTIONS_VERSION,
     PartView,
@@ -116,6 +117,8 @@ class StrategyCell(CncCell):
         self.carry: CarryParameters = CarryParameters()
         self.lift_slip_m = float("nan")
         self.capped_by_recovery = False
+        self.monitor: CarryMonitor | None = None
+        self.carry_stability: dict[str, float] = {}
         self._loading = False
 
     @property
@@ -205,7 +208,30 @@ class StrategyCell(CncCell):
             self.choose("carry")
             self.choose("insertion")
             self._loading = True
+            self._start_monitor()
         return super()._route_to_door(held, rotation)
+
+    def _start_monitor(self) -> None:
+        if self.monitor is None and self.robot.held is not None:
+            self.monitor = CarryMonitor(self)
+            self.robot.arm.step_hooks.append(self.monitor)
+
+    def stop_monitor(self) -> dict[str, float]:
+        """End the carry measurements (at release on the fixture, or at the
+        end of the episode) and return them."""
+        if self.monitor is not None and self.monitor.active:
+            self.monitor.active = False
+            if self.monitor in self.robot.arm.step_hooks:
+                self.robot.arm.step_hooks.remove(self.monitor)
+            self.carry_stability = self.monitor.summary()
+            for decision in self.decisions:
+                if decision["choice"] == "carry":
+                    decision["stability"] = dict(self.carry_stability)
+        return dict(self.carry_stability)
+
+    def release_on_fixture(self) -> StageResult:
+        self.stop_monitor()
+        return super().release_on_fixture()
 
     def part_view(self) -> PartView:
         pose = self.robot.part_pose()

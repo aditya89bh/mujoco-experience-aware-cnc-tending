@@ -122,6 +122,8 @@ def run_item(item: Item) -> dict[str, Any]:
         record.update({"executed": False, "reason": str(error),
                        "decisions": cell.decisions})
         return record
+    finally:
+        cell.stop_monitor()
     terminal = terminal_verdict(cell, episode).to_dict()
     found = experiences(episode, cell.decisions, item.key, item.configuration,
                         item.seed, terminal)
