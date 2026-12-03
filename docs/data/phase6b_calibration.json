@@ -1,0 +1,1548 @@
+{
+ "tuning_decisions": 14,
+ "held_out_decisions": 15,
+ "stage1_tuning": [
+  {
+   "config": "v1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0624,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   }
+  },
+  {
+   "config": "v2-physical",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0596,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   }
+  },
+  {
+   "config": "v2-fitted",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   }
+  }
+ ],
+ "threshold_grid_tuning": [
+  {
+   "config": "v2-fitted/s0.3/n1/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.064,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 1,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.3/n1/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.064,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 1,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.3/n1/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.064,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 1,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.3/n2/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0624,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 2,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.3/n2/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0624,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 2,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.3/n2/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0624,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 2,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.3/n3/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 20,
+   "coverage": 0.5,
+   "brier": 0.0615,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 3,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.3/n3/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 20,
+   "coverage": 0.5,
+   "brier": 0.0615,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 3,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.3/n3/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 20,
+   "coverage": 0.5,
+   "brier": 0.0615,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.3,
+   "min_support": 3,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.4/n1/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0682,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 1,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.4/n1/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0682,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 1,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.4/n1/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0682,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 1,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.4/n2/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0666,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 2,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.4/n2/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0666,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 2,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.4/n2/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 32,
+   "coverage": 0.8,
+   "brier": 0.0666,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 2,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.4/n3/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 19,
+   "coverage": 0.475,
+   "brier": 0.0683,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 3,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.4/n3/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 19,
+   "coverage": 0.475,
+   "brier": 0.0683,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 3,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.4/n3/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 19,
+   "coverage": 0.475,
+   "brier": 0.0683,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 6,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.4,
+   "min_support": 3,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.5/n1/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 1,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.5/n1/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 1,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.5/n1/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 1,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.5/n2/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 2,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.5/n2/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 2,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.5/n2/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 2,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.5/n3/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 3,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.5/n3/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 3,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.5/n3/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.5,
+   "min_support": 3,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.6/n1/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 1,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.6/n1/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 1,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.6/n1/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0583,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 1,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.6/n2/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 2,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.6/n2/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 2,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.6/n2/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 2,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.6/n3/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 3,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.6/n3/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 3,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.6/n3/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 16,
+   "coverage": 0.4,
+   "brier": 0.0409,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 5,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.6,
+   "min_support": 3,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.7/n1/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0603,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 1,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.7/n1/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0603,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 1,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.7/n1/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 33,
+   "coverage": 0.825,
+   "brier": 0.0603,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 1,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.7/n2/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0542,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 2,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.7/n2/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0542,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 2,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.7/n2/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0542,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 2,
+   "margin": 0.2
+  },
+  {
+   "config": "v2-fitted/s0.7/n3/m0.05",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 12,
+   "coverage": 0.3,
+   "brier": 0.0389,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 2,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 3,
+   "margin": 0.05
+  },
+  {
+   "config": "v2-fitted/s0.7/n3/m0.1",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 12,
+   "coverage": 0.3,
+   "brier": 0.0389,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 2,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 3,
+   "margin": 0.1
+  },
+  {
+   "config": "v2-fitted/s0.7/n3/m0.2",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 12,
+   "coverage": 0.3,
+   "brier": 0.0389,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 2,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   },
+   "min_similarity": 0.7,
+   "min_support": 3,
+   "margin": 0.2
+  }
+ ],
+ "selected": {
+  "name": "retrieval-v2",
+  "base": "v2-fitted",
+  "representation": "v2",
+  "scales": {
+   "robot.tracking_error_m": 0.0025,
+   "part.extent_x_m": 0.005,
+   "part.extent_y_m": 0.014396045999999994,
+   "part.extent_z_m": 0.0126747474,
+   "part.yaw_sin": 0.30840250674659997,
+   "part.yaw_cos": 0.25,
+   "part.tilt_rad": 0.025,
+   "part.rel_tcp_x_m": 0.005,
+   "part.rel_tcp_y_m": 0.005215786799999999,
+   "part.rel_tcp_z_m": 0.005592367199999996,
+   "part.rel_tcp_yaw_sin": 0.25,
+   "part.rel_tcp_yaw_cos": 0.25,
+   "part.on_fixture_base": 0.25,
+   "grasp.left_contact": 0.25,
+   "grasp.right_contact": 0.25,
+   "grasp.left_force_n": 15.934984799999999,
+   "grasp.right_force_n": 15.189978299999998,
+   "grasp.separation_m": 0.014842308600000008,
+   "grasp.width_error_m": 0.00125,
+   "grasp.stability": 0.25,
+   "grasp.slip_m": 0.00125,
+   "contact.robot_contacts": 0.25,
+   "machine.door_position_m": 0.025,
+   "fixture.clamp_fraction": 0.669416139,
+   "fixture.seating_excess": 2.8220872491672,
+   "fixture.seated": 0.25
+  },
+  "min_similarity": 0.7,
+  "min_support": 3,
+  "margin": 0.2,
+  "selected_on": "calibration tuning half (seeds 3500-3599) only",
+  "stage1_choice": {
+   "config": "v2-fitted",
+   "decisions": 14,
+   "options": 40,
+   "estimated": 30,
+   "coverage": 0.75,
+   "brier": 0.0519,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 14,
+    "acted": 0
+   }
+  },
+  "threshold_choice": {
+   "config": "v2-fitted/s0.7/n3/m0.2",
+   "min_similarity": 0.7,
+   "min_support": 3,
+   "margin": 0.2,
+   "net_gain": 0,
+   "coverage": 0.3,
+   "brier": 0.0389
+  }
+ },
+ "held_out": [
+  {
+   "config": "v1",
+   "decisions": 15,
+   "options": 42,
+   "estimated": 35,
+   "coverage": 0.833,
+   "brier": 0.0623,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 20,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 15,
+    "acted": 0
+   }
+  },
+  {
+   "config": "v2-default-thresholds",
+   "decisions": 15,
+   "options": 42,
+   "estimated": 33,
+   "coverage": 0.786,
+   "brier": 0.0506,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 19,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 15,
+    "acted": 0
+   }
+  },
+  {
+   "config": "v2-fitted/s0.7/n3/m0.2",
+   "decisions": 15,
+   "options": 42,
+   "estimated": 14,
+   "coverage": 0.333,
+   "brier": 0.0378,
+   "pairwise_accuracy": 1.0,
+   "pairs_with_different_outcomes": 2,
+   "decision_outcomes": {
+    "helped": 0,
+    "harmed": 0,
+    "unchanged": 15,
+    "acted": 0
+   }
+  }
+ ],
+ "held_out_selected_on_population1": {
+  "config": "v2-fitted/s0.7/n3/m0.2",
+  "decisions": 15,
+  "options": 42,
+  "estimated": 0,
+  "coverage": 0.0,
+  "brier": null,
+  "pairwise_accuracy": null,
+  "pairs_with_different_outcomes": 0,
+  "decision_outcomes": {
+   "helped": 0,
+   "harmed": 0,
+   "unchanged": 15,
+   "acted": 0
+  }
+ },
+ "held_out_rows_selected": [
+  {
+   "configuration": "F04|high|billet|3643",
+   "stage": "seat_workpiece",
+   "part": "billet",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.833,
+     5,
+     0.846
+    ],
+    "reseat(mode=open_vise)": [
+     0.833,
+     5,
+     0.846
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": true
+   },
+   "episode": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": true
+   }
+  },
+  {
+   "configuration": "F04|high|irregular|3601",
+   "stage": "seat_workpiece",
+   "part": "irregular",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.743,
+     2,
+     0.986
+    ],
+    "reseat(mode=open_vise)": [
+     0.743,
+     2,
+     0.986
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": true
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=open_vise)": false
+   }
+  },
+  {
+   "configuration": "F04|medium|billet|3636",
+   "stage": "seat_workpiece",
+   "part": "billet",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reseat(mode=open_vise)": [
+     0.823,
+     4,
+     0.994
+    ],
+    "reobserve(target=fixture)": [
+     0.823,
+     4,
+     0.994
+    ]
+   },
+   "local": {
+    "reseat(mode=open_vise)": true,
+    "reobserve(target=fixture)": true
+   },
+   "episode": {
+    "reseat(mode=open_vise)": true,
+    "reobserve(target=fixture)": true
+   }
+  },
+  {
+   "configuration": "F08|high|billet|3607",
+   "stage": "align_with_fixture",
+   "part": "billet",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=transport)": [
+     0.254,
+     2,
+     0.971
+    ],
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.797,
+     3,
+     0.982
+    ],
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.746,
+     2,
+     0.971
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.797,
+     3,
+     0.982
+    ]
+   },
+   "local": {
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=reroute,raise_m=0.1)": true
+   },
+   "episode": {
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=reroute,raise_m=0.1)": false
+   }
+  },
+  {
+   "configuration": "F08|high|billet|3680",
+   "stage": "align_with_fixture",
+   "part": "billet",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.744,
+     2,
+     0.958
+    ],
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.794,
+     3,
+     0.958
+    ],
+    "replan(mode=transport)": [
+     0.256,
+     2,
+     0.958
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.794,
+     3,
+     0.958
+    ]
+   },
+   "local": {
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.1)": true
+   },
+   "episode": {
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.1)": false
+   }
+  },
+  {
+   "configuration": "F08|high|cylinder|3635",
+   "stage": "align_with_fixture",
+   "part": "cylinder",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.8,
+     3,
+     0.999
+    ],
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.75,
+     2,
+     0.999
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.75,
+     2,
+     0.999
+    ],
+    "replan(mode=transport)": [
+     0.2,
+     3,
+     0.999
+    ]
+   },
+   "local": {
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=reroute,raise_m=0.1)": true,
+    "replan(mode=transport)": false
+   },
+   "episode": {
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=reroute,raise_m=0.1)": false,
+    "replan(mode=transport)": false
+   }
+  },
+  {
+   "configuration": "F08|high|cylinder|3661",
+   "stage": "align_with_fixture",
+   "part": "cylinder",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.8,
+     3,
+     0.997
+    ],
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.75,
+     2,
+     0.996
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.75,
+     2,
+     0.996
+    ],
+    "replan(mode=transport)": [
+     0.2,
+     3,
+     0.997
+    ]
+   },
+   "local": {
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=reroute,raise_m=0.1)": true,
+    "replan(mode=transport)": false
+   },
+   "episode": {
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=reroute,raise_m=0.1)": false,
+    "replan(mode=transport)": false
+   }
+  },
+  {
+   "configuration": "F08|high|irregular|3600",
+   "stage": "align_with_fixture",
+   "part": "irregular",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.747,
+     2,
+     0.975
+    ],
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.797,
+     3,
+     0.975
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.747,
+     2,
+     0.975
+    ],
+    "replan(mode=transport)": [
+     0.253,
+     2,
+     0.975
+    ]
+   },
+   "local": {
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=reroute,raise_m=0.1)": true,
+    "replan(mode=transport)": false
+   },
+   "episode": {
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=reroute,raise_m=0.1)": false,
+    "replan(mode=transport)": false
+   }
+  },
+  {
+   "configuration": "F08|high|irregular|3656",
+   "stage": "align_with_fixture",
+   "part": "irregular",
+   "default": "replan(mode=reroute,raise_m=0.05)",
+   "choice": "replan(mode=reroute,raise_m=0.05)",
+   "estimates": {
+    "replan(mode=reroute,raise_m=0.05)": [
+     0.797,
+     3,
+     0.975
+    ],
+    "replan(mode=reroute,raise_m=0.075)": [
+     0.747,
+     2,
+     0.975
+    ],
+    "replan(mode=transport)": [
+     0.253,
+     2,
+     0.975
+    ],
+    "replan(mode=reroute,raise_m=0.1)": [
+     0.747,
+     2,
+     0.975
+    ]
+   },
+   "local": {
+    "replan(mode=reroute,raise_m=0.05)": true,
+    "replan(mode=reroute,raise_m=0.075)": true,
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.1)": true
+   },
+   "episode": {
+    "replan(mode=reroute,raise_m=0.05)": false,
+    "replan(mode=reroute,raise_m=0.075)": false,
+    "replan(mode=transport)": false,
+    "replan(mode=reroute,raise_m=0.1)": false
+   }
+  },
+  {
+   "configuration": "F10|high|billet|3667",
+   "stage": "seat_workpiece",
+   "part": "billet",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.749,
+     2,
+     0.999
+    ],
+    "reseat(mode=open_vise)": [
+     0.251,
+     2,
+     0.999
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": true
+   }
+  },
+  {
+   "configuration": "F10|high|irregular|3632",
+   "stage": "seat_workpiece",
+   "part": "irregular",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.662,
+     1,
+     0.96
+    ],
+    "reseat(mode=open_vise)": [
+     0.338,
+     1,
+     0.96
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=open_vise)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=open_vise)": false
+   }
+  },
+  {
+   "configuration": "F12|high|billet|3640",
+   "stage": "clamp",
+   "part": "billet",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.662,
+     1,
+     0.961
+    ],
+    "reseat(mode=clamped)": [
+     0.5,
+     0,
+     0.0
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=clamped)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=clamped)": false
+   }
+  },
+  {
+   "configuration": "F12|high|cylinder|3646",
+   "stage": "clamp",
+   "part": "cylinder",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.5,
+     0,
+     0.0
+    ],
+    "reseat(mode=clamped)": [
+     0.5,
+     0,
+     0.0
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=clamped)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=clamped)": false
+   }
+  },
+  {
+   "configuration": "F12|high|irregular|3655",
+   "stage": "clamp",
+   "part": "irregular",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.667,
+     1,
+     0.999
+    ],
+    "reseat(mode=clamped)": [
+     0.5,
+     0,
+     0.0
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=clamped)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=clamped)": false
+   }
+  },
+  {
+   "configuration": "F12|medium|billet|3645",
+   "stage": "clamp",
+   "part": "billet",
+   "default": "reobserve(target=fixture)",
+   "choice": "reobserve(target=fixture)",
+   "estimates": {
+    "reobserve(target=fixture)": [
+     0.748,
+     2,
+     0.988
+    ],
+    "reseat(mode=clamped)": [
+     0.5,
+     0,
+     0.0
+    ]
+   },
+   "local": {
+    "reobserve(target=fixture)": true,
+    "reseat(mode=clamped)": false
+   },
+   "episode": {
+    "reobserve(target=fixture)": false,
+    "reseat(mode=clamped)": false
+   }
+  }
+ ],
+ "oracle_headroom": {
+  "tuning": {
+   "decisions": 14,
+   "local_default_worse_than_best": 0,
+   "episode_default_worse_than_best": 0,
+   "default_not_run": 0,
+   "all_options_same_episode_outcome": 14,
+   "default_strictly_better_local": 11
+  },
+  "held_out": {
+   "decisions": 15,
+   "local_default_worse_than_best": 0,
+   "episode_default_worse_than_best": 0,
+   "default_not_run": 0,
+   "all_options_same_episode_outcome": 15,
+   "default_strictly_better_local": 11
+  }
+ }
+}

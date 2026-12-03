@@ -56,3 +56,4 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 23 | `7692f9c` | structured-memory-v2 and hybrid-memory-v2 (lexical plus structured) |
 | 27 | `68f8569` | reactive-v2 frozen; fairness of the v2 comparison |
 | 12b | | population-2 executed: store, pairing integrity, dataset comparison |
+| 18 | `90560d7` | retrieval calibration evaluation on held-out 6B data |

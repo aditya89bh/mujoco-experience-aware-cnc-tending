@@ -1,0 +1,62 @@
+{
+ "name": "retrieval-v2",
+ "base": "v2-fitted",
+ "representation": "v2",
+ "scales": {
+  "robot.tracking_error_m": 0.0025,
+  "part.extent_x_m": 0.005,
+  "part.extent_y_m": 0.014396045999999994,
+  "part.extent_z_m": 0.0126747474,
+  "part.yaw_sin": 0.30840250674659997,
+  "part.yaw_cos": 0.25,
+  "part.tilt_rad": 0.025,
+  "part.rel_tcp_x_m": 0.005,
+  "part.rel_tcp_y_m": 0.005215786799999999,
+  "part.rel_tcp_z_m": 0.005592367199999996,
+  "part.rel_tcp_yaw_sin": 0.25,
+  "part.rel_tcp_yaw_cos": 0.25,
+  "part.on_fixture_base": 0.25,
+  "grasp.left_contact": 0.25,
+  "grasp.right_contact": 0.25,
+  "grasp.left_force_n": 15.934984799999999,
+  "grasp.right_force_n": 15.189978299999998,
+  "grasp.separation_m": 0.014842308600000008,
+  "grasp.width_error_m": 0.00125,
+  "grasp.stability": 0.25,
+  "grasp.slip_m": 0.00125,
+  "contact.robot_contacts": 0.25,
+  "machine.door_position_m": 0.025,
+  "fixture.clamp_fraction": 0.669416139,
+  "fixture.seating_excess": 2.8220872491672,
+  "fixture.seated": 0.25
+ },
+ "min_similarity": 0.7,
+ "min_support": 3,
+ "margin": 0.2,
+ "selected_on": "calibration tuning half (seeds 3500-3599) only",
+ "stage1_choice": {
+  "config": "v2-fitted",
+  "decisions": 14,
+  "options": 40,
+  "estimated": 30,
+  "coverage": 0.75,
+  "brier": 0.0519,
+  "pairwise_accuracy": 1.0,
+  "pairs_with_different_outcomes": 19,
+  "decision_outcomes": {
+   "helped": 0,
+   "harmed": 0,
+   "unchanged": 14,
+   "acted": 0
+  }
+ },
+ "threshold_choice": {
+  "config": "v2-fitted/s0.7/n3/m0.2",
+  "min_similarity": 0.7,
+  "min_support": 3,
+  "margin": 0.2,
+  "net_gain": 0,
+  "coverage": 0.3,
+  "brier": 0.0389
+ }
+}
