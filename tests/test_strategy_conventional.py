@@ -1,9 +1,12 @@
-"""Conventional selection from current measurements (Phase 6C item 21)."""
+"""Conventional and in-episode adaptive selection (Phase 6C items 21-22)."""
 
 import math
 from typing import Any
 
-from cnc_tending.strategy.conventional import ConventionalSelector
+from cnc_tending.strategy.conventional import (
+    AdaptiveConventionalSelector,
+    ConventionalSelector,
+)
 from cnc_tending.strategy.options import options
 from cnc_tending.strategy.parameters import NOMINAL, ActionOption
 
@@ -51,3 +54,17 @@ def test_staged_insertion_only_for_a_part_measurably_off_level() -> None:
     s = ConventionalSelector()
     assert pick(s, "insertion", Cell()) == "nominal"
     assert pick(s, "insertion", Cell(part_tilt_rad=math.radians(3))) == "staged"
+
+
+def test_adaptive_rules_use_this_episode_only() -> None:
+    s = AdaptiveConventionalSelector()
+    hard = Cell(grasp_closures=2)
+    assert pick(s, "carry", hard) == "validated"
+    assert pick(s, "insertion", hard) == "staged"
+    assert s.episode_notes
+    weak = Cell(finger_force_n=25.0)
+    assert pick(s, "carry", weak) == "validated"
+    # A new episode starts with no notes and the plain rules.
+    fresh = Cell()
+    assert pick(s, "carry", fresh) == "brisk" and s.episode_notes == []
+    assert pick(ConventionalSelector(), "carry", hard) == "brisk"

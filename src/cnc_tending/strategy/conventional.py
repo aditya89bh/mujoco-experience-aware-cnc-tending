@@ -1,4 +1,4 @@
-"""Conventional option selection (Phase 6C item 21).
+"""Conventional option selection (Phase 6C items 21-22).
 
 These selectors use only what the robot measures in the current episode
 and fixed engineering rules. They use no record of earlier episodes. They
@@ -27,6 +27,19 @@ The thresholds were declared in this module before any transport or
 insertion comparison was run (Phase 6C log, item 21). The only calibration
 was the lift slip of one nominal part, which is not an experiment
 result.
+
+``AdaptiveConventionalSelector`` (item 22) adds in-episode adaptation from
+the current episode's own evidence:
+
+- **Grasp needed a retry.** If the grasp needed more than one closure in
+  this episode (recovery retried it), the part is evidently hard to hold.
+  It is then carried at no more than the validated limits and inserted in
+  stages.
+- **Low finger force.** If the measured finger force is low, carry at no
+  more than the validated limits, because the grip has less margin.
+
+Its state belongs to one episode. It is reset when the cell changes and is
+never stored.
 """
 
 from __future__ import annotations
@@ -44,6 +57,9 @@ SLIP_SETTLE_M = 0.001         # up to: the normal settling in the fingers
 SLIP_LARGE_M = 0.0025         # above: carry carefully (half the slip limit)
 # Measured tilt of the held part from level.
 TILT_STAGED_RAD = math.radians(2.0)
+# Adaptive rules (item 22).
+LOW_FORCE_FRACTION = 0.8      # of the summed nominal finger force (2 x 20 N)
+NOMINAL_FINGER_FORCE_N = 40.0
 
 
 def _named(offered: list[ActionOption], *names: str) -> ActionOption:
@@ -80,3 +96,38 @@ class ConventionalSelector:
     def insertion_kind(self, context: dict[str, Any]) -> str:
         tilt = float(context.get("part_tilt_rad", 0.0))
         return "staged" if tilt > TILT_STAGED_RAD else "nominal"
+
+
+class AdaptiveConventionalSelector(ConventionalSelector):
+    name = "conventional-adaptive"
+
+    def __init__(self) -> None:
+        self._cell: StrategyCell | None = None
+        self.episode_notes: list[str] = []      # this episode only
+
+    def choose(self, choice: str, offered: list[ActionOption],
+               cell: StrategyCell) -> ActionOption:
+        if cell is not self._cell:               # a new episode: forget
+            self._cell, self.episode_notes = cell, []
+        return super().choose(choice, offered, cell)
+
+    def carry_level(self, context: dict[str, Any]) -> str:
+        level = super().carry_level(context)
+        if level != "brisk":
+            return level
+        notes = []
+        if int(context.get("grasp_closures", 1)) > 1:
+            notes.append("grasp needed a retry")
+        force = float(context.get("finger_force_n", NOMINAL_FINGER_FORCE_N))
+        if force < LOW_FORCE_FRACTION * NOMINAL_FINGER_FORCE_N:
+            notes.append(f"finger force {force:.1f} N low")
+        if notes:
+            self.episode_notes.extend(notes)
+            return "validated"
+        return level
+
+    def insertion_kind(self, context: dict[str, Any]) -> str:
+        if int(context.get("grasp_closures", 1)) > 1:
+            self.episode_notes.append("grasp needed a retry: staged insertion")
+            return "staged"
+        return super().insertion_kind(context)
