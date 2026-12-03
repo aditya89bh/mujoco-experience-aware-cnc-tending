@@ -90,3 +90,20 @@ def test_recovery_time() -> None:
     clean = m.recovery_time_metrics(record())
     assert clean["recovery_execution_s"] is None
     assert clean["detection_latency_s"] is None
+
+
+def test_recovery_attempts() -> None:
+    r = record(recovery_attempts=4,
+               stages=[stage("seat_workpiece", False, 30.0, 32.0),
+                       stage("seat_workpiece", True, 41.0, 45.0),
+                       stage("clamp", False, 45.0, 46.0)],
+               recovery_events=[event("reobserve", 32.0, 32.0),
+                                event("reseat", 32.0, 35.0, "completed"),
+                                event("reseat", 35.0, 40.0),
+                                event("retry_clamp", 46.0, 49.0, "rejected", "clamp"),
+                                event("escalate", 49.0, 49.5, stage_name="clamp")])
+    found = m.attempt_metrics(r)
+    assert found == {"attempts": 4, "successful_attempts": 2,
+                     "unsuccessful_attempts": 1, "rejected_attempts": 1,
+                     "repeated_attempts": 1, "unnecessary_attempts": 1,
+                     "escalations": 1}

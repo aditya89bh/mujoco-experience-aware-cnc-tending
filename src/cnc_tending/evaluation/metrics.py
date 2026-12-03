@@ -156,3 +156,42 @@ def recovery_time_metrics(r: Record) -> dict[str, Any]:
             "detection_latency_s": _number(failure.get("detection_latency_s")),
             "recovery_execution_s": execution if bursts else None,
             "time_until_resumed_s": sum(resumed) if resumed else None}
+
+
+# --- item 29: recovery attempts -----------------------------------------------
+
+def attempt_metrics(r: Record) -> dict[str, Any]:
+    """``attempts`` is the frozen Phase 6C count (every recovery action but
+    escalation and safe stop), the protocol's recovery-attempt outcome.
+
+    - successful: the action finished and its postcondition was measured
+      (``verified``);
+    - unsuccessful: started but not finished, or finished without its
+      postcondition (``attempted``, ``completed``);
+    - rejected: its preconditions failed and nothing was done;
+    - repeated: the same action variant at the same stage as an earlier
+      attempt in the episode;
+    - unnecessary: attempts after a stage failure from which the cycle did
+      not resume (recovery work that did not get the part made);
+    - escalations: escalation or safe-stop decisions.
+    """
+    attempts = [e for e in r.get("recovery_events", [])
+                if e.get("action") not in NOT_ATTEMPTS]
+    status = [str((e.get("result") or {}).get("status", "")) for e in attempts]
+    seen: set[tuple[str, str]] = set()
+    repeated = 0
+    for e in attempts:
+        key = (str(e.get("stage")), str(e.get("variant") or e.get("action")))
+        repeated += key in seen
+        seen.add(key)
+    unresumed = sum(1 for b in _bursts(r) if b["resumed_s"] is None
+                    for e in b["events"] if e.get("action") not in NOT_ATTEMPTS)
+    return {"attempts": int(r.get("recovery_attempts", len(attempts))),
+            "successful_attempts": status.count("verified"),
+            "unsuccessful_attempts": status.count("attempted") + status.count(
+                "completed"),
+            "rejected_attempts": status.count("rejected"),
+            "repeated_attempts": repeated,
+            "unnecessary_attempts": unresumed,
+            "escalations": sum(1 for e in r.get("recovery_events", [])
+                               if e.get("action") in ("escalate", "safe_stop"))}
