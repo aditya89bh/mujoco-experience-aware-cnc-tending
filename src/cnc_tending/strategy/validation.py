@@ -77,6 +77,7 @@ def _carry(p: CarryParameters) -> list[str]:
 
 
 def _grip(cell: StrategyCell, p: GripParameters) -> list[str]:
+    from cnc_tending.manipulation.grasping import width_across
     from cnc_tending.strategy.cell import grip_rotations
 
     robot = cell.manipulator
@@ -92,7 +93,7 @@ def _grip(cell: StrategyCell, p: GripParameters) -> list[str]:
                              allowed=AllowedPairs.of(*NEAR_PART_PAIRS))
         for rotation in grip_rotations(p):
             closing = part.rotation.T @ rotation[:, 1]
-            width = float(np.abs(closing) @ dims)
+            width = width_across(robot.config.workpiece.shape.value, dims, closing)
             if width > GRIPPER_OPEN_M - OPENING_MARGIN_M:
                 failures.append(f"part {width * 1e3:.0f} mm wide across the fingers")
                 continue

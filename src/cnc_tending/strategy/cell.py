@@ -40,6 +40,7 @@ from cnc_tending.machine.controller import MachineSettings
 from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_down
 from cnc_tending.manipulation.planning import MotionError
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
+from cnc_tending.recovery.grasp import _wrap, turned, yaw_period
 from cnc_tending.robot.kinematics import FloatArray, Pose
 from cnc_tending.strategy.monitor import CarryMonitor
 from cnc_tending.strategy.options import (
@@ -58,7 +59,7 @@ from cnc_tending.strategy.parameters import (
 )
 from cnc_tending.tending.cnc import VISE_SUPPORTS, CncCell
 
-STRATEGY_VERSION = "strategy-cell/2"
+STRATEGY_VERSION = "strategy-cell/3"
 
 
 class Selector(Protocol):
@@ -107,6 +108,9 @@ def grip_rotations(grip: GripParameters) -> tuple[FloatArray, FloatArray]:
     nominal cell keeps them: the approach takes the first that plans)."""
     x = np.array((1.0, 0.0, 0.0))
     plus, minus = tilted_down(x, grip.tilt_deg), tilted_down(-x, grip.tilt_deg)
+    if grip.yaw_deg:
+        plus, minus = turned(plus, math.radians(grip.yaw_deg)), turned(
+            minus, math.radians(grip.yaw_deg))
     return (minus, plus) if grip.closing < 0 else (plus, minus)
 
 
@@ -243,11 +247,19 @@ class StrategyCell(CncCell):
         pose = self.robot.part_pose()
         dims = self.robot.config.workpiece.dimensions_m
         extents = self.robot.part_extents()
-        return PartView(self.robot.config.workpiece.shape.value,
-                        (float(dims[0]), float(dims[1]), float(dims[2])),
+        shape = self.robot.config.workpiece.shape.value
+        period = yaw_period(shape)
+        offset = 0.0
+        if period is not None:
+            measured = math.atan2(pose.rotation[1, 0], pose.rotation[0, 0])
+            designed = math.atan2(self.expected_rotation[1, 0],
+                                  self.expected_rotation[0, 0])
+            offset = math.degrees(_wrap(measured - designed, period))
+        return PartView(shape, (float(dims[0]), float(dims[1]), float(dims[2])),
                         (float(pose.position[0]), float(pose.position[1])),
                         pose.rotation,
-                        (float(extents[0]), float(extents[1]), float(extents[2])))
+                        (float(extents[0]), float(extents[1]), float(extents[2])),
+                        yaw_offset_deg=offset)
 
     # --- controller-visible context ------------------------------------------------
     def context(self) -> dict[str, Any]:

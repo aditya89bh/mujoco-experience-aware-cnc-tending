@@ -32,7 +32,7 @@ from cnc_tending.strategy.parameters import (
     InsertionParameters,
 )
 
-OPTIONS_VERSION = "options/5"
+OPTIONS_VERSION = "options/6"
 MIN_BELOW_PADS_M = 0.005
 
 GRIP = GripParameters()
@@ -127,6 +127,14 @@ class PartView:
     xy_m: tuple[float, float]
     rotation: FloatArray
     extents_m: tuple[float, float, float]
+    # Measured turn of the part from its designed orientation about the
+    # vertical, reduced by the part's symmetry (0 for the cylinder).
+    yaw_offset_deg: float = 0.0
+
+
+# Below this measured turn the faces are already square to the fingers
+# (the width check allows 4 mm; a 70 mm face turned 1 degree adds 1.2 mm).
+YAW_ALIGN_MIN_DEG = 1.0
 
 
 def grip_options(part: PartView) -> list[ActionOption]:
@@ -137,6 +145,11 @@ def grip_options(part: PartView) -> list[ActionOption]:
         if grip.offset_m and not _offset_feasible(part, grip.offset_m):
             continue
         out.append(ActionOption(name, grip))
+    if abs(part.yaw_offset_deg) >= YAW_ALIGN_MIN_DEG:
+        # Orientation from the current measurement: close across the faces
+        # of the part as it lies (the turn the v2 grasp retry computes).
+        out.append(ActionOption("yaw-aligned", replace(
+            GRIP, yaw_deg=round(part.yaw_offset_deg, 2))))
     return out
 
 

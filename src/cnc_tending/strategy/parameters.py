@@ -30,7 +30,7 @@ from cnc_tending.manipulation.grasping import GraspSettings
 from cnc_tending.manipulation.trajectory import HELD_LIMITS
 from cnc_tending.tending.cnc import APPROACH_HEIGHT_M, DOOR_VIA_Y, GRASP_TILT_DEG
 
-PARAMETERS_VERSION = "parameters/2"
+PARAMETERS_VERSION = "parameters/3"
 
 
 @dataclass(frozen=True)
@@ -73,6 +73,7 @@ class GripParameters(Parameters):
     depth_m: float = GraspSettings().engagement_m
     tilt_deg: float = GRASP_TILT_DEG
     closing: int = 0                 # -1 prefers the mirrored direction
+    yaw_deg: float = 0.0             # grasp turned about the vertical
 
     choice: ClassVar[str] = "grip"
     # Offset: the 18 mm finger pads must stay on a face at least 50 mm
@@ -85,6 +86,10 @@ class GripParameters(Parameters):
         "depth_m": Limit(0.008, 0.025, "m"),
         "tilt_deg": Limit(20.0, 40.0, "deg"),
         "closing": Limit(-1, 1, ""),
+        # A turn of the grasp about the vertical, to close across the faces
+        # of a part lying turned: the square billet repeats every 90
+        # degrees, so 45 is the most any part needs.
+        "yaw_deg": Limit(-45.0, 45.0, "deg"),
     }
 
 

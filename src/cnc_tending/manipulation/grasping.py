@@ -40,7 +40,8 @@ FINGER_PAIRS = (("left_finger", PART), ("right_finger", PART))
 NEAR_PART_PAIRS = FINGER_PAIRS + (("hand", PART),)
 
 
-def width_across(shape: str, dims: Sequence[float], closing: FloatArray) -> float:
+def width_across(shape: str, dims: Sequence[float] | FloatArray,
+                 closing: FloatArray) -> float:
     """Width the parallel fingers measure across the part, closing along
     ``closing`` (a unit vector in the part's own frame): the part's
     dimensions projected on it. A cylinder (axis along its own z) is round

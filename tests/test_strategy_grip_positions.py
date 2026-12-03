@@ -35,7 +35,7 @@ def relative(cell: object) -> object:
 
 
 @pytest.mark.parametrize(("part", "grip", "offset"), [
-    ("billet", "offset+16mm", 0.016), ("billet", "offset-8mm", -0.008),
+    ("billet", "offset+8mm", 0.008), ("billet", "offset-8mm", -0.008),
     ("irregular", "offset+8mm", 0.008)])
 def test_offset_grip_is_physically_executed(part: str, grip: str,
                                             offset: float) -> None:
@@ -63,12 +63,12 @@ def test_geometry_rejections_are_recorded_with_reasons() -> None:
 
 
 def test_retries_and_unloading_use_the_validated_grip() -> None:
-    cell, _ = acquire("billet", "offset+16mm")
+    cell, _ = acquire("billet", "offset+8mm")
     assert cell.manipulator.grip.offset_m == 0.0  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize(("grip", "closing_x", "tilt"), [
-    ("mirrored", -1.0, 30.0), ("tilt-40", 1.0, 40.0), ("centred", 1.0, 30.0)])
+    ("tilt-20", 1.0, 20.0), ("tilt-40", 1.0, 40.0), ("centred", 1.0, 30.0)])
 def test_grip_orientation_is_physically_executed(grip: str, closing_x: float,
                                                  tilt: float) -> None:
     import math
@@ -79,6 +79,16 @@ def test_grip_orientation_is_physically_executed(grip: str, closing_x: float,
     assert rotation[0, 1] * closing_x > 0.99
     lean = math.degrees(math.acos(-float(rotation[2, 2])))
     assert abs(lean - tilt) < 1.0
+
+
+def test_grips_without_a_loading_route_are_rejected_before_moving() -> None:
+    # validation/2 (item 04b): mirrored closing and the 16 mm offset leave
+    # the billet held so that no clear seat configuration exists.
+    cell = strategy_cell("billet", seed=6003)
+    cell.choose("grip")
+    rejected = cell.decisions[0]["rejected"]
+    for name in ("mirrored", "offset+16mm"):
+        assert "no loading route" in rejected[name][0]
 
 
 def test_turned_orientation_is_considered_and_rejected_with_reasons() -> None:
