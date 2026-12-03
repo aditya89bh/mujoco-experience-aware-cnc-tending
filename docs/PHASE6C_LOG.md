@@ -1,0 +1,19 @@
+# Phase 6C development log
+
+Phase 6C tests memory where the robot has genuine choices of *how* to
+grip, carry and insert a part (40-item commit map, milestones A-H).
+
+## Preflight (at `e3654fa`)
+
+- **Repository:** local HEAD equals the remote, with 255 commits and a
+  clean tree.
+- **Identity:** the repository-local identity is Aditya, with signing
+  off. Global settings are untouched.
+- **CI:** the last three pushes passed.
+
+## Commit map
+
+| # | Commit | Change |
+| --- | --- | --- |
+| **A** | | **Support different ways of performing an action** |
+| 01 | | action-parameter inventory and preliminary speed probe |
