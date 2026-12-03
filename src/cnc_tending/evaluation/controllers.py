@@ -35,7 +35,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-STORE_PATH = "results/strategy/store-population-1.sqlite"
+STORE_PATH = "docs/data/phase6c_store_population_1.sqlite"
 PRIMARY = ("memory-hybrid-v3", "tuned-v3")
 
 
