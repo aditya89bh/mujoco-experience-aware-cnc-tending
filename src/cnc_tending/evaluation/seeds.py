@@ -25,6 +25,9 @@ from typing import Any
 
 PHASE7 = range(5000, 6000)
 GROUP_SEEDS = {"A": range(5000, 5500), "B": range(5500, 6000)}
+# Preflight checks (item 54) run on Phase 6 development seeds, never on
+# evaluation seeds.
+PREFLIGHT_SEEDS = range(0, 100)
 PHASE7_MATRICES = ("phase7_group_a.json", "phase7_group_b.json")
 
 
@@ -62,8 +65,9 @@ def audit(root: Path = Path(".")) -> dict[str, Any]:
                          if e.seed in PHASE7})
     files = [p for p in (root / "experiments").rglob("*.json")
              if p.name not in PHASE7_MATRICES]
-    files += list((root / "docs" / "data").glob("*.json"))
-    files += list((root / "docs" / "data").glob("*.jsonl"))
+    data = root / "docs" / "data"
+    files += [p for p in [*data.glob("*.json"), *data.glob("*.jsonl")]
+              if not p.name.startswith("phase7")]   # Phase 7's own outputs
     results = root / "results"
     if results.exists():
         files += [p for p in results.rglob("*.jsonl")

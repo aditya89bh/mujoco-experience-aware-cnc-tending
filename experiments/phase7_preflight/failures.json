@@ -1,0 +1,14 @@
+{
+ "run": "phase7-preflight-failures",
+ "group": "P",
+ "description": "Item 54 preflight: injected failures on Phase 6 development seeds (never evaluation seeds).",
+ "seed": 55,
+ "seed_range": [0, 100],
+ "scenarios": ["F05", "F14"],
+ "severities": ["medium"],
+ "parts": ["billet", "irregular"],
+ "options": {"F14": {"target": "raw_workpiece"}},
+ "vary_part": false,
+ "vary_fixture": false,
+ "controllers": ["fixed", "tuned-v3", "memory-structured-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+}

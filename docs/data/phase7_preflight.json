@@ -1,0 +1,91 @@
+{
+ "records": 50,
+ "controllers": [
+  "fixed",
+  "memory-disabled-v3",
+  "memory-hybrid-v3",
+  "memory-structured-v3",
+  "tuned-v3"
+ ],
+ "pairs": 10,
+ "interrupted_at": 17,
+ "store": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+ "summary": {
+  "fixed": {
+   "episodes": 10,
+   "completed": 4,
+   "completed_rate": 0.4,
+   "verified_at_rest": 4,
+   "verified_at_rest_rate": 0.4,
+   "verification_disagrees": 0,
+   "verification_disagrees_rate": 0.0,
+   "exception": 0,
+   "exception_rate": 0.0,
+   "failed_stage": {
+    "acquire_workpiece": 5,
+    "clamp": 1
+   }
+  },
+  "memory-disabled-v3": {
+   "episodes": 10,
+   "completed": 6,
+   "completed_rate": 0.6,
+   "verified_at_rest": 6,
+   "verified_at_rest_rate": 0.6,
+   "verification_disagrees": 0,
+   "verification_disagrees_rate": 0.0,
+   "exception": 0,
+   "exception_rate": 0.0,
+   "failed_stage": {
+    "clamp": 2,
+    "seat_workpiece": 2
+   }
+  },
+  "memory-hybrid-v3": {
+   "episodes": 10,
+   "completed": 9,
+   "completed_rate": 0.9,
+   "verified_at_rest": 9,
+   "verified_at_rest_rate": 0.9,
+   "verification_disagrees": 0,
+   "verification_disagrees_rate": 0.0,
+   "exception": 0,
+   "exception_rate": 0.0,
+   "failed_stage": {
+    "clamp": 1
+   }
+  },
+  "memory-structured-v3": {
+   "episodes": 10,
+   "completed": 8,
+   "completed_rate": 0.8,
+   "verified_at_rest": 8,
+   "verified_at_rest_rate": 0.8,
+   "verification_disagrees": 0,
+   "verification_disagrees_rate": 0.0,
+   "exception": 0,
+   "exception_rate": 0.0,
+   "failed_stage": {
+    "clamp": 1,
+    "seat_workpiece": 1
+   }
+  },
+  "tuned-v3": {
+   "episodes": 10,
+   "completed": 8,
+   "completed_rate": 0.8,
+   "verified_at_rest": 8,
+   "verified_at_rest_rate": 0.8,
+   "verification_disagrees": 0,
+   "verification_disagrees_rate": 0.0,
+   "exception": 0,
+   "exception_rate": 0.0,
+   "failed_stage": {
+    "clamp": 2
+   }
+  }
+ },
+ "problems": [],
+ "passed": true,
+ "note": "Phase 6 development seeds only. Records are local (results/phase7_preflight); this file keeps the check's outcome."
+}

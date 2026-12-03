@@ -1,0 +1,12 @@
+{
+ "run": "phase7-preflight-normal",
+ "group": "P",
+ "description": "Item 54 preflight: normal variation on Phase 6 development seeds (never evaluation seeds). Checks every controller, the store, recording and resume before the evaluation.",
+ "seed": 54,
+ "seed_range": [0, 100],
+ "parts": ["billet", "cylinder", "irregular"],
+ "configurations_per_part": 2,
+ "vary_part": true,
+ "vary_fixture": true,
+ "controllers": ["fixed", "tuned-v3", "memory-structured-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+}

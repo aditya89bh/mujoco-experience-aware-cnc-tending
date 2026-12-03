@@ -17,7 +17,7 @@ from typing import Any
 
 from cnc_tending.environment.io import load_config
 from cnc_tending.evaluation.controllers import CONTROLLERS
-from cnc_tending.evaluation.seeds import GROUP_SEEDS
+from cnc_tending.evaluation.seeds import GROUP_SEEDS, PREFLIGHT_SEEDS
 from cnc_tending.strategy.variations import PhysicalVariation, sample, with_fixture
 
 MATRIX_VERSION = "phase7-matrix/1"
@@ -66,14 +66,14 @@ def configurations(matrix: dict[str, Any], experiments: Path = Path("experiments
                    ) -> list[Configuration]:
     group = matrix["group"]
     low, high = matrix["seed_range"]
-    allowed = GROUP_SEEDS[group]
+    allowed = PREFLIGHT_SEEDS if group == "P" else GROUP_SEEDS[group]
     seeds = list(range(low, high))
     if not set(seeds) <= set(allowed):
         raise ValueError(f"group {group} seeds must lie in {allowed}")
     random.Random(matrix["seed"]).shuffle(seeds)
     pool = iter(seeds)
     cells: list[tuple[str, str, str]] = []      # (part, failure, severity)
-    if group == "A":
+    if "scenarios" not in matrix:
         n = matrix["configurations_per_part"]
         cells = [(p, "", "") for _ in range(n) for p in matrix["parts"]]
     else:

@@ -134,7 +134,9 @@ def run_episode(episode: Episode) -> dict[str, Any]:
         "final_machine_state": found.final_machine_state,
         "resumed_from": list(found.resumed_from),
         "stages": [{"stage": st.stage, "ok": st.ok, "reason": st.reason,
-                    "start_s": st.start_s, "end_s": st.end_s} for st in found.stages],
+                    "start_s": st.start_s, "end_s": st.end_s,
+                    "steps": [dict(step) for step in st.steps]}
+                   for st in found.stages],
         "recovery_attempts": recovery_attempts(events),
         "recovery_events": events,
         "terminal": terminal.to_dict(),
