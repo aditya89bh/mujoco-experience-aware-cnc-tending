@@ -87,3 +87,32 @@ def _varied(part: str, seed: int) -> PhysicalVariation:
 
     dims = load_config(Path("experiments") / f"{part}.json").workpiece.dimensions_m
     return with_fixture(sample(seed, dims), seed)
+
+
+def _essentials(r: dict[str, Any]) -> tuple[Any, ...]:
+    return (r["success"], r["failed_stage"], r["cycle_time_s"], r["recovery_attempts"],
+            r["initial_state"], r["injection"],
+            [(d["choice"], d["chosen"]["name"]) for d in r["decisions"]])
+
+
+def test_no_global_random_draws() -> None:
+    from cnc_tending.evaluation.randomness import audit
+
+    found = audit()
+    assert found["global"] == []
+    assert {line.split(":")[0] for line in found["seeded"]} >= {
+        "environment/reset.py", "strategy/variations.py", "failures/streams.py",
+        "manipulation/planning.py"}
+
+
+def test_global_generators_do_not_change_an_episode(
+        short_records: dict[str, dict[str, Any]]) -> None:
+    import random
+
+    import numpy as np
+
+    random.seed(12345)
+    np.random.seed(54321)
+    _ = np.random.random(1000), random.random()
+    again = run_episode(Episode(SHORT, "memory-hybrid-v3"))
+    assert _essentials(again) == _essentials(short_records["memory-hybrid-v3"])
