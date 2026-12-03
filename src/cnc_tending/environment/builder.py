@@ -38,11 +38,17 @@ def _named(root: ET.Element, tag: str, name: str) -> ET.Element:
 
 
 def build_model(config: WorkcellConfig | None = None,
-                showcase: bool = False) -> mujoco.MjModel:
+                showcase: bool = False,
+                com_offset_m: tuple[float, float, float] | None = None
+                ) -> mujoco.MjModel:
     """Build an independent model; upstream Panda files remain byte-for-byte intact.
 
     ``showcase`` adds visual-only machine dress for videos
-    (``environment.showcase``); it changes no contact, collision or mass."""
+    (``environment.showcase``); it changes no contact, collision or mass.
+    ``com_offset_m`` (Phase 6C physical variations) gives the workpiece an
+    explicit inertial frame whose centre of mass is offset from the part
+    centre by that vector (part frame), with the part's mass and the
+    inertia of its bounding solid; when None the model is unchanged."""
     config = config or WorkcellConfig()
     resources = files("cnc_tending.models")
     root = ET.fromstring(resources.joinpath("workcell.xml").read_text())
@@ -168,6 +174,9 @@ def build_model(config: WorkcellConfig | None = None,
         "data": json.dumps(config_to_dict(config), sort_keys=True),
     })
 
+    if com_offset_m is not None:
+        _set_inertial(_named(root, "body", "raw_workpiece"), config, com_offset_m)
+
     if showcase:
         from cnc_tending.environment.showcase import dress
 
@@ -180,6 +189,20 @@ def build_model(config: WorkcellConfig | None = None,
         for item in panda.findall("./asset/mesh") if "file" in item.attrib
     }
     return mujoco.MjModel.from_xml_string(ET.tostring(root, encoding="unicode"), assets)
+
+
+def _set_inertial(body: ET.Element, config: WorkcellConfig,
+                  offset: tuple[float, float, float]) -> None:
+    mass = config.workpiece.mass_kg
+    dx, dy, dz = config.workpiece.dimensions_m
+    if config.workpiece.shape == WorkpieceShape.CYLINDER:
+        r = dx / 2
+        inertia = (mass * (3 * r * r + dz * dz) / 12,) * 2 + (mass * r * r / 2,)
+    else:
+        inertia = (mass * (dy * dy + dz * dz) / 12, mass * (dx * dx + dz * dz) / 12,
+                   mass * (dx * dx + dy * dy) / 12)
+    ET.SubElement(body, "inertial", {"pos": _values(offset), "mass": _values((mass,)),
+                                     "diaginertia": _values(inertia)})
 
 
 def model_config(model: mujoco.MjModel) -> WorkcellConfig:

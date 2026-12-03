@@ -24,3 +24,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | **B** | | **Different gripping strategies** |
 | 06 | | grip positions from the part's contact geometry (flat faces, L-shaped step, cylinder tangent lines); executed offsets measured |
 | 07 | | grip orientations: wrist tilt 20-40 degrees and mirrored closing; 90-degree-turned grasp rejected (jaw gap, pad lean, opening) |
+| 08 | | reproducible physical variations: mass, centre of mass, friction, starting yaw (hidden from controllers) |
