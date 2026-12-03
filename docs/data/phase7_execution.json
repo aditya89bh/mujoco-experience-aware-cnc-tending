@@ -1,0 +1,102 @@
+{
+ "version": "phase7-execution/1",
+ "code_commit": "a31c90c18f7f9e95e505ff0ac3e9db74e2616e9e",
+ "how": "git archive of the launch commit, run with PYTHONPATH pointing at its src; 4 worker processes; groups run one after the other",
+ "launch_manifest_dirty_note": "the launch manifest's environment.dirty is the state of the main checkout when the manifest was written (the manifest itself was uncommitted); the workers ran the archived commit, which has no working-tree changes",
+ "groups": {
+  "A": {
+   "started": "2026-12-03T18:36:53Z",
+   "ended": "2026-12-03T20:47:56Z",
+   "exit_code": 0,
+   "interruptions": 0,
+   "ran": 780,
+   "skipped": 0,
+   "declared": 780,
+   "records": 780,
+   "missing": [],
+   "duplicates": [],
+   "undeclared": [],
+   "infrastructure_errors": 0,
+   "partial_lines": 0,
+   "episodes_with_exception": 0,
+   "episode_wall_time_s": 31416.6,
+   "runner": [
+    "phase7-runner/1"
+   ],
+   "schema": [
+    "phase7-episode/1"
+   ],
+   "controller_fingerprints_match_launch": true,
+   "store_before": {
+    "stage": "before",
+    "path": "docs/data/phase6c_store_population_1.sqlite",
+    "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+    "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+    "entries": 450,
+    "version": "strategy-store/1",
+    "by_partition": {
+     "6c-population": 450
+    }
+   },
+   "store_after": {
+    "stage": "after",
+    "path": "docs/data/phase6c_store_population_1.sqlite",
+    "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+    "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+    "entries": 450,
+    "version": "strategy-store/1",
+    "by_partition": {
+     "6c-population": 450
+    }
+   },
+   "store_unchanged": true
+  },
+  "B": {
+   "started": "2026-12-03T20:47:56Z",
+   "ended": "2026-12-03T22:58:35Z",
+   "exit_code": 0,
+   "interruptions": 0,
+   "ran": 720,
+   "skipped": 0,
+   "declared": 720,
+   "records": 720,
+   "missing": [],
+   "duplicates": [],
+   "undeclared": [],
+   "infrastructure_errors": 0,
+   "partial_lines": 0,
+   "episodes_with_exception": 0,
+   "episode_wall_time_s": 31316.2,
+   "runner": [
+    "phase7-runner/1"
+   ],
+   "schema": [
+    "phase7-episode/1"
+   ],
+   "controller_fingerprints_match_launch": true,
+   "store_before": {
+    "stage": "before",
+    "path": "docs/data/phase6c_store_population_1.sqlite",
+    "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+    "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+    "entries": 450,
+    "version": "strategy-store/1",
+    "by_partition": {
+     "6c-population": 450
+    }
+   },
+   "store_after": {
+    "stage": "after",
+    "path": "docs/data/phase6c_store_population_1.sqlite",
+    "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+    "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+    "entries": 450,
+    "version": "strategy-store/1",
+    "by_partition": {
+     "6c-population": 450
+    }
+   },
+   "store_unchanged": true
+  }
+ }
+}
