@@ -82,3 +82,98 @@ others.
 
 Each memory controller reads a 3.3 MB store of 450 experiences. This
 time is negligible beside a cycle of about 107 s.
+
+## 2. Memory contribution
+
+The memory controllers use the adaptive conventional policy
+(reactive-v3, run here as `memory-disabled-v3`) as their fallback. At
+each of three choice points they replace the fallback's option only when
+the store holds enough evidence:
+- grip: centred or yaw-aligned;
+- carry: careful, validated, brisk or fast;
+- insertion: nominal or staged.
+
+`memory-hybrid-v3` made 865 decisions in 300 episodes. It changed 113
+of them, in 109 episodes. All but 3 changes were made for reliability:
+the fallback's stored success was poor. It kept the fallback in 490
+decisions and abstained in 262, where no alternative had evidence from
+at least 3 independent configurations. `memory-structured-v3` changed
+only 54 decisions, in 52 episodes, and abstained in 359.
+
+**Where memory helped.** Against its own fallback, `memory-hybrid-v3`
+was better on 87 configurations and worse on 4 (sign test p = 2e-21):
+- recovery attempts: 262 against 421, 0.53 fewer per episode [0.43, 0.63], a meaningful benefit;
+- cycle time: 1.9 s saved per cycle both completed [1.0, 3.1];
+- time per completed part: 2.6 % shorter [0.2, 5.3].
+
+Nearly all of this came from one decision: inserting in stages instead
+of nominally. Memory made that change 107 times. Of the 103 episodes
+where it was the only change, 82 were better than the fallback, 18 the
+same and 3 worse. Of the 110 reliability changes:
+- 80 avoided an action that was ineffective there: the fallback did not succeed first time on that configuration, and memory's episode was better or the same;
+- 1 abandoned an option that would have worked;
+- 29 had no clear consequence.
+
+Memory also changed the carry setting 6 times:
+- brisk to fast twice, saving time without slipping;
+- validated to brisk 3 times;
+- brisk to validated once, which was worse.
+
+These came to 5 better episodes and 1 worse against `tuned-v3`.
+
+**Where it made no difference.** Against `tuned-v3`, the same 107
+staged-insertion changes gave 103 identical outcomes, 3 better and 1
+worse. `tuned-v3` already inserts in stages every time, so memory was
+selecting what the tuned rule does unconditionally. For grip, memory
+never changed the fallback's choice.
+
+**Where it failed to provide useful evidence.** Grip: in 262 of 297
+grip decisions no alternative grip had evidence from 3 configurations,
+so `memory-hybrid-v3` abstained. Insertion: memory kept nominal
+insertion on 177 configurations where `tuned-v3` inserted in stages.
+That had no effect on 152, nominal was better on 6, and on 19 memory's
+episode was worse: a possibly missed opportunity.
+
+**Where it caused harm.** Against `tuned-v3`, `memory-hybrid-v3` was
+worse on 20 configurations: 11 decided by time, 6 by recovery attempts,
+3 by completion. Almost all of them (19) are those configurations where
+the store did not move memory off nominal insertion and the tuned rule
+inserted in stages. The harm is a missed improvement, not an unsafe or
+destructive action. In Group A, where the 19 fall, the paired outcome
+was worse more often than better (5 better, 16 worse, p = 0.027,
+unadjusted per-group result).
+
+**Time.** Against `tuned-v3`, 0.19 s saved per cycle both completed
+[-0.15, 0.57]. That is practically equivalent: the Wilcoxon test detects
+a consistent sign (Holm p = 0.0002), but the size is far below the
+pre-registered 3 s. In Group B alone it was 0.8 s [0.2, 1.5], a
+detectable but small benefit.
+
+**Retries.** Against `tuned-v3`, 262 against 235 attempts, 0.09 more per
+episode [0.03, 0.15]: a detectable but small loss.
+
+**Failures.** On injected failures `memory-hybrid-v3` and `tuned-v3`
+were indistinguishable: 4 better, 136 same, 4 worse (p = 1). They
+completed the same number of configurations in every one of the 16
+scenarios.
+
+**Hybrid against structured.** `memory-hybrid-v3` was better than
+`memory-structured-v3` on 42 configurations and worse on 2 (p = 1e-10):
+- recovery attempts: 0.24 fewer per episode;
+- cycle time: 1.4 s faster per cycle both completed;
+- time per completed part: 2.1 % shorter;
+- completion: practically equivalent.
+
+Hybrid retrieval found usable evidence more often. Structured retrieval
+abstained on 72 insertion decisions, against none for hybrid, and so
+kept the poorer nominal insertion more often (57 worse configurations
+against `tuned-v3`, against 19 for hybrid). Against `tuned-v3`,
+`memory-structured-v3` was worse on 59 configurations and better on 8,
+with a meaningful loss in recovery attempts.
+
+**Workpieces (exploratory).** Against `tuned-v3`, hybrid was:
+- billets: better 4, worse 10;
+- cylinders: better 5, worse 1;
+- irregular parts: better 0, worse 9.
+
+None of these subgroups is a confirmatory finding.
