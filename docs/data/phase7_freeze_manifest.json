@@ -1,0 +1,100 @@
+{
+ "controllers": {
+  "fixed": {
+   "cell": "plain",
+   "fingerprint": "a5ec9de36b53fbfcc620199a348066b02344c21a4140f744ea65e414704bfcf1",
+   "name": "fixed",
+   "recovery": "fixed",
+   "selector": "",
+   "store": ""
+  },
+  "memory-disabled-v3": {
+   "cell": "strategy",
+   "fingerprint": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+   "name": "memory-disabled-v3",
+   "recovery": "reactive-v2",
+   "selector": "memory-disabled-v3",
+   "store": ""
+  },
+  "memory-hybrid-v3": {
+   "cell": "strategy",
+   "fingerprint": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+   "name": "memory-hybrid-v3",
+   "recovery": "reactive-v2",
+   "selector": "memory-hybrid-v3",
+   "store": "docs/data/phase6c_store_population_1.sqlite"
+  },
+  "memory-structured-v3": {
+   "cell": "strategy",
+   "fingerprint": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+   "name": "memory-structured-v3",
+   "recovery": "reactive-v2",
+   "selector": "memory-structured-v3",
+   "store": "docs/data/phase6c_store_population_1.sqlite"
+  },
+  "tuned-v3": {
+   "cell": "strategy",
+   "fingerprint": "e7f9317aa0c62126dfb211e8d6ffaadf770fc3e46a8d46d451fce762c66f48e7",
+   "name": "tuned-v3",
+   "recovery": "reactive-v2",
+   "selector": "tuned-v3",
+   "store": ""
+  }
+ },
+ "implementation_versions": {
+  "cell": "strategy-cell/3",
+  "conventional": "conventional/1",
+  "memory_selector": "memory-selector-v3/2",
+  "options": "options/6",
+  "parameters": "parameters/3",
+  "retrieval": "strategy-retrieval/2",
+  "store": "strategy-store/1",
+  "tuned": "conventional-tuned/1",
+  "validation": "validation/2"
+ },
+ "manifest_version": "phase7-freeze/1",
+ "package_digests": {
+  "environment": "a53b7aa1bd48d7534a32e03fbf075e116eebb02d4fda940287d16bd32b810ead",
+  "failures": "3097f71c08b54b88137de07f121d0c75a9a847d6525e6a5781518abc31fadeb0",
+  "fixtures": "3d21890271c9e846b0b609a2c79779df997682b62eac1c648665431dccdd9193",
+  "machine": "3c48db69d2ad128ab45324247806c0f74a26ad3515320c42bcc8e3cd1706026b",
+  "manipulation": "62df67e21fa2a9af1d5c56ae095578eebe11e9505d852ffe216d0f5c85304cc7",
+  "memory/v3": "45bd3c26b67aa36296c91630d83054890501d3c6bb69ede4a0ad93849ce1b6d8",
+  "models": "8b7337bd7525318b7f846c001333676303e962e072ee09729bfc52d8e7ed25cc",
+  "recovery": "f201e7a6c61ff67bc561e198564b0e7021d3f4834d9173f6213e8a10f542600e",
+  "robot": "c9b069b516237b70ab051831e6a40995e393fd3e593a0116d6f2fda2cc151016",
+  "strategy": "b6773a951dfcee21b4f75566354f4eea463e50743fee4d7f9d0a1e98aabbcc56",
+  "tending": "85fddda1fb2d33f1b4b26bb89fdb1deb991d85c5ba746d4e38713fbb1e920d17"
+ },
+ "primary_comparison": [
+  "memory-hybrid-v3",
+  "tuned-v3"
+ ],
+ "recovery_budget": {
+  "action_attempts": 3,
+  "planning_attempts": 6,
+  "stage_attempts": 5,
+  "time_s": 300.0,
+  "total_attempts": 8
+ },
+ "store": {
+  "by_partition": {
+   "6c-population": 450
+  },
+  "entries": 450,
+  "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+  "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+  "path": "docs/data/phase6c_store_population_1.sqlite",
+  "version": "strategy-store/1"
+ },
+ "store_provenance": {
+  "built_by": "memory.v3.store.build, frozen copy of commit 9126d88",
+  "built_from": "population-1 (experiments/strategy_population_6c.json), 150 episodes, 60 configurations, 6c-population seeds",
+  "recorded_in": "docs/PHASE6C_PILOT.md (items 32-33)"
+ },
+ "workpiece_configurations_sha256": {
+  "billet": "bbd22444aca6867b5258054ae0689c0f72f527575daf74ad13ac2d1e17a83fbc",
+  "cylinder": "d53dd09805d245e792e17f1d4a8eba9ca45801b6ecea4c3a1ce3c59529fa7e22",
+  "irregular": "db0d19b7e6f8013fb65714da94967c5b02f5c566ac9c43d9ca3defc1f05ab27e"
+ }
+}
