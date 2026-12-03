@@ -31,7 +31,7 @@ from cnc_tending.memory.v3.experience import experiences
 from cnc_tending.memory.v3.provenance import PARTITIONS_6C, require
 from cnc_tending.recovery.controller import controller
 from cnc_tending.recovery.stopping import terminal_verdict
-from cnc_tending.strategy.cell import StrategyCell
+from cnc_tending.strategy.cell import Selector, StrategyCell
 from cnc_tending.strategy.controllers import selector
 from cnc_tending.strategy.parameters import ActionOption
 from cnc_tending.strategy.variations import (
@@ -77,6 +77,7 @@ class Item:
     # otherwise a named strategy controller (``strategy.controllers``),
     # with ``choice`` "controller" and ``option`` the controller name.
     selector: str = "fixed"
+    store: str = ""            # memory selectors: the strategy store they read
 
     @property
     def configuration(self) -> str:
@@ -111,7 +112,8 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
                 if "controllers" in target:
                     for name in target["controllers"]:
                         items.append(Item(matrix["run"], "controller", name, part,
-                                          seed, variation, selector=name))
+                                          seed, variation, selector=name,
+                                          store=target.get("store", "")))
                     continue
                 for option in target["options"]:
                     items.append(Item(matrix["run"], target["choice"], option, part,
@@ -122,9 +124,29 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
     return matrix, items
 
 
+_STORES: dict[str, list[Any]] = {}
+
+
+def make_selector(item: Item) -> Selector:
+    if item.selector == "fixed":
+        return FixedSelector(item.choice, item.option)
+    if item.selector.startswith("memory-"):
+        from cnc_tending.memory.v3 import store
+        from cnc_tending.memory.v3.selector import MemorySelector
+
+        mode = item.selector.removeprefix("memory-").removesuffix("-v3")
+        if mode == "disabled":
+            return MemorySelector([], mode)
+        if not item.store:
+            raise ValueError(f"{item.selector} needs a store")
+        if item.store not in _STORES:
+            _STORES[item.store] = store.load(Path(item.store))
+        return MemorySelector(_STORES[item.store], mode)
+    return selector(item.selector)
+
+
 def run_item(item: Item) -> dict[str, Any]:
-    chooser = FixedSelector(item.choice, item.option) if item.selector == "fixed" \
-        else selector(item.selector)
+    chooser = make_selector(item)
     cell = varied_cell(item.part, item.seed, item.variation, chooser)
     handler = controller(item.controller)
     start = time.perf_counter()
@@ -160,6 +182,8 @@ def run_item(item: Item) -> dict[str, Any]:
         "experiences": [e.to_entry().payload for e in found],
         "local": {e.choice: {"success": e.local_success, "reason": e.local_reason,
                              "execution": e.execution} for e in found},
+        "memory": list(getattr(chooser, "explanations", [])),
+        "store": item.store,
         "wall_time_s": time.perf_counter() - start})
     return record
 
