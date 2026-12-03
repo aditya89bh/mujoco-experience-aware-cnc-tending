@@ -47,4 +47,6 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | **D** | | **Decision quality** |
 | 19 | `b5bfd73` | contextual action-outcome aggregation over independent units |
 | 20 | `221eb70` | evidence-aware ranking with conservative estimators |
-| 21 | | negative experience and retry optimisation |
+| 21 | `fd85c15` | negative experience and retry optimisation |
+| **E** | | **Shared engineering** |
+| 24 | | F08 extraction-gap analysis |

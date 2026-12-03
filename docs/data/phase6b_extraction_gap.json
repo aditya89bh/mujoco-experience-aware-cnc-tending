@@ -1,0 +1,63 @@
+{
+ "scenario": "F08",
+ "per_run": {
+  "phase6-population-1": {
+   "high|contact": {
+    "fault_obstacle/workpiece": 4,
+    "workpiece/fault_obstacle": 2
+   },
+   "high|failed at extract": {
+    "reactive": 3,
+    "explore": 3
+   },
+   "low|completed": {
+    "reactive": 3,
+    "explore": 3
+   },
+   "medium|completed": {
+    "reactive": 3,
+    "explore": 3
+   }
+  },
+  "phase6-validation-1": {
+   "high|contact": {
+    "fault_obstacle/workpiece": 9
+   },
+   "high|failed at extract": {
+    "reactive": 3,
+    "structured-memory": 3,
+    "hybrid-memory": 3
+   },
+   "medium|completed": {
+    "reactive": 2,
+    "structured-memory": 3,
+    "hybrid-memory": 3
+   }
+  },
+  "phase6b-population-2": {
+   "high|contact": {
+    "fault_obstacle/workpiece": 16,
+    "workpiece/fault_obstacle": 8
+   },
+   "high|failed at extract": {
+    "replan(mode=reroute,raise_m=0.075)": 6,
+    "replan(mode=reroute,raise_m=0.1)": 6,
+    "replan(mode=reroute,raise_m=0.05)": 6,
+    "replan(mode=transport)": 6
+   },
+   "medium|completed": {
+    "replan(mode=reroute,raise_m=0.1)": 6,
+    "replan(mode=reroute,raise_m=0.05)": 6,
+    "replan(mode=reroute,raise_m=0.075)": 6,
+    "replan(mode=transport)": 6
+   }
+  }
+ },
+ "options_at_failed_stage": {
+  "escalate()": 39
+ },
+ "final_rationale": {
+  "no further recovery for unknown": 39
+ },
+ "note": "phase6b-population-2: all 48 declared F08 branches (12 configurations x 4 forced options)"
+}
