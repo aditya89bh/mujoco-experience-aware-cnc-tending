@@ -312,6 +312,9 @@ RESUME_CHECKPOINTS: dict[str, frozenset[str]] = {
     Stage.SEAT_WORKPIECE.value: frozenset({Stage.CLAMP.value}),
     Stage.CLAMP.value: frozenset({Stage.CLAMP.value, Stage.WITHDRAW.value}),
     Stage.MACHINING.value: frozenset({Stage.VERIFY_MACHINING.value}),
+    # Phase 6B: a blocked extraction re-planned out of the machine (only v2
+    # controllers propose it) continues with delivery.
+    Stage.EXTRACT.value: frozenset({Stage.PLACE_OUTPUT.value}),
 }
 # Stages whose result recovery may already have established; on a resumed
 # path they are recorded as satisfied instead of being repeated.

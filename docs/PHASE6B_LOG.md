@@ -51,3 +51,4 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | **E** | | **Shared engineering** |
 | 24 | | F08 extraction-gap analysis |
 | 22 | `b01ff1b` | parameter recommendations on the shared v2 grid |
+| 25 | | shared extraction re-planning (recovery/v2, reactive-v2, v2 coordinator) |

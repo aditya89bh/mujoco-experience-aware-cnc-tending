@@ -42,6 +42,9 @@ CONTROLLERS: dict[str, Callable[[], RecoveryPolicy]] = {
 
 
 MEMORY_CONTROLLERS = ("structured-memory", "hybrid-memory")
+# Phase 6B: v2 controllers run on the v2 coordinator (shared capabilities).
+V2_CONTROLLERS = ("reactive-v2",)
+V2_MEMORY_CONTROLLERS = ("structured-memory-v2", "hybrid-memory-v2")
 
 
 def controller(mode: str, budget: RecoveryBudget | None = None,
@@ -52,6 +55,19 @@ def controller(mode: str, budget: RecoveryBudget | None = None,
     as ``memory``."""
     if mode == "fixed":
         return None
+    if mode in V2_CONTROLLERS or mode in V2_MEMORY_CONTROLLERS:
+        from cnc_tending.recovery.v2.coordinator import RecoveryControllerV2
+        from cnc_tending.recovery.v2.reactive import ReactivePolicyV2
+
+        if mode in V2_CONTROLLERS:
+            return RecoveryControllerV2(ReactivePolicyV2(), budget)
+        if memory is None or memory.name != mode:
+            raise ValueError(f"{mode} needs its memory policy")
+        handler_v2 = RecoveryControllerV2(memory, budget)
+        bind_v2 = getattr(memory, "bind", None)
+        if callable(bind_v2):
+            bind_v2(handler_v2.coordinator)
+        return handler_v2
     if mode in MEMORY_CONTROLLERS:
         if memory is None or memory.name != mode:
             raise ValueError(f"{mode} needs its memory policy")

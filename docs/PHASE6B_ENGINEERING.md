@@ -49,3 +49,49 @@ Consequences:
 - **Fixing it requires** a classification of blocked motion during
   extraction, a candidate and primitive for it, and a checkpoint from
   `extract` to `place_output`. The obstacle must not be removed.
+
+## 25. Shared extraction re-planning
+
+Implemented in `cnc_tending.recovery.v2` and exposed to every v2
+controller alike.
+
+- **Classification** (`extraction.classify_v2`). A failure during
+  `extract` is classified as blocked motion when:
+  - the part is held; and
+  - the stage reported unexpected contact, a planning failure or a
+    tracking error.
+
+  Everything else keeps the v1 classification.
+- **Candidates.** `replan(mode=exit, raise_m)` for the shared heights
+  (5, 7.5 and 10 cm), then escalation. The v1 repeat limits apply, so
+  each height is tried at most once.
+- **Primitive** `reroute_exit`. Each move is straight, collision-checked
+  and contact-monitored:
+  1. back along the path just travelled to above the seat (only the
+     existing contact is allowed while the part separates);
+  2. up by `raise_m`;
+  3. out to the raised door waypoint.
+
+  It is verified only when the part is still held securely and the
+  robot touches nothing. The task then resumes at `place_output`.
+- **Checkpoint.** `extract` → `place_output` is added to the cycle's
+  resume table. The entry condition of `place_output` (part held) is
+  checked by the cycle as for every checkpoint. v1 controllers never
+  return this checkpoint, so their behaviour is unchanged.
+- **Coordinator.** The frozen v1 coordinator module is not edited.
+  `RecoveryCoordinatorV2` repeats its loop unchanged except for two
+  hooks: the v2 primitive dispatch and the v2 classification for
+  escalation categories. `controller("reactive-v2")`, and the v2 memory
+  controllers, run on it.
+- **Not done.** The obstacle is not moved, removed, made non-colliding
+  or revealed to the controller. The safety supervisor and the budgets
+  check every exit proposal as they check any other.
+
+Physical check on 6B development seeds, F08 high:
+
+| Part | Seed | reactive-v1 | reactive-v2 |
+| --- | --- | --- | --- |
+| billet | 3003 | fails at `extract` | completed: re-entry 5 cm, then exit 5 cm |
+| cylinder | 3004 | — | completed: re-entry 5 cm, then exit 5 cm |
+| irregular | 3005 | — | completed: re-entry 5 cm, then exit 5 cm |
+
