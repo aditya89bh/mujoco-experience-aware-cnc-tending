@@ -43,6 +43,8 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 22 | | in-episode adaptive conventional selector: a grasp that needed a retry, or a low finger force, caps the carry at the validated limits (and a retried grasp is inserted in stages); notes kept for the current episode only, never stored |
 | 23 | | shared action availability: the cell generates and validates options before any selector sees them; nominal, conventional, adaptive and a stand-in memory selector receive identical offered, valid and rejected sets and context; a selector cannot pick outside them |
 | 24 | | reactive-v3 frozen (strategy source digest; adaptive conventional selector on reactive-v2 recovery; v1 and v2 unchanged); named strategy controllers; engineering-gains matrix declared |
+| **F** | | **Memory v3** |
+| 25 | | retrieval by exact executed parameters (not option names), same choice point and part shape, weighted by similarity of controller-visible measurements available at that choice point |
 | 04b | | validation/2: a grip is valid only if a loading route exists for the part held that way, for the closing direction the approach will use (found by the item 09 run) |
 | 08b | | fix (post grip-compare-1): a starting-yaw variation turned the cell's designed orientation too (``CncCell`` takes the part's pose at start as the seating orientation), so turned parts were seated turned; ``varied_cell`` keeps the designed orientation |
 | 07b | | grip orientation from the current measurement: a yaw-aligned grip turns the grasp to close across the faces of a part lying turned (offered when the measured turn is at least 1 degree; not for the round cylinder); available to every controller (added after grip-compare-1) |
