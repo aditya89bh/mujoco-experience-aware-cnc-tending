@@ -1,0 +1,80 @@
+{
+ "version": "phase7-launch/1",
+ "code_commit": "a31c90c18f7f9e95e505ff0ac3e9db74e2616e9e",
+ "environment": {
+  "commit": "a31c90c18f7f9e95e505ff0ac3e9db74e2616e9e",
+  "dirty": "True",
+  "python": "3.13.18",
+  "mujoco": "4.0.1",
+  "numpy": "2.5.5",
+  "platform": "Linux-6.18.44-fc-v1157-x86_64-with-glibc2.39"
+ },
+ "versions": {
+  "matrix": "phase7-matrix/1",
+  "runner": "phase7-runner/1",
+  "schema": "phase7-episode/1"
+ },
+ "controllers": {
+  "fixed": "a5ec9de36b53fbfcc620199a348066b02344c21a4140f744ea65e414704bfcf1",
+  "tuned-v3": "e7f9317aa0c62126dfb211e8d6ffaadf770fc3e46a8d46d451fce762c66f48e7",
+  "memory-structured-v3": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+  "memory-hybrid-v3": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+  "memory-disabled-v3": "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7"
+ },
+ "package_digests": {
+  "strategy": "b6773a951dfcee21b4f75566354f4eea463e50743fee4d7f9d0a1e98aabbcc56",
+  "memory/v3": "45bd3c26b67aa36296c91630d83054890501d3c6bb69ede4a0ad93849ce1b6d8",
+  "recovery": "f201e7a6c61ff67bc561e198564b0e7021d3f4834d9173f6213e8a10f542600e",
+  "tending": "85fddda1fb2d33f1b4b26bb89fdb1deb991d85c5ba746d4e38713fbb1e920d17",
+  "manipulation": "62df67e21fa2a9af1d5c56ae095578eebe11e9505d852ffe216d0f5c85304cc7",
+  "machine": "3c48db69d2ad128ab45324247806c0f74a26ad3515320c42bcc8e3cd1706026b",
+  "robot": "c9b069b516237b70ab051831e6a40995e393fd3e593a0116d6f2fda2cc151016",
+  "environment": "a53b7aa1bd48d7534a32e03fbf075e116eebb02d4fda940287d16bd32b810ead",
+  "fixtures": "3d21890271c9e846b0b609a2c79779df997682b62eac1c648665431dccdd9193",
+  "models": "8b7337bd7525318b7f846c001333676303e962e072ee09729bfc52d8e7ed25cc",
+  "failures": "3097f71c08b54b88137de07f121d0c75a9a847d6525e6a5781518abc31fadeb0"
+ },
+ "store": {
+  "path": "docs/data/phase6c_store_population_1.sqlite",
+  "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+  "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+  "entries": 450
+ },
+ "protocol_sha256": "7f65242f028a704bc551f0d0101b9098fa16726606571c9262e63f2c494fab9c",
+ "freeze_manifest_sha256": "41b9b4bdf3156c9bba7692830858874d1e6fc6a769180a26a8166ef27dfe307a",
+ "declared": {
+  "phase7-a": {
+   "matrix": "experiments/phase7_group_a.json",
+   "matrix_sha256": "9c67f4462affb5a9fa5bacfed047e3b9c55fea7aa7eb210cebaaf5c057d07174",
+   "configurations": 156,
+   "episodes": 780,
+   "episode_keys_sha256": "d9eb4aef01386c763d96c32c7d027bda8e441fce5f2b5bd0066829d35b02ef49",
+   "seeds": [
+    5003,
+    5497
+   ],
+   "output": "results/phase7/group_a.jsonl"
+  },
+  "phase7-b": {
+   "matrix": "experiments/phase7_group_b.json",
+   "matrix_sha256": "dee0db135e51c2dd2fb84e6b43342c3b4f70a0267d40f7b1d1c204eb7033dd35",
+   "configurations": 144,
+   "episodes": 720,
+   "episode_keys_sha256": "9f05df6fd3edbbf38e539c3aeea1a7c3653519a9639123e53675b973723bc778",
+   "seeds": [
+    5500,
+    5998
+   ],
+   "output": "results/phase7/group_b.jsonl"
+  }
+ },
+ "execution": {
+  "order": [
+   "phase7-a",
+   "phase7-b"
+  ],
+  "workers": 4,
+  "command": "cnc-phase7 run <matrix> --out <output> --workers 4",
+  "infrastructure_retries": 2
+ }
+}
