@@ -6,8 +6,9 @@ Three choice points, each with a parameter record and declared limits:
   part. ``offset_m`` moves the grasp centre along the part's horizontal
   axis perpendicular to the closing direction; ``depth_m`` is how far
   below the top face the fingertips engage; ``tilt_deg`` leans the wrist
-  toward the machine door; ``closing`` picks one of the two mirrored
-  closing directions (0 = the first that plans, as today).
+  toward the machine door; ``closing`` orders the two mirrored closing
+  directions (0 or +1: +x first, as today; -1: -x first). The approach
+  takes the first direction that plans.
 - ``CarryParameters`` (carrying a held part): TCP speed and acceleration
   limits for every held motion.
 - ``InsertionParameters`` (machine loading): the height of the above-seat
@@ -71,7 +72,7 @@ class GripParameters(Parameters):
     offset_m: float = 0.0
     depth_m: float = GraspSettings().engagement_m
     tilt_deg: float = GRASP_TILT_DEG
-    closing: int = 0                 # 0 first that plans, +1 / -1 a fixed direction
+    closing: int = 0                 # -1 prefers the mirrored direction
 
     choice: ClassVar[str] = "grip"
     # Offset: the 18 mm finger pads must stay on a face at least 50 mm

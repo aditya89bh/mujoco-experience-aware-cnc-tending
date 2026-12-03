@@ -19,3 +19,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 01 | | action-parameter inventory and preliminary speed probe |
 | 02 | | action parameters: grip, carry and insertion records with declared limits |
 | 03 | | option generation: validated nominal plus one-parameter variations, geometry-pruned |
+| 04 | | option validation (limits, reachability, collision, opening, interlocks); StrategyCell applies chosen parameters; nominal selector reproduces the fixed cycle exactly |
