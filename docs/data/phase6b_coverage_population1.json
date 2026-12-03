@@ -1,0 +1,671 @@
+{
+ "by_action": {
+  "escalate()": 114,
+  "regrasp()": 8,
+  "reobserve(target=fixture)": 43,
+  "replan(mode=reroute,raise_m=0.05)": 4,
+  "replan(mode=reroute,raise_m=0.1)": 2,
+  "replan(mode=transport)": 1,
+  "reseat(mode=open_vise)": 52,
+  "retry_grasp()": 48,
+  "stabilise()": 16,
+  "wait_and_reassess(wait_for=machining)": 12,
+  "wait_and_reassess(wait_for=readiness)": 12
+ },
+ "by_condition": {
+  "blocked_motion": 7,
+  "door_obstruction": 18,
+  "failed_acquisition": 64,
+  "insufficient_clamp": 18,
+  "interrupted_machining": 18,
+  "invalid_seating": 125,
+  "machine_unavailable": 18,
+  "part_lost": 12,
+  "unknown": 6,
+  "unstable_grasp": 26
+ },
+ "by_part_control": {
+  "clamped": 48,
+  "held": 167,
+  "loose": 12,
+  "partial": 8,
+  "supported": 77
+ },
+ "by_part_shape": {
+  "billet": 105,
+  "cylinder": 89,
+  "irregular": 118
+ },
+ "by_stage": {
+  "acquire_workpiece": 64,
+  "align_with_fixture": 7,
+  "clamp": 44,
+  "extract": 6,
+  "machining": 18,
+  "prepare_machine": 36,
+  "seat_workpiece": 101,
+  "transport_to_machine": 36
+ },
+ "by_symptom": {
+  "clamp_force_low": 10,
+  "door_obstructed": 18,
+  "finger_separation_invalid": 28,
+  "in_hand_slip": 60,
+  "machine_fault": 66,
+  "machine_rejected": 22,
+  "orientation_error": 5,
+  "part_pushed": 30,
+  "planning_failed": 6,
+  "pose_error": 24,
+  "tracking_error": 16,
+  "unexpected_contact": 85,
+  "vise_state": 10
+ },
+ "episode_outcomes": {
+  "manufacturing_completed": 61,
+  "safe_escalation": 223,
+  "unsafe_termination": 28
+ },
+ "episodes": 160,
+ "executed": 312,
+ "experiences": 363,
+ "flags": {
+  "conflicting": [
+   "acquire_workpiece|failed_acquisition|billet",
+   "machining|interrupted_machining|billet",
+   "machining|interrupted_machining|cylinder",
+   "machining|interrupted_machining|irregular",
+   "prepare_machine|machine_unavailable|billet",
+   "prepare_machine|machine_unavailable|cylinder",
+   "prepare_machine|machine_unavailable|irregular",
+   "seat_workpiece|invalid_seating|billet",
+   "seat_workpiece|invalid_seating|cylinder",
+   "transport_to_machine|unstable_grasp|billet"
+  ],
+  "escalation_only": [
+   "clamp|insufficient_clamp|billet",
+   "clamp|insufficient_clamp|cylinder",
+   "clamp|insufficient_clamp|irregular",
+   "clamp|part_lost|irregular",
+   "extract|unknown|billet",
+   "extract|unknown|cylinder",
+   "extract|unknown|irregular",
+   "prepare_machine|door_obstruction|billet",
+   "prepare_machine|door_obstruction|cylinder",
+   "prepare_machine|door_obstruction|irregular",
+   "transport_to_machine|part_lost|billet",
+   "transport_to_machine|part_lost|cylinder",
+   "transport_to_machine|part_lost|irregular"
+  ],
+  "insufficient_independent": [
+   "align_with_fixture|blocked_motion|billet",
+   "align_with_fixture|blocked_motion|cylinder",
+   "align_with_fixture|blocked_motion|irregular",
+   "clamp|invalid_seating|cylinder"
+  ],
+  "single_action": [
+   "acquire_workpiece|failed_acquisition|billet",
+   "acquire_workpiece|failed_acquisition|cylinder",
+   "acquire_workpiece|failed_acquisition|irregular",
+   "align_with_fixture|blocked_motion|irregular",
+   "clamp|invalid_seating|cylinder",
+   "clamp|invalid_seating|irregular",
+   "machining|interrupted_machining|billet",
+   "machining|interrupted_machining|cylinder",
+   "machining|interrupted_machining|irregular",
+   "prepare_machine|machine_unavailable|billet",
+   "prepare_machine|machine_unavailable|cylinder",
+   "prepare_machine|machine_unavailable|irregular"
+  ]
+ },
+ "independent_configurations": 80,
+ "local_success": 99,
+ "parameter_values": {
+  "reobserve.target=fixture": 43,
+  "replan.mode=reroute": 6,
+  "replan.mode=transport": 1,
+  "replan.raise_m=0.05": 4,
+  "replan.raise_m=0.1": 2,
+  "reseat.mode=open_vise": 52,
+  "wait_and_reassess.wait_for=machining": 12,
+  "wait_and_reassess.wait_for=readiness": 12
+ },
+ "per_situation": {
+  "acquire_workpiece|failed_acquisition|billet": {
+   "escalations": 2,
+   "independent_configurations": 6,
+   "refused_proposals": 0,
+   "variants": {
+    "retry_grasp()": {
+     "attempts": 14,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 1,
+     "failures": 4,
+     "success_configurations": 5,
+     "successes": 10
+    }
+   }
+  },
+  "acquire_workpiece|failed_acquisition|cylinder": {
+   "escalations": 0,
+   "independent_configurations": 3,
+   "refused_proposals": 0,
+   "variants": {
+    "retry_grasp()": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   }
+  },
+  "acquire_workpiece|failed_acquisition|irregular": {
+   "escalations": 14,
+   "independent_configurations": 7,
+   "refused_proposals": 0,
+   "variants": {
+    "retry_grasp()": {
+     "attempts": 28,
+     "configurations": 7,
+     "episodes": 14,
+     "failure_configurations": 7,
+     "failures": 28,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   }
+  },
+  "align_with_fixture|blocked_motion|billet": {
+   "escalations": 0,
+   "independent_configurations": 1,
+   "refused_proposals": 0,
+   "variants": {
+    "replan(mode=reroute,raise_m=0.05)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    },
+    "replan(mode=reroute,raise_m=0.1)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    }
+   }
+  },
+  "align_with_fixture|blocked_motion|cylinder": {
+   "escalations": 0,
+   "independent_configurations": 1,
+   "refused_proposals": 0,
+   "variants": {
+    "replan(mode=reroute,raise_m=0.05)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    },
+    "replan(mode=reroute,raise_m=0.1)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    },
+    "replan(mode=transport)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 1,
+     "failures": 1,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   }
+  },
+  "align_with_fixture|blocked_motion|irregular": {
+   "escalations": 0,
+   "independent_configurations": 1,
+   "refused_proposals": 0,
+   "variants": {
+    "replan(mode=reroute,raise_m=0.05)": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "clamp|insufficient_clamp|billet": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "clamp|insufficient_clamp|cylinder": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "clamp|insufficient_clamp|irregular": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "clamp|invalid_seating|billet": {
+   "escalations": 4,
+   "independent_configurations": 3,
+   "refused_proposals": 5,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 3,
+     "successes": 6
+    },
+    "reseat(mode=open_vise)": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "clamp|invalid_seating|cylinder": {
+   "escalations": 2,
+   "independent_configurations": 1,
+   "refused_proposals": 2,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "clamp|invalid_seating|irregular": {
+   "escalations": 4,
+   "independent_configurations": 2,
+   "refused_proposals": 5,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 2,
+     "successes": 4
+    }
+   }
+  },
+  "clamp|part_lost|irregular": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "extract|unknown|billet": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "extract|unknown|cylinder": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "extract|unknown|irregular": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "machining|interrupted_machining|billet": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=machining)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "machining|interrupted_machining|cylinder": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=machining)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "machining|interrupted_machining|irregular": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=machining)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "prepare_machine|door_obstruction|billet": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "prepare_machine|door_obstruction|cylinder": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "prepare_machine|door_obstruction|irregular": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 6,
+   "variants": {}
+  },
+  "prepare_machine|machine_unavailable|billet": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=readiness)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "prepare_machine|machine_unavailable|cylinder": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=readiness)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "prepare_machine|machine_unavailable|irregular": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "wait_and_reassess(wait_for=readiness)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   }
+  },
+  "seat_workpiece|invalid_seating|billet": {
+   "escalations": 6,
+   "independent_configurations": 6,
+   "refused_proposals": 0,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 11,
+     "configurations": 6,
+     "episodes": 11,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 6,
+     "successes": 11
+    },
+    "reseat(mode=open_vise)": {
+     "attempts": 20,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 4,
+     "failures": 14,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   }
+  },
+  "seat_workpiece|invalid_seating|cylinder": {
+   "escalations": 6,
+   "independent_configurations": 6,
+   "refused_proposals": 0,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 12,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 6,
+     "successes": 12
+    },
+    "reseat(mode=open_vise)": {
+     "attempts": 18,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 3,
+     "failures": 12,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   }
+  },
+  "seat_workpiece|invalid_seating|irregular": {
+   "escalations": 8,
+   "independent_configurations": 4,
+   "refused_proposals": 3,
+   "variants": {
+    "reobserve(target=fixture)": {
+     "attempts": 8,
+     "configurations": 4,
+     "episodes": 8,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 4,
+     "successes": 8
+    },
+    "reseat(mode=open_vise)": {
+     "attempts": 12,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 3,
+     "failures": 12,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   }
+  },
+  "transport_to_machine|part_lost|billet": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "transport_to_machine|part_lost|cylinder": {
+   "escalations": 6,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "transport_to_machine|part_lost|irregular": {
+   "escalations": 2,
+   "independent_configurations": 0,
+   "refused_proposals": 0,
+   "variants": {}
+  },
+  "transport_to_machine|unstable_grasp|billet": {
+   "escalations": 0,
+   "independent_configurations": 3,
+   "refused_proposals": 0,
+   "variants": {
+    "regrasp()": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 2,
+     "successes": 4
+    },
+    "stabilise()": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 2,
+     "successes": 4
+    }
+   }
+  },
+  "transport_to_machine|unstable_grasp|cylinder": {
+   "escalations": 0,
+   "independent_configurations": 3,
+   "refused_proposals": 0,
+   "variants": {
+    "regrasp()": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 0,
+     "successes": 0
+    },
+    "stabilise()": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 3,
+     "failures": 6,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   }
+  },
+  "transport_to_machine|unstable_grasp|irregular": {
+   "escalations": 2,
+   "independent_configurations": 2,
+   "refused_proposals": 0,
+   "variants": {
+    "regrasp()": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 0,
+     "successes": 0
+    },
+    "stabilise()": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 2,
+     "failures": 4,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   }
+  }
+ },
+ "refused": 51,
+ "situations": 34,
+ "unseen_decision_situations": {
+  "clamp|insufficient_clamp|billet": 6,
+  "clamp|insufficient_clamp|irregular": 4,
+  "prepare_machine|door_obstruction|billet": 6,
+  "prepare_machine|door_obstruction|irregular": 4
+ },
+ "validation_decision_situations": {
+  "acquire_workpiece|failed_acquisition|billet": 6,
+  "acquire_workpiece|failed_acquisition|irregular": 4,
+  "align_with_fixture|blocked_motion|billet": 4,
+  "align_with_fixture|blocked_motion|irregular": 2,
+  "clamp|insufficient_clamp|billet": 6,
+  "clamp|insufficient_clamp|irregular": 4,
+  "clamp|invalid_seating|billet": 20,
+  "clamp|invalid_seating|irregular": 8,
+  "machining|interrupted_machining|billet": 6,
+  "machining|interrupted_machining|irregular": 4,
+  "prepare_machine|door_obstruction|billet": 6,
+  "prepare_machine|door_obstruction|irregular": 4,
+  "prepare_machine|machine_unavailable|billet": 6,
+  "prepare_machine|machine_unavailable|irregular": 4,
+  "seat_workpiece|invalid_seating|billet": 12,
+  "transport_to_machine|unstable_grasp|billet": 12,
+  "transport_to_machine|unstable_grasp|irregular": 4
+ },
+ "verified_outcomes": {
+  "attempted": 36,
+  "completed": 81,
+  "verified": 195
+ }
+}

@@ -1,0 +1,28 @@
+# Phase 6B development log
+
+Phase 6B studies experience quality, action diversity and retrieval
+calibration in a 30-item commit map (milestones A-F). The original
+Phase 6 results, controllers (fixed, reactive-v1, structured-memory-v1,
+hybrid-memory-v1), memory store `population-1` and seed partitions are
+preserved; anything revised is versioned separately (`memory/v2`,
+`recovery/v2`), outside the frozen source digests.
+
+## Preflight (at `8d7e3b4`)
+
+- **Repository:** local HEAD equals the remote, with 221 commits and a
+  clean tree.
+- **Identity:** repository-local Aditya identity, with signing off and
+  attribution disabled.
+- **Fingerprints:** the `reactive-v1` and `phase6-memory-v1` tests pass.
+- **CI:** the release and the visualisation commits passed.
+- **Tags:** `reactive-baseline-v1` points at `88a583c` and
+  `phase6-memory-v1` at `d40f46c`, both verified. Pushing them was
+  refused again by this session's git proxy (HTTP 403); they remain
+  local.
+
+## Commit map
+
+| # | Commit | Change |
+| --- | --- | --- |
+| **A** | | **Experience coverage and decision diagnostics** |
+| 01 | | experience-corpus coverage analysis |
