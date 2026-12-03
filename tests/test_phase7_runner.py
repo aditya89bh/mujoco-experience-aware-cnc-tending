@@ -153,3 +153,33 @@ def test_a_changed_store_stops_the_run(tmp_path: Any) -> None:
         handle.write(b"\0")
     with pytest.raises(RuntimeError, match="not the frozen store"):
         check_store("after", copy)
+
+
+def test_records_follow_the_schema(short_records: dict[str, dict[str, Any]]) -> None:
+    import json
+
+    from cnc_tending.evaluation.fingerprints import controller_fingerprint
+    from cnc_tending.evaluation.schema import validate
+
+    for name, r in short_records.items():
+        again = json.loads(json.dumps(r, default=str))
+        assert validate(again) == [], name
+        assert r["controller_fingerprint"] == controller_fingerprint(name)
+        assert r["activation"]["activated"] in (True, False)
+    broken = dict(short_records["fixed"])
+    del broken["initial_state"]
+    broken["success"] = 1
+    assert validate(broken) == ["missing initial_state", "success is int"]
+
+
+def test_an_exception_record_is_valid() -> None:
+    from cnc_tending.evaluation.schema import validate
+
+    r = {"schema": "phase7-episode/1", "key": "k", "run": "r", "group": "A",
+         "configuration": "c", "part": "billet", "seed": 0, "controller": "fixed",
+         "controller_fingerprint": "f", "selector": "", "recovery": "fixed",
+         "runner": "phase7-runner/1", "variation": {}, "initial_state": "s",
+         "failure_id": "", "severity": "", "exception": "ValueError: x",
+         "success": False, "dropped": False, "recovery_attempts": 0,
+         "wall_time_s": 1.0}
+    assert validate(r) == []

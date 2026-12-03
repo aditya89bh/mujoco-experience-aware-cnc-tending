@@ -18,7 +18,10 @@ from typing import Any
 
 from cnc_tending.evaluation.cells import build_cell, initial_state
 from cnc_tending.evaluation.controllers import spec
+from cnc_tending.evaluation.exposure import exposure
+from cnc_tending.evaluation.fingerprints import controller_fingerprint, digests
 from cnc_tending.evaluation.matrix import Configuration, Episode
+from cnc_tending.evaluation.schema import SCHEMA_VERSION
 from cnc_tending.failures.configuration import FailureScenarioConfig
 from cnc_tending.failures.engine import FailureInjector, run_injected_cycle
 from cnc_tending.failures.evaluation import evaluate
@@ -33,6 +36,14 @@ from cnc_tending.strategy.parameters import ActionOption
 RUNNER_VERSION = "phase7-runner/1"
 CHOICES = ("grip", "carry", "insertion")
 NOT_ATTEMPTS = (None, "escalate", "safe_stop")
+_DIGESTS: dict[str, str] = {}
+
+
+def fingerprint(name: str) -> str:
+    """The controller's code fingerprint, computed once per process."""
+    if not _DIGESTS:
+        _DIGESTS.update(digests())
+    return controller_fingerprint(name, _DIGESTS)
 
 
 class TimedSelector:
@@ -76,11 +87,13 @@ def run_episode(episode: Episode) -> dict[str, Any]:
     c = episode.configuration
     s = spec(episode.controller)
     record: dict[str, Any] = {
-        "key": episode.key, "run": c.run, "group": c.group,
+        "schema": SCHEMA_VERSION, "key": episode.key, "run": c.run, "group": c.group,
         "configuration": c.id, "index": c.index, "part": c.part, "seed": c.seed,
         "failure_id": c.failure_id, "severity": c.severity,
         "options": dict(c.options), "variation": c.variation.to_dict(),
-        "controller": episode.controller, "selector": s.selector,
+        "controller": episode.controller,
+        "controller_fingerprint": fingerprint(episode.controller),
+        "selector": s.selector,
         "recovery": s.recovery, "store": s.store, "runner": RUNNER_VERSION}
     start = time.perf_counter()
     cell, handler = build_cell(episode.controller, c.part, c.seed, c.variation)
@@ -128,6 +141,7 @@ def run_episode(episode: Episode) -> dict[str, Any]:
         "memory": timed.explanations if timed else [],
         "selector_calls_s": timed.calls_s if timed else [],
         "injection": log.to_dict(),
+        "activation": exposure({"injection": log.to_dict()}),
         "failure": evaluate(found, log, terminal).to_dict() if c.failure_id else None,
         "wall_time_s": time.perf_counter() - start})
     return record
