@@ -195,3 +195,42 @@ def attempt_metrics(r: Record) -> dict[str, Any]:
             "unnecessary_attempts": unresumed,
             "escalations": sum(1 for e in r.get("recovery_events", [])
                                if e.get("action") in ("escalate", "safe_stop"))}
+
+
+# --- item 30: gripping --------------------------------------------------------
+
+CARRY_STAGES = ("acquire_workpiece", "verify_grasp", "prepare_machine",
+                "transport_to_machine", "align_with_fixture")
+SLIP_NOTED_M = 0.001   # the lift slip reactive-v3 reacts to (descriptive only)
+
+
+def _stage_records(r: Record, names: Sequence[str]) -> list[Mapping[str, Any]]:
+    return [s for s in r.get("stages", []) if s.get("stage") in names]
+
+
+def _max_step(r: Record, names: Sequence[str], field: str) -> float | None:
+    values = [_number(step.get(field)) for s in _stage_records(r, names)
+              for step in s.get("steps", [])]
+    found = [v for v in values if v is not None]
+    return max(found) if found else None
+
+
+def grip_metrics(r: Record) -> dict[str, Any]:
+    """Grasps of the raw part at the input (the unloading regrasp is part
+    of the shared cycle, not a choice point, and is not counted here)."""
+    acquire = _stage_records(r, ("acquire_workpiece",))
+    verify = _stage_records(r, ("verify_grasp",))
+    retries = sum(1 for e in r.get("recovery_events", [])
+                  if e.get("action") in ("retry_grasp", "regrasp")
+                  and e.get("stage") in ("acquire_workpiece", "verify_grasp"))
+    lost = any("not held" in str(s.get("reason", "")) for s in r.get("stages", []))
+    slip = _max_step(r, CARRY_STAGES, "slip_m")
+    return {"grip_first_attempt": bool(r.get("local", {}).get("grip", {})
+                                       .get("success")),
+            "grasp_attempts": len(acquire) + retries,
+            "successful_grasps": sum(1 for s in acquire if s.get("ok")),
+            "failed_grasps": sum(1 for s in acquire if not s.get("ok"))
+            + sum(1 for s in verify if not s.get("ok")),
+            "carry_slip_m": slip,
+            "slip_noted": slip is not None and slip > SLIP_NOTED_M,
+            "loss_of_grasp": lost or bool(r.get("dropped"))}

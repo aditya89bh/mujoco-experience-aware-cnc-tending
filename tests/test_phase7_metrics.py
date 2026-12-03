@@ -107,3 +107,23 @@ def test_recovery_attempts() -> None:
                      "unsuccessful_attempts": 1, "rejected_attempts": 1,
                      "repeated_attempts": 1, "unnecessary_attempts": 1,
                      "escalations": 1}
+
+
+def test_grip() -> None:
+    r = record(local={"grip": {"success": False}},
+               stages=[stage("acquire_workpiece", False, 0, 8, "grasp not verified",
+                             lift={"slip_m": 0.0004}),
+                       stage("acquire_workpiece", True, 9, 15, lift={"slip_m": 0.0002}),
+                       stage("verify_grasp", True, 15, 15),
+                       stage("transport_to_machine", True, 15, 30,
+                             to_door={"slip_m": 0.0014}),
+                       stage("place_output", False, 90, 95, "part not held by both "
+                             "fingers", transport={"slip_m": 0.02})],
+               recovery_events=[event("retry_grasp", 8, 9,
+                                      stage_name="acquire_workpiece")])
+    found = m.grip_metrics(r)
+    assert found["grasp_attempts"] == 3 and found["successful_grasps"] == 1
+    assert found["failed_grasps"] == 1 and not found["grip_first_attempt"]
+    assert found["carry_slip_m"] == 0.0014 and found["slip_noted"]
+    assert found["loss_of_grasp"]
+    assert m.grip_metrics(record())["carry_slip_m"] is None
