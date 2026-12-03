@@ -223,3 +223,94 @@ them.
   groups differ in kind (normal running against injected failure), so
   every outcome is also reported for each group separately, as the
   specification requires.
+
+## 6. Measures (item 16)
+
+Every episode is one cycle of one workpiece, from the start of the
+episode to its terminal state. The measures come from the episode record
+written by the runner; none is computed from a configuration's hidden
+variation.
+
+| Measure | Definition |
+| --- | --- |
+| Completed | The cycle ended with the finished part placed and settled at the output (`success`) |
+| Unsafe | The part was dropped, or the episode ended in an unsafe stop (`analysis.strategy_compare.unsafe`) |
+| Recovery attempts | Recovery actions executed by the recovery controller in the episode (0 for `fixed`) |
+| Cycle time | Simulated seconds from episode start to the terminal state |
+| Time per completed part | Total simulated time of all episodes of a controller divided by its completions |
+| Safety events | Drops, unsafe stops, collisions, interlock rejections, counted separately |
+| Failure verdict (Group B) | `failures.evaluation.evaluate`: tolerated, recovered, detected, missed or not triggered |
+| Failure activation (Group B) | Whether and when the injected failure triggered, recorded per episode |
+| Decisions | The option chosen at each choice point (grip, carry, insertion), and for memory controllers the fallback's pick, whether it changed, the reason and the evidence |
+| Overhead | Wall time of the episode and of each memory retrieval |
+
+A Group B episode whose failure never triggered still counts in every
+outcome. The paired analysis reports how many pairs differ in activation
+(rule 2) and repeats the primary outcome on the pairs where the failure
+triggered under both controllers, as a sensitivity analysis.
+
+## 7. Analysis rules (item 16)
+
+- **Unit.** The configuration. Each comparison pairs two controllers'
+  episodes on the same configuration.
+- **Primary test.** Exact two-sided binomial sign test on the
+  discordant configurations (better against worse; "fewer retries only"
+  counts as better, "more retries only" as worse), α = 0.05. The effect
+  is reported as the counts and the difference in proportions
+  (better - worse) / n, with a 95 % bootstrap CI.
+- **Binary outcomes** (completion, unsafe): rates with Wilson 95 % CIs
+  per controller; exact McNemar test on the discordant pairs; paired
+  difference in proportions with a 95 % bootstrap CI.
+- **Continuous outcomes** (cycle time on both-completed pairs, recovery
+  attempts on all pairs): mean and median paired difference, 95 %
+  percentile bootstrap CI of the mean, Wilcoxon signed-rank test with
+  zero differences dropped (Wilcoxon's method) and the normal
+  approximation with continuity correction.
+- **Bootstrap.** 10,000 resamples of configurations, random seed 7, for
+  every interval.
+- **Multiplicity.** The primary test is not adjusted. Within each
+  comparison, the four outcomes S1-S4 are Holm-adjusted together.
+  Subgroups are exploratory, unadjusted, and are labelled so.
+- **Practical classification** follows section 2, using the 95 % CI of
+  each difference.
+- **Missing data.** An episode that ends in an exception of the
+  controller or the simulation is a result, not missing data: it counts
+  as not completed. Only infrastructure errors (the worker process
+  dying, the machine running out of disk or memory) may be retried, with
+  the same frozen configuration, and the original error is kept in the
+  record. If an episode still cannot be run, the configuration is
+  reported as missing for that controller and excluded from the pairs
+  that need it. None is imputed.
+- **Group B by workpiece** uses each workpiece's own denominators
+  (section 5).
+
+## 8. Execution and integrity (item 16)
+
+- **Order.** Group A, then Group B, from one frozen commit, recorded in
+  a launch manifest before the first episode. The runner checks the
+  freeze manifest (controllers, package digests, store) before it starts
+  and the store fingerprint again at the end.
+- **Read-only memory.** The memory controllers open the frozen store
+  read-only. No evaluation episode writes an experience anywhere.
+- **Pairing.** All five controllers of a configuration start from the
+  same model, seed, variation and failure plan.
+- **Persistence.** Each finished episode is appended to a JSONL file
+  keyed by its episode key. A resumed run skips finished keys and never
+  overwrites a record. The run ends with a completeness check: every
+  declared episode once, no extra or duplicate key.
+- **Reproducibility.** After the run, a sample fixed now is re-run and
+  compared with its records: the first configuration of each workpiece
+  in Group A and the first configuration of each severity in Group B,
+  for all five controllers (30 episodes).
+- **No debugging on evaluation configurations.** Runner tests and the
+  preflight use development seeds only.
+- **Result fingerprints.** The SHA-256 of each result file is recorded
+  when the run completes.
+
+## 9. Freeze (item 16)
+
+This protocol is frozen from item 16 onwards. Its SHA-256 is recorded in
+`docs/data/phase7_protocol.sha256` and checked by
+`tests/test_phase7_protocol.py`. A correction after the evaluation starts
+does not edit this file. It goes in `docs/PHASE7_CORRECTIONS.md` with
+the reason, the commit and which results it affects.
