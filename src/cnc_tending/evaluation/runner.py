@@ -16,6 +16,7 @@ import time
 import traceback
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 from typing import Any, TextIO
 
@@ -230,6 +231,43 @@ def run(episodes: Sequence[Episode], out: Path, workers: int = 1,
 
 
 def _execute(todo: Sequence[Episode], stream: TextIO, workers: int,
-             runner: Callable[[Episode], dict[str, Any]], out: Path) -> None:
-    for episode in todo:
-        _append(stream, runner(episode))
+             runner: Callable[[Episode], dict[str, Any]], out: Path,
+             retries: int = 2) -> None:
+    """Item 24: run in ``workers`` processes. Each episode builds its own
+    model, data, cell, selector and recovery controller inside the worker,
+    so workers share nothing mutable: the only per-process caches are the
+    read-only store experiences and the code digests. An infrastructure
+    error (a worker process dying, an error outside the episode) is written
+    to ``<out>.errors.jsonl`` and the unfinished episodes are retried with
+    the same frozen configuration, at most ``retries`` times."""
+    if workers <= 1:
+        for episode in todo:
+            _append(stream, runner(episode))
+        return
+    remaining = list(todo)
+    for attempt in range(retries + 1):
+        failed: list[Episode] = []
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            futures = {pool.submit(runner, e): e for e in remaining}
+            for future in as_completed(futures):
+                episode = futures[future]
+                try:
+                    record = future.result()
+                except Exception as error:      # infrastructure, not an outcome
+                    _infrastructure(out, episode, error, attempt)
+                    failed.append(episode)
+                    continue
+                _append(stream, record)
+        if not failed:
+            return
+        remaining = failed
+    raise RuntimeError(f"{len(remaining)} episodes failed after {retries} retries; "
+                       f"see {out.name}.errors.jsonl")
+
+
+def _infrastructure(out: Path, episode: Episode, error: BaseException,
+                    attempt: int) -> None:
+    with out.with_name(out.name + ".errors.jsonl").open("a") as log:
+        log.write(json.dumps({"key": episode.key, "attempt": attempt,
+                              "error": f"{type(error).__name__}: {error}",
+                              "time": time.time()}) + "\n")

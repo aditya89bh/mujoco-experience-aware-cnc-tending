@@ -183,3 +183,15 @@ def test_an_exception_record_is_valid() -> None:
          "success": False, "dropped": False, "recovery_attempts": 0,
          "wall_time_s": 1.0}
     assert validate(r) == []
+
+
+def test_parallel_workers_give_the_sequential_records(
+        tmp_path: Any, short_records: dict[str, dict[str, Any]]) -> None:
+    from cnc_tending.evaluation.runner import read_records, run
+
+    out = tmp_path / "p.jsonl"
+    episodes = [Episode(SHORT, name) for name in short_records]
+    report = run(episodes, out, workers=2)
+    assert report["missing"] == [] and report["store_after"]["entries"] == 450
+    for r in read_records(out):
+        assert _essentials(r) == _essentials(short_records[r["controller"]])

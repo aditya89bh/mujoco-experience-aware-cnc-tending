@@ -93,3 +93,26 @@ def test_an_invalid_record_is_not_written(tmp_path: Path) -> None:
     with pytest.raises(RuntimeError, match="missing seed"):
         run(EPISODES, out, runner=broken, check=False)
     assert read_records(out) == []
+
+
+def crash_once(marker: str, episode: Episode) -> dict[str, Any]:
+    """Kills its worker process the first time it runs an episode."""
+    import os
+
+    path = Path(marker)
+    if episode.controller == "tuned-v3" and episode.configuration.index == 0 \
+            and not path.exists():
+        path.write_text("crashed")
+        os._exit(1)
+    return stand_in(episode)
+
+
+def test_a_dead_worker_is_retried_and_logged(tmp_path: Path) -> None:
+    from functools import partial
+
+    out = tmp_path / "a.jsonl"
+    report = run(EPISODES, out, workers=2,
+                 runner=partial(crash_once, str(tmp_path / "marker")), check=False)
+    assert report["missing"] == report["duplicates"] == [] and report["records"] == 6
+    errors = (tmp_path / "a.jsonl.errors.jsonl").read_text().splitlines()
+    assert errors and all("BrokenProcessPool" in e for e in errors)
