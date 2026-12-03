@@ -37,4 +37,6 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 09 | `bfe36bd` | safe action-parameter exploration (shared 7.5 cm re-entry height; other parameters need new primitives, documented) |
 | 10 | `eba4308` | experience collection budgets and coverage-driven stopping |
 | 11 | `06d5c1e` | experience deduplication and independence accounting |
-| 12 | | expanded memory-population matrix and runner (declared before execution) |
+| 12 | `8ab6aea` | expanded memory-population matrix and runner (declared before execution) |
+| **C** | | **Context similarity calibration** |
+| 13 | | stage-dependent feature relevance (features/2) |
