@@ -38,6 +38,8 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 18 | | waypoints through the existing planner: alignment height, staged descent (settle, re-measure, re-plan); backward route plan seat -> alignment -> above seat -> door, never replayed |
 | 19 | | insertion comparison matrix declared (11 insertion options x 12 configurations, part and fixture varied: vise offset up to 10 mm, jaw friction 0.5-1.0) |
 | 20 | | insertion tests: options executed as chosen (every move logged with the decision), clearance checks stay active near the jaws, no clamping or machining while the part is not seated |
+| **E** | | **Conventional baseline** |
+| 21 | | conventional selector: yaw-aligned grip when the part lies turned; carry speed from the measured lift slip (brisk up to 1 mm, careful above 2.5 mm); staged insertion when the held part is off level by more than 2 degrees; thresholds declared before any transport or insertion comparison |
 | 04b | | validation/2: a grip is valid only if a loading route exists for the part held that way, for the closing direction the approach will use (found by the item 09 run) |
 | 08b | | fix (post grip-compare-1): a starting-yaw variation turned the cell's designed orientation too (``CncCell`` takes the part's pose at start as the seating orientation), so turned parts were seated turned; ``varied_cell`` keeps the designed orientation |
 | 07b | | grip orientation from the current measurement: a yaw-aligned grip turns the grasp to close across the faces of a part lying turned (offered when the measured turn is at least 1 degree; not for the round cylinder); available to every controller (added after grip-compare-1) |

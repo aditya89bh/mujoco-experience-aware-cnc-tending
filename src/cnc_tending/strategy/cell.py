@@ -94,6 +94,11 @@ class StrategyManipulator(Manipulator):
     def __init__(self, model: mujoco.MjModel, data: mujoco.MjData) -> None:
         super().__init__(model, data)
         self.grip: GripParameters = GripParameters()
+        self.closures = 0         # grasp closures this episode (incl. retries)
+
+    def close_and_verify(self) -> StageResult:
+        self.closures += 1
+        return super().close_and_verify()
 
     def _grasp_pose(self, part: FloatArray, rotation: FloatArray) -> Pose:
         top = part[2] + self.part_extents()[2] / 2
@@ -277,6 +282,8 @@ class StrategyCell(CncCell):
             "shape": robot.config.workpiece.shape.value,
             "extent_x_m": float(extents[0]), "extent_y_m": float(extents[1]),
             "extent_z_m": float(extents[2]), "part_yaw_rad": yaw,
+            "part_tilt_rad": float(np.arccos(np.clip(pose.rotation[2, 2], -1.0,
+                                                     1.0))),
             "part_x_m": float(pose.position[0]), "part_y_m": float(pose.position[1]),
             "fixture_x_m": float(self.vise.centre_x),
             "fixture_jaw_y_m": float(self.vise.fixed_jaw_face_y),
@@ -291,7 +298,8 @@ class StrategyCell(CncCell):
                 "in_hand_tilt_rad": float(np.arccos(np.clip(
                     abs(float(relative[2, 2])), -1.0, 1.0))),
                 "finger_force_n": float(contact.left_force_n + contact.right_force_n),
-                "lift_slip_m": self.lift_slip_m})
+                "lift_slip_m": self.lift_slip_m,
+                "grasp_closures": self.manipulator.closures})
         return out
 
     # --- insertion geometry (loading only) ---------------------------------------
