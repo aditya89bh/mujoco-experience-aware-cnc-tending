@@ -124,3 +124,32 @@ def test_paired_episodes_share_the_failure_plan(
 
     found = consistency(list(short_records.values()))
     assert found["plans_differ"] == [] and found["configurations"] == 1
+
+
+def test_store_is_read_only(short_records: dict[str, dict[str, Any]]) -> None:
+    from pathlib import Path
+
+    from cnc_tending.evaluation import cells, stores
+    from cnc_tending.evaluation.runner import check_store
+    from cnc_tending.memory.v3 import store
+
+    # the hybrid episode in the fixture read the store in this process
+    loaded = cells._STORES[str(stores.STORE)]
+    assert loaded == store.load(Path(stores.STORE))
+    assert check_store("after")["file_sha256"] == stores.FILE_SHA256
+    assert "experiences" not in short_records["memory-hybrid-v3"]
+
+
+def test_a_changed_store_stops_the_run(tmp_path: Any) -> None:
+    import shutil
+
+    from cnc_tending.evaluation import stores
+    from cnc_tending.evaluation.runner import check_store
+
+    copy = tmp_path / "store.sqlite"
+    shutil.copy(stores.STORE, copy)
+    assert check_store("before", copy)["entries"] == stores.ENTRIES
+    with copy.open("ab") as handle:
+        handle.write(b"\0")
+    with pytest.raises(RuntimeError, match="not the frozen store"):
+        check_store("after", copy)

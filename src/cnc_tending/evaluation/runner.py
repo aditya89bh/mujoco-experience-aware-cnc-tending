@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import time
 import traceback
+from pathlib import Path
 from typing import Any
 
 from cnc_tending.evaluation.cells import build_cell, initial_state
@@ -130,3 +131,14 @@ def run_episode(episode: Episode) -> dict[str, Any]:
         "failure": evaluate(found, log, terminal).to_dict() if c.failure_id else None,
         "wall_time_s": time.perf_counter() - start})
     return record
+
+
+def check_store(stage: str, path: Path | None = None) -> dict[str, Any]:
+    """Item 21: the frozen store, verified before and after a run. The
+    memory controllers load it read-only (``memory.v3.store.load`` opens
+    the SQLite file with ``read_only=True``) into immutable experiences,
+    and nothing in the runner writes an experience."""
+    from cnc_tending.evaluation import stores
+
+    report = stores.verify(path or stores.STORE)
+    return {"stage": stage, **report}
