@@ -141,6 +141,41 @@ def failure_table(records: Sequence[Record], controller: str) -> str:
                    "Recovered", "Safe escalations", "Unsafe"], rows)
 
 
+def subgroup_table(groups: Mapping[str, Any]) -> str:
+    """Exploratory subgroups of the primary comparison (unadjusted)."""
+    rows = []
+    for name, g in groups.items():
+        if name == "status" or not isinstance(g, Mapping):
+            continue
+        exposed = g.get("exposure")
+        rows.append([name, g["pairs"], f"{g['better']} / {g['same']} / {g['worse']}",
+                     f"{g['a_completed']} vs {g['b_completed']}", g["both_completed"],
+                     _f(g["mean_cycle_saving_s"], 2), _f(g["mean_attempts_saved"], 2),
+                     f"{g['a_unsafe']} vs {g['b_unsafe']}",
+                     "-" if exposed is None else exposed["both"]])
+    return _table(["Subgroup", "Pairs", "Better / same / worse", "Completed (a vs b)",
+                   "Both completed", "Cycle saved (s)", "Attempts saved",
+                   "Unsafe (a vs b)", "Failure activated for both"], rows)
+
+
+def cost_table(analysis: Mapping[str, Any]) -> str:
+    """Decision time per controller and the store each memory controller reads."""
+    overhead = analysis["measures"]["all"]["decision_overhead"]
+    store = analysis["measures"]["store"]
+    rows = []
+    for name in ORDER:
+        o = overhead.get(name)
+        if o is None:
+            continue
+        reads = name in ("memory-hybrid-v3", "memory-structured-v3")
+        rows.append([f"`{name}`", o["decisions"], _f(o["mean_decision_ms"], 2),
+                     _f(o["max_decision_ms"], 2), _f(o["extra_over_baseline_ms"], 2),
+                     f"{store['entries']} entries, {store['bytes'] / 1e6:.1f} MB"
+                     if reads else "-"])
+    return _table(["Controller", "Decisions", "Mean decision (ms)",
+                   "Max decision (ms)", "Extra over tuned-v3 (ms)", "Store read"], rows)
+
+
 def tables(records: Sequence[Record], analysis: Mapping[str, Any]) -> str:
     groups = (("Normal variation (Group A)", "A"), ("Injected failures (Group B)", "B"),
               ("Combined", None))
@@ -158,6 +193,19 @@ def tables(records: Sequence[Record], analysis: Mapping[str, Any]) -> str:
                 versus_table(result), ""]
     for memory in ("memory-hybrid-v3", "memory-structured-v3"):
         out += [f"### Decisions of {memory}", "", decision_table(records, memory), ""]
+    explore = analysis["statistics"]["exploratory"]
+    note = ("Exploratory subgroups of the primary comparison (a = memory-hybrid-v3, "
+            "b = tuned-v3): unadjusted, not confirmatory findings.")
+    for label, groups in (("all configurations", explore["workpiece"]["all"]),
+                          ("Group A", explore["workpiece"]["A"]),
+                          ("Group B", explore["workpiece"]["B"])):
+        out += [f"### Workpieces, {label} (exploratory)", "", note, "",
+                subgroup_table(groups), ""]
+    out += ["### Failure severity (exploratory)", "", note, "",
+            subgroup_table(explore["severity"]["severity"]), "",
+            "### Failure scenarios (exploratory)", "", note, "",
+            subgroup_table(explore["scenario"]), "",
+            "### Computational cost", "", cost_table(analysis), ""]
     for name in ORDER:
         if name in CONTROLLERS:
             out += [f"### Failures, {name}", "", failure_table(records, name), ""]
