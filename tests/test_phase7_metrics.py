@@ -143,3 +143,19 @@ def test_transport() -> None:
     fixed = m.transport_metrics(record(controller="fixed"))
     assert fixed["carry_option"] == "nominal (fixed cycle)"
     assert fixed["transport_duration_s"] is None
+
+
+def test_insertion() -> None:
+    r = record(decisions=[{"choice": "insertion", "chosen": {"name": "staged"}}],
+               local={"insertion": {"success": False}}, seating_error_m=0.0012,
+               unintended_contacts=["vise/workpiece"],
+               stages=[stage("seat_workpiece", False, 30, 32, "out of tolerance",
+                             insert={}, verify_seating={"position_error_m": 0.004}),
+                       stage("seat_workpiece", True, 40, 44, insert={},
+                             verify_seating={"position_error_m": 0.0012})],
+               recovery_events=[event("reseat", 32, 40)])
+    r["stages"][0]["steps"][-1]["ok"] = False
+    found = m.insertion_metrics(r)
+    assert found == {"insertion_option": "staged", "seated_first_attempt": False,
+                     "insertion_attempts": 3, "seating_verified": True,
+                     "seating_error_m": 0.0012, "unwanted_contacts": 1}

@@ -267,3 +267,27 @@ def transport_metrics(r: Record) -> dict[str, Any]:
             "transport_duration_s": duration if first else None,
             "max_in_hand_motion_m": _number(r.get("max_in_hand_motion_m")),
             "dropped": bool(r.get("dropped"))}
+
+
+# --- item 32: fixture insertion -----------------------------------------------
+
+def insertion_metrics(r: Record) -> dict[str, Any]:
+    """Seating in the vise and clamping. Seating is verified by the
+    cycle's ``verify_seating`` step (position and orientation within
+    tolerance) before the clamp; the alignment error is that step's
+    measured position error."""
+    seats = _stage_records(r, ("seat_workpiece",))
+    reseats = sum(1 for e in r.get("recovery_events", [])
+                  if e.get("action") == "reseat")
+    verified = [step for s in seats for step in s.get("steps", [])
+                if step.get("name") == "verify_seating"]
+    d = _decision(r, "insertion")
+    return {"insertion_option": str((d or {}).get("chosen", {}).get(
+                "name", "nominal (fixed cycle)" if not r.get("decisions")
+                else "not reached")),
+            "seated_first_attempt": bool(r.get("local", {}).get("insertion", {})
+                                         .get("success")),
+            "insertion_attempts": len(seats) + reseats,
+            "seating_verified": bool(verified) and bool(verified[-1].get("ok")),
+            "seating_error_m": _number(r.get("seating_error_m")),
+            "unwanted_contacts": len(r.get("unintended_contacts", []))}
