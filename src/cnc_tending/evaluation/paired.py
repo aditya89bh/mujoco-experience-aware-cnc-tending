@@ -197,3 +197,61 @@ def summarise_changes(rows: Sequence[Mapping[str, Any]], against: str
         out[key][str(row.get(f"vs {against}"))] += 1
         out["all changed decisions"][str(row.get(f"vs {against}"))] += 1
     return {k: dict(sorted(v.items())) for k, v in sorted(out.items())}
+
+
+# --- items 39-41: decisions at each choice point ------------------------------
+
+def choice_table(records: Sequence[Record], a: str, b: str, choice: str,
+                 extra: Any = None, where: Any = None) -> dict[str, Any]:
+    """At one choice point: for each combination of the options ``a`` and
+    ``b`` first executed on the same configuration, the number of pairs,
+    the first-attempt success of that choice point for each, and the
+    paired episode outcomes. ``extra(record)`` adds per-episode measures
+    averaged per side; ``where(pair)`` restricts the pairs."""
+    found, _ = pairs(records, a, b)
+    cells: dict[str, dict[str, Any]] = {}
+    for pair in found:
+        if where is not None and not where(pair):
+            continue
+        oa = first_decisions(pair.a).get(choice)
+        ob = first_decisions(pair.b).get(choice)
+        if oa is None or ob is None:
+            continue
+        cell = cells.setdefault(f"{oa} vs {ob}", {
+            "pairs": 0, "same_option": oa == ob, f"{a} first_time": 0,
+            f"{b} first_time": 0, "outcomes": Counter(), "extra": defaultdict(list)})
+        cell["pairs"] += 1
+        cell[f"{a} first_time"] += bool(pair.a.get("local", {}).get(choice, {})
+                                        .get("success"))
+        cell[f"{b} first_time"] += bool(pair.b.get("local", {}).get(choice, {})
+                                        .get("success"))
+        cell["outcomes"][outcome(pair)] += 1
+        if extra is not None:
+            for side, r in ((a, pair.a), (b, pair.b)):
+                for key, value in extra(r).items():
+                    if value is not None:
+                        cell["extra"][f"{side} {key}"].append(float(value))
+    out = {}
+    for key, cell in sorted(cells.items()):
+        cell["outcomes"] = dict(sorted(cell["outcomes"].items()))
+        cell["extra"] = {k: sum(v) / len(v) for k, v in sorted(cell["extra"].items())}
+        out[key] = cell
+    differing = [c for c in out.values() if not c["same_option"]]
+    return {"choice": choice, "a": a, "b": b, "cells": out,
+            "pairs_with_different_options": sum(c["pairs"] for c in differing),
+            "outcomes_where_options_differ": dict(sum(
+                (Counter(c["outcomes"]) for c in differing), Counter()))}
+
+
+def grip_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
+                    b: str = "tuned-v3") -> dict[str, Any]:
+    """Item 39: grasp positions and orientations (grip options are offsets,
+    depths, tilts and closing directions), with grasp attempts and failed
+    grasps per side."""
+    from cnc_tending.evaluation.metrics import grip_metrics
+
+    def extra(r: Record) -> dict[str, Any]:
+        g = grip_metrics(r)
+        return {"grasp_attempts": g["grasp_attempts"],
+                "failed_grasps": g["failed_grasps"], "carry_slip_m": g["carry_slip_m"]}
+    return choice_table(records, a, b, "grip", extra)

@@ -132,3 +132,19 @@ def test_differing_decisions_use_the_first_decision() -> None:
     rows = p.differing_decisions(scenario(), "memory-hybrid-v3", "tuned-v3")
     assert [(r["configuration"][:4], r["choice"]) for r in rows] == [("A001", "carry")]
     assert rows[0]["memory-hybrid-v3"] == "brisk" and rows[0]["outcome"] == "better"
+
+
+def test_grip_comparison() -> None:
+    records = [rec("memory-hybrid-v3", decisions=[decision("grip", "centred")],
+                   local={"grip": {"success": True}},
+                   stages=[{"stage": "acquire_workpiece", "ok": True, "steps": []}]),
+               rec("tuned-v3", decisions=[decision("grip", "yaw-aligned")],
+                   local={"grip": {"success": False}}, recovery_attempts=1,
+                   stages=[{"stage": "acquire_workpiece", "ok": False, "steps": []},
+                           {"stage": "acquire_workpiece", "ok": True, "steps": []}])]
+    found = p.grip_comparison(records)
+    cell = found["cells"]["centred vs yaw-aligned"]
+    assert cell["pairs"] == 1 and cell["memory-hybrid-v3 first_time"] == 1
+    assert cell["tuned-v3 first_time"] == 0 and cell["outcomes"] == {"better": 1}
+    assert cell["extra"]["tuned-v3 failed_grasps"] == 1.0
+    assert found["outcomes_where_options_differ"] == {"better": 1}
