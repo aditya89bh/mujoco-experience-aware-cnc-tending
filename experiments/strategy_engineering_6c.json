@@ -1,0 +1,11 @@
+{
+  "run": "engineering-1",
+  "description": "Phase 6C item 24: engineering-only gains. The three strategy controllers without memory (nominal-v3: validated nominal options, behaving as the fixed cycle; conventional-v3: rules from current measurements; reactive-v3: the same with in-episode adaptation), all on reactive-v2 recovery, on the same fresh development configurations with the part varied. Seeds follow the grip, carry and insertion matrices (offset 36). Declared before execution.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 36,
+  "targets": [
+    {"parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 6,
+     "controllers": ["nominal-v3", "conventional-v3", "reactive-v3"]}
+  ]
+}

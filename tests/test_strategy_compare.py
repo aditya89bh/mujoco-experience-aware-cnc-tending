@@ -71,3 +71,14 @@ def test_declared_insertion_matrix_varies_the_fixture_on_fresh_seeds() -> None:
     assert len(insertion) == 12 * 11
     assert all(any(i.variation.fixture_offset_m) and i.variation.jaw_friction
                for i in insertion)
+
+
+def test_engineering_matrix_runs_named_controllers_on_fresh_seeds() -> None:
+    _, items = load_matrix(Path("experiments/strategy_engineering_6c.json"))
+    earlier = set()
+    for name in ("strategy_grip_6c", "strategy_carry_6c", "strategy_insertion_6c"):
+        earlier |= {i.seed for i in load_matrix(Path(f"experiments/{name}.json"))[1]}
+    assert not {i.seed for i in items} & earlier
+    assert {i.selector for i in items} == {"nominal-v3", "conventional-v3",
+                                           "reactive-v3"}
+    assert len(items) == 18 * 3 and {i.choice for i in items} == {"controller"}

@@ -32,6 +32,7 @@ from cnc_tending.memory.v3.provenance import PARTITIONS_6C, require
 from cnc_tending.recovery.controller import controller
 from cnc_tending.recovery.stopping import terminal_verdict
 from cnc_tending.strategy.cell import StrategyCell
+from cnc_tending.strategy.controllers import selector
 from cnc_tending.strategy.parameters import ActionOption
 from cnc_tending.strategy.variations import (
     PhysicalVariation,
@@ -72,6 +73,10 @@ class Item:
     seed: int
     variation: PhysicalVariation
     controller: str = "reactive-v2"
+    # "fixed": the option named by ``option`` at ``choice`` (an instrument);
+    # otherwise a named strategy controller (``strategy.controllers``),
+    # with ``choice`` "controller" and ``option`` the controller name.
+    selector: str = "fixed"
 
     @property
     def configuration(self) -> str:
@@ -103,6 +108,11 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
                     else PhysicalVariation.none()
                 if target.get("vary_fixture", False):
                     variation = with_fixture(variation, seed)
+                if "controllers" in target:
+                    for name in target["controllers"]:
+                        items.append(Item(matrix["run"], "controller", name, part,
+                                          seed, variation, selector=name))
+                    continue
                 for option in target["options"]:
                     items.append(Item(matrix["run"], target["choice"], option, part,
                                       seed, variation))
@@ -113,8 +123,9 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
 
 
 def run_item(item: Item) -> dict[str, Any]:
-    cell = varied_cell(item.part, item.seed, item.variation,
-                       FixedSelector(item.choice, item.option))
+    chooser = FixedSelector(item.choice, item.option) if item.selector == "fixed" \
+        else selector(item.selector)
+    cell = varied_cell(item.part, item.seed, item.variation, chooser)
     handler = controller(item.controller)
     start = time.perf_counter()
     record: dict[str, Any] = {"key": item.key, "run": item.run, "choice": item.choice,
