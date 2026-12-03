@@ -170,3 +170,22 @@ def test_carry_comparison_on_high_slip_billets() -> None:
     assert high["extra"]["memory-hybrid-v3 carry_speed_m_s"] == 0.2
     assert found["all"]["cells"]["brisk vs validated"]["pairs"] == 2
     assert p.lift_slip(rec("fixed")) is None
+
+
+def test_insertion_comparison_per_workpiece() -> None:
+    c2 = "A001|cylinder|5004|normal"
+    records = [rec("memory-hybrid-v3", decisions=[decision("insertion", "staged")],
+                   local={"insertion": {"success": True}}),
+               rec("tuned-v3", decisions=[decision("insertion", "staged")],
+                   local={"insertion": {"success": True}}),
+               rec("memory-hybrid-v3", c2, decisions=[decision("insertion", "nominal")],
+                   success=False, terminal={"category": "safe_stop"}),
+               rec("tuned-v3", c2, decisions=[decision("insertion", "staged")],
+                   success=False, terminal={"category": "safe_stop"},
+                   recovery_attempts=2)]
+    found = p.insertion_comparison(records)
+    assert found["billet"]["cells"]["staged vs staged"]["outcomes"] == {"same": 1}
+    cylinder = found["cylinder"]["cells"]["nominal vs staged"]
+    assert cylinder["outcomes"] == {"better": 1}
+    assert cylinder["extra"]["tuned-v3 recovery_attempts"] == 2.0
+    assert found["all"]["pairs_with_different_options"] == 1

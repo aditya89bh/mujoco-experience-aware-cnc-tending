@@ -293,3 +293,22 @@ def carry_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
     return {"all": choice_table(records, a, b, "carry", extra),
             "high_slip_billets": choice_table(records, a, b, "carry", extra,
                                               where=high_slip_billet)}
+
+
+def insertion_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
+                         b: str = "tuned-v3") -> dict[str, Any]:
+    """Item 41: insertion methods (nominal or staged), per workpiece, with
+    first-attempt seating, insertion attempts, seating error and recovery
+    attempts per side. tuned-v3 always inserts staged; memory chooses."""
+    from cnc_tending.evaluation.metrics import insertion_metrics
+
+    def extra(r: Record) -> dict[str, Any]:
+        i = insertion_metrics(r)
+        return {"insertion_attempts": i["insertion_attempts"],
+                "seating_error_m": i["seating_error_m"],
+                "recovery_attempts": r.get("recovery_attempts")}
+    parts = sorted({str(r.get("part")) for r in records})
+    return {"all": choice_table(records, a, b, "insertion", extra),
+            **{part: choice_table(records, a, b, "insertion", extra,
+                                  where=lambda pair, part=part: pair.part == part)
+               for part in parts}}
