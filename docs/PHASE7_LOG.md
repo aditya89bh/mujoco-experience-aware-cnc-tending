@@ -41,3 +41,4 @@ recovery strategy, memory algorithm or threshold.
 | **A** | | **Freeze the system under evaluation** |
 | 01 | | preflight: baseline verification and Phase 7 log |
 | 02 | | controller registry (`evaluation.controllers`): the five controllers by exact identifier, cell, selector, recovery and store; no aliases; fixed = the original plain cell without recovery; hybrid-v3 described as implemented (same-shape back-off at weight 0.3, not the Phase 6/6B hybrid) |
+| 03 | | controller fingerprints (`evaluation.fingerprints`, `tests/test_phase7_frozen.py`): every file of the strategy and memory.v3 packages and of the shared physical packages (recovery, tending, manipulation, machine, robot, environment, fixtures, models incl. MJCF and meshes, failures); one fingerprint per controller; the three memory controllers share one (they differ only in mode) |
