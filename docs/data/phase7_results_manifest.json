@@ -1,0 +1,31 @@
+{
+ "version": "phase7-results/1",
+ "code_commit": "a31c90c18f7f9e95e505ff0ac3e9db74e2616e9e",
+ "note": "the evaluation records exactly as written by the runner; compressed with gzip -9 -n; frozen: never rewritten, analyses read them only",
+ "files": {
+  "group_a.jsonl": {
+   "records": 780,
+   "bytes": 12176415,
+   "sha256": "5a10124b327ae9e79ba1c7dbd1679a2ca8c9260052ea0d9de30e703d8b187ec9",
+   "compressed": "docs/data/phase7_records/group_a.jsonl.gz",
+   "compressed_sha256": "44c080538eab145a44b38cb3ad9563e48c0c8b680bcb2ab1c039bb79ad37f06f",
+   "matrix": "experiments/phase7_group_a.json",
+   "matrix_sha256": "9c67f4462affb5a9fa5bacfed047e3b9c55fea7aa7eb210cebaaf5c057d07174"
+  },
+  "group_b.jsonl": {
+   "records": 720,
+   "bytes": 11910349,
+   "sha256": "7ab0eb63a651f1517c4022406ca67b0bf9b2453a04d6670d85a82f7b6d3d3735",
+   "compressed": "docs/data/phase7_records/group_b.jsonl.gz",
+   "compressed_sha256": "f98d61f7e9963370a2c5fd5e0fde10c065b4c403fd265bec77bcd289c8b202c5",
+   "matrix": "experiments/phase7_group_b.json",
+   "matrix_sha256": "dee0db135e51c2dd2fb84e6b43342c3b4f70a0267d40f7b1d1c204eb7033dd35"
+  }
+ },
+ "related": {
+  "docs/data/phase7_execution.json": "06b6efc3a9af1ae07fb3006a09b89517e996efd8369dfe351341ab9636467fa8",
+  "docs/data/phase7_conditions.json": "3a15a310d40229a0502a8dd2a44dd601de83a22f3d27420f01f6618875608fcf",
+  "docs/data/phase7_reproduction.json": "f34493849876d37fac8a0c58b505f4bce80ebad25855fbe6900080a291d86379",
+  "docs/data/phase7_launch_manifest.json": "0c10de2e81a183c26d7d23494c8682fa5086d1d95c2436179ba635ca9eeb3f8a"
+ }
+}
