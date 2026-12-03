@@ -40,6 +40,21 @@ FINGER_PAIRS = (("left_finger", PART), ("right_finger", PART))
 NEAR_PART_PAIRS = FINGER_PAIRS + (("hand", PART),)
 
 
+def width_across(shape: str, dims: Sequence[float], closing: FloatArray) -> float:
+    """Width the parallel fingers measure across the part, closing along
+    ``closing`` (a unit vector in the part's own frame): the part's
+    dimensions projected on it. A cylinder (axis along its own z) is round
+    about that axis, so across it the width is its diameter however far it
+    has turned (Phase 6C fix: the box projection over-estimated a turned
+    cylinder by up to 12 % at 8 degrees and rejected sound grasps). For a
+    closing direction along a part axis both forms agree."""
+    d = np.asarray(dims, dtype=float)
+    if shape == "cylinder":
+        radial = float(np.hypot(closing[0], closing[1]))
+        return float(d[0] * radial + d[2] * abs(float(closing[2])))
+    return float(np.abs(closing) @ d)
+
+
 def _down(closing: FloatArray) -> FloatArray:
     """TCP z down with the fingers closing along the horizontal ``closing``."""
     y = closing / np.linalg.norm(closing)
@@ -258,8 +273,8 @@ class Manipulator:
         # a closing direction along a world axis this equals the world
         # extent along it).
         closing = self.part_pose().rotation.T @ self.grasp_rotation[:, 1]
-        expected = float(np.abs(closing) @ np.asarray(
-            self.config.workpiece.dimensions_m, dtype=float))
+        expected = width_across(self.config.workpiece.shape.value,
+                                self.config.workpiece.dimensions_m, closing)
         minimum = self.settings.min_force_fraction * self.config.gripper.force_n
         metrics = {"left_force_n": contact.left_force_n,
                    "right_force_n": contact.right_force_n,

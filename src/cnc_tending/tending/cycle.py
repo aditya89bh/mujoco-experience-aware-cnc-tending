@@ -40,12 +40,11 @@ from enum import StrEnum
 from typing import Protocol
 
 import mujoco
-import numpy as np
 
 from cnc_tending.environment.builder import model_config
 from cnc_tending.environment.io import config_to_dict
 from cnc_tending.machine.controller import MachineSettings, MachineState
-from cnc_tending.manipulation.grasping import StageResult
+from cnc_tending.manipulation.grasping import StageResult, width_across
 from cnc_tending.tending.cnc import CncCell
 from cnc_tending.tending.observations import GroundTruthMonitor, Observation, observe
 
@@ -130,8 +129,8 @@ def _verify_grasp(cell: CncCell) -> list[StageResult]:
     robot = cell.robot
     tcp = cell.data.site_xmat[cell.model.site("tcp").id].reshape(3, 3)
     closing = robot.part_pose().rotation.T @ tcp[:, 1]
-    width = float(np.abs(closing) @ np.asarray(
-        robot.config.workpiece.dimensions_m, dtype=float))
+    width = width_across(robot.config.workpiece.shape.value,
+                         robot.config.workpiece.dimensions_m, closing)
     ok = min(o.finger_forces_n) >= 0.5 * cell.robot.config.gripper.force_n and \
         abs(o.finger_separation_m - width) <= cell.robot.settings.width_tolerance_m
     reason = "ok" if ok else (f"grasp not verified (forces {o.finger_forces_n}, "
