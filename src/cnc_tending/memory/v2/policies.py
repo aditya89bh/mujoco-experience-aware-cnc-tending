@@ -51,6 +51,16 @@ from cnc_tending.recovery.reactive import variant
 from cnc_tending.recovery.v2.reactive import ReactivePolicyV2
 
 TERMINAL = (A.ESCALATE, A.SAFE_STOP)
+# Post-pilot remediation (v2r): primitives whose implementation changed in
+# recovery v2. Evidence about them recorded with the v1 primitive says
+# nothing about the v2 primitive and is excluded when ``exclude_stale``.
+CHANGED_PRIMITIVES = frozenset({A.RETRY_GRASP.value})
+CAPABILITY_TAG = "recovery-v2"
+
+
+def stale(experience: RecoveryExperience) -> bool:
+    return (experience.action.action in CHANGED_PRIMITIVES
+            and experience.provenance.get("capabilities") != CAPABILITY_TAG)
 DEFAULT_CONFIG = RetrievalConfig("v2-default")
 LEXICAL_WEIGHT = 0.3
 STRUCTURED_FLOOR = 0.3
@@ -77,8 +87,13 @@ class StructuredMemoryPolicyV2:
                  episodes: Iterable[EpisodeRecord] = (),
                  config: RetrievalConfig = DEFAULT_CONFIG,
                  fallback: RecoveryPolicy | None = None,
-                 index: Mapping[str, str] | None = None) -> None:
-        self.corpus = list(experiences)
+                 index: Mapping[str, str] | None = None,
+                 exclude_stale: bool = False) -> None:
+        given = list(experiences)
+        self.corpus = [e for e in given if not (exclude_stale and stale(e))]
+        self.excluded_stale = len(given) - len(self.corpus)
+        if exclude_stale:
+            self.version = f"{type(self).version}r"
         self.config = config
         self.fallback = fallback or ReactivePolicyV2()
         self.index = dict(index or {})

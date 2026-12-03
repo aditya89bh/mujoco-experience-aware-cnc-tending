@@ -57,3 +57,17 @@ def test_hybrid_is_lexical_plus_structured_and_registered() -> None:
         handler = controller(policy.name, memory=policy)  # type: ignore[arg-type]
         assert handler is not None
         assert isinstance(handler.coordinator, RecoveryCoordinatorV2)
+
+
+def test_remediation_excludes_evidence_from_changed_primitives() -> None:
+    from cnc_tending.memory.v2.policies import stale
+    from cnc_tending.recovery.actions import RecoveryAction as A
+    from cnc_tending.recovery.policy import Proposal
+
+    retry = unit(Proposal(A.RETRY_GRASP, ""), False, 1)
+    assert stale(retry)
+    assert not stale(replace(retry, provenance={"capabilities": "recovery-v2"}))
+    assert not stale(unit(HIGH, False, 2))
+    policy = StructuredMemoryPolicyV2([retry, *corpus()], exclude_stale=True)
+    assert policy.excluded_stale == 1 and policy.version == "structured-memory-v2r"
+    assert StructuredMemoryPolicyV2(corpus()).version == "structured-memory-v2"

@@ -60,3 +60,4 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | **F** | | **Pilot and release** |
 | 28 | `75307f6` | pilot matrix declared before execution |
 | 29 | `3426540` | pilot executed (pre-declared result) |
+| 29a | | post-remediation: stale-capability evidence excluded (v2r), matrix declared |

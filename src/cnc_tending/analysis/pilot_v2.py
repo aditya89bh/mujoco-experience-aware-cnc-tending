@@ -63,6 +63,7 @@ class Arm:
     controller: str
     store: str = ""
     retrieval: str = ""            # "calibrated" | "v1-style" (v2 memory only)
+    remediated: bool = False       # v2r: exclude stale-capability evidence
 
 
 @dataclass(frozen=True)
@@ -131,7 +132,8 @@ def build_handler(arm: Arm, calibrated: Mapping[str, Any]) -> Any:
     cls = HybridMemoryPolicyV2 if arm.controller == "hybrid-memory-v2" \
         else StructuredMemoryPolicyV2
     policy_v2 = cls(experiences, episodes, retrieval_config(arm, calibrated),
-                    index=configuration_index(RUN_INDEX))
+                    index=configuration_index(RUN_INDEX),
+                    exclude_stale=arm.remediated)
     return controller(arm.controller, memory=policy_v2), policy_v2
 
 

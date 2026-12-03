@@ -1,0 +1,116 @@
+{
+  "name": "phase6b-pilot-remediation",
+  "description": "POST-REMEDIATION (not pre-declared as confirmatory). After the pre-declared pilot (experiments/memory_pilot_6b.json) memory v2 harmed episodes by escalating first on irregular-part grasp retries from negative evidence recorded with the v1 grasp-retry primitive, which v2 recovery repaired (docs/PHASE6B_ENGINEERING.md, item 26). The remediated policies (v2r) exclude evidence about primitives whose implementation changed in recovery v2. Same seed and configurations as the pilot, so episodes pair with every pilot arm. Results are labelled post-remediation and are exploratory.",
+  "seed": 9,
+  "calibrated": "docs/data/phase6b_retrieval_v2.json",
+  "arms": [
+    {
+      "name": "structured-v2r",
+      "controller": "structured-memory-v2",
+      "store": "results/memory/population-2.sqlite",
+      "retrieval": "calibrated",
+      "remediated": true
+    },
+    {
+      "name": "hybrid-v2r",
+      "controller": "hybrid-memory-v2",
+      "store": "results/memory/population-2.sqlite",
+      "retrieval": "calibrated",
+      "remediated": true
+    }
+  ],
+  "configurations": [
+    {
+      "failure_id": "F08",
+      "severities": [
+        "high"
+      ],
+      "parts": [
+        "billet",
+        "cylinder",
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F04",
+      "severities": [
+        "high"
+      ],
+      "parts": [
+        "billet",
+        "cylinder",
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F10",
+      "severities": [
+        "high"
+      ],
+      "parts": [
+        "billet",
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F12",
+      "severities": [
+        "medium"
+      ],
+      "parts": [
+        "billet",
+        "cylinder",
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F02",
+      "severities": [
+        "low",
+        "medium"
+      ],
+      "parts": [
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F02",
+      "severities": [
+        "medium"
+      ],
+      "parts": [
+        "billet"
+      ]
+    },
+    {
+      "failure_id": "F05",
+      "severities": [
+        "high"
+      ],
+      "parts": [
+        "billet",
+        "irregular"
+      ]
+    },
+    {
+      "failure_id": "F06",
+      "severities": [
+        "medium"
+      ],
+      "parts": [
+        "billet",
+        "cylinder"
+      ]
+    },
+    {
+      "failure_id": "F14",
+      "severities": [
+        "medium"
+      ],
+      "parts": [
+        "billet",
+        "irregular"
+      ]
+    }
+  ]
+}
