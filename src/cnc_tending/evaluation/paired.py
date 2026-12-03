@@ -111,3 +111,89 @@ def compare(records: Sequence[Record], a: str, b: str) -> dict[str, Any]:
             "rows": [{"configuration": p.configuration, "outcome": outcome(p),
                       "decided_by": decided_by(p.a, p.b), "exposure": p.exposure}
                      for p in found]}
+
+
+# --- item 38: changed decisions -------------------------------------------------
+
+CHOICES = ("grip", "carry", "insertion")
+
+
+def first_decisions(r: Record) -> dict[str, str]:
+    """The option first executed at each choice point (a choice point can be
+    decided again after a recovery; the first decision is compared)."""
+    out: dict[str, str] = {}
+    for d in r.get("decisions", []):
+        out.setdefault(str(d.get("choice")), str(d.get("chosen", {}).get("name")))
+    return out
+
+
+def changed_decisions(records: Sequence[Record], memory: str,
+                      references: Sequence[str] = ("memory-disabled-v3", "tuned-v3")
+                      ) -> list[dict[str, Any]]:
+    """Every decision where ``memory`` overrode its fallback (reactive-v3)
+    pick, with the episode's paired outcome against each reference and the
+    first-attempt result of that choice point in both episodes.
+
+    The paired outcome is the whole episode's: a changed decision is
+    *associated* with it, not shown to have caused it (item 44 separates
+    episodes with more than one change)."""
+    rows = []
+    for configuration, group in sorted(by_configuration(records).items()):
+        r = group.get(memory)
+        if r is None:
+            continue
+        changes = [e for e in r.get("memory", []) if e.get("changed")]
+        for e in changes:
+            choice = str(e["choice"])
+            row: dict[str, Any] = {
+                "configuration": configuration, "controller": memory,
+                "group": r.get("group"), "part": r.get("part"),
+                "failure": r.get("failure_id") or "", "choice": choice,
+                "fallback": e["fallback"], "chosen": e["chosen"],
+                "reason": e.get("reason", ""),
+                "changes_in_episode": len(changes),
+                "local_success": bool(r.get("local", {}).get(choice, {})
+                                      .get("success"))}
+            for name in references:
+                ref = group.get(name)
+                if ref is None:
+                    row[f"vs {name}"] = "missing"
+                    continue
+                row[f"vs {name}"] = outcome(Pair(configuration, r, ref))
+                row[f"{name} option"] = first_decisions(ref).get(choice)
+                row[f"{name} local_success"] = bool(ref.get("local", {}).get(
+                    choice, {}).get("success"))
+            rows.append(row)
+    return rows
+
+
+def differing_decisions(records: Sequence[Record], a: str, b: str
+                        ) -> list[dict[str, Any]]:
+    """Every choice point where ``a`` and ``b`` executed different options
+    on the same configuration (whatever the reason), with the pair's
+    outcome."""
+    found, _ = pairs(records, a, b)
+    rows = []
+    for pair in found:
+        da, db = first_decisions(pair.a), first_decisions(pair.b)
+        differing = [c for c in CHOICES if c in da and c in db and da[c] != db[c]]
+        for choice in differing:
+            rows.append({"configuration": pair.configuration, "part": pair.part,
+                         "group": pair.group, "failure": pair.failure,
+                         "choice": choice, a: da[choice], b: db[choice],
+                         "differences_in_episode": len(differing),
+                         "outcome": outcome(pair),
+                         "decided_by": decided_by(pair.a, pair.b)})
+    return rows
+
+
+def summarise_changes(rows: Sequence[Mapping[str, Any]], against: str
+                      ) -> dict[str, dict[str, int]]:
+    """Per change (choice: fallback -> chosen): counts of the paired
+    outcome against ``against``."""
+    out: dict[str, Counter[str]] = defaultdict(Counter)
+    for row in rows:
+        key = f"{row['choice']}: {row['fallback']} -> {row['chosen']}"
+        out[key][str(row.get(f"vs {against}"))] += 1
+        out["all changed decisions"][str(row.get(f"vs {against}"))] += 1
+    return {k: dict(sorted(v.items())) for k, v in sorted(out.items())}

@@ -77,3 +77,58 @@ def test_classify_counts_and_criteria() -> None:
     assert (found["better"], found["same"], found["worse"]) == (1, 1, 1)
     assert found["decided_by"] == {"better: time": 1, "worse: retries": 1}
     assert [r["outcome"] for r in found["rows"]] == ["better", "worse", "same"]
+
+
+def decision(choice: str, name: str) -> dict[str, Any]:
+    return {"choice": choice, "chosen": {"name": name}}
+
+
+def change(choice: str, fallback: str, chosen: str) -> dict[str, Any]:
+    return {"choice": choice, "fallback": fallback, "chosen": chosen,
+            "changed": fallback != chosen, "reason": "more reliable: x"}
+
+
+def scenario() -> list[dict[str, Any]]:
+    c1, c2 = "A000|billet|5003|normal", "A001|billet|5004|normal"
+    hybrid = rec("memory-hybrid-v3", c1, cycle_time_s=90.0,
+                 decisions=[decision("grip", "centred"), decision("carry", "brisk"),
+                            decision("insertion", "staged")],
+                 memory=[change("grip", "centred", "centred"),
+                         change("carry", "brisk", "brisk"),
+                         change("insertion", "nominal", "staged")],
+                 local={"insertion": {"success": True}})
+    disabled = rec("memory-disabled-v3", c1, cycle_time_s=110.0,
+                   decisions=[decision("grip", "centred"), decision("carry", "brisk"),
+                              decision("insertion", "nominal")])
+    tuned = rec("tuned-v3", c1, decisions=[decision("grip", "centred"),
+                                           decision("carry", "brisk"),
+                                           decision("insertion", "staged")],
+                cycle_time_s=91.0, local={"insertion": {"success": True}})
+    hybrid2 = rec("memory-hybrid-v3", c2, cycle_time_s=95.0,
+                  decisions=[decision("carry", "brisk"),
+                             decision("insertion", "staged"),
+                             decision("carry", "validated")],
+                  memory=[change("carry", "validated", "brisk"),
+                          change("insertion", "nominal", "staged")])
+    tuned2 = rec("tuned-v3", c2, decisions=[decision("carry", "validated"),
+                                            decision("insertion", "staged")])
+    return [hybrid, disabled, tuned, hybrid2, tuned2]
+
+
+def test_changed_decisions() -> None:
+    rows = p.changed_decisions(scenario(), "memory-hybrid-v3")
+    assert len(rows) == 3
+    first = rows[0]
+    assert first["choice"] == "insertion" and first["vs memory-disabled-v3"] == "better"
+    assert first["vs tuned-v3"] == "same" and first["tuned-v3 option"] == "staged"
+    assert first["changes_in_episode"] == 1
+    assert rows[1]["changes_in_episode"] == 2
+    assert rows[1]["vs memory-disabled-v3"] == "missing"
+    summary = p.summarise_changes(rows, "tuned-v3")
+    assert summary["all changed decisions"] == {"better": 2, "same": 1}
+
+
+def test_differing_decisions_use_the_first_decision() -> None:
+    rows = p.differing_decisions(scenario(), "memory-hybrid-v3", "tuned-v3")
+    assert [(r["configuration"][:4], r["choice"]) for r in rows] == [("A001", "carry")]
+    assert rows[0]["memory-hybrid-v3"] == "brisk" and rows[0]["outcome"] == "better"
