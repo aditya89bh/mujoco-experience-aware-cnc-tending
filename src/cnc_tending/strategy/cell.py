@@ -366,6 +366,22 @@ class StrategyCell(CncCell):
         for _ in range(int(round(seconds / self.model.opt.timestep))):
             arm.step()
 
+    def _align_then_lower(self, aligned: Pose, height: float) -> StageResult:
+        """Correct position and orientation at the current height, then
+        lower straight to the alignment pose (as ``CncCell.insert`` does
+        before its vertical descent: a diagonal correction on the way down
+        passed the fixed jaw with under a millimetre to spare; probe run
+        ins-probe, Phase 6C item 18)."""
+        robot = self.robot
+        level = Pose(np.array((aligned.position[0], aligned.position[1], height)),
+                     aligned.rotation)
+        result = robot.move_linear(level, "insert_align")
+        if not result.ok or aligned.position[2] >= height - 1e-6:
+            return result
+        # Below the entry height the part is between the jaws: the same
+        # contact allowance as the final descent (and as the backward plan).
+        return robot.move_linear(aligned, "insert_lower", VISE_SUPPORTS)
+
     def insert(self) -> StageResult:
         p = self._active_insertion()
         if p == InsertionParameters():
@@ -373,8 +389,9 @@ class StrategyCell(CncCell):
         robot = self.robot
         robot.refresh_held()
         assert robot.held is not None
-        aligned, tcp = self.insertion_waypoints(float(robot.tcp_pose().position[2]))
-        result = robot.move_linear(aligned, "insert_align")
+        height = float(robot.tcp_pose().position[2])
+        aligned, tcp = self.insertion_waypoints(height)
+        result = self._align_then_lower(aligned, height)
         if not result.ok:
             return result
         if p.settle_s > 0:
@@ -383,7 +400,7 @@ class StrategyCell(CncCell):
             self._dwell(p.settle_s)
             robot.refresh_held()
             aligned, tcp = self.insertion_waypoints(float(robot.tcp_pose().position[2]))
-            result = robot.move_linear(aligned, "insert_realign")
+            result = robot.move_linear(aligned, "insert_realign", VISE_SUPPORTS)
             if not result.ok:
                 return result
         carrying = robot.held_limits
