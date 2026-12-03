@@ -66,3 +66,12 @@ def test_tables_command(tmp_path: Path) -> None:
     text = out.read_text()
     assert "| `memory-hybrid-v3` | 4 | 4 (100.0 %" in text
     assert "memory-hybrid-v3 vs tuned-v3 (primary)" in text
+
+
+def test_committed_reproduction_covers_the_sample_and_matched() -> None:
+    found = json.loads(Path("docs/data/phase7_reproduction.json").read_text())
+    for group in ("a", "b"):
+        _, _, episodes = load(Path(f"experiments/phase7_group_{group}.json"))
+        rows = found["groups"][group.upper()]["rows"]
+        assert sorted(r["key"] for r in rows) == sorted(e.key for e in sample(episodes))
+    assert found["episodes"] == found["identical"] == 30

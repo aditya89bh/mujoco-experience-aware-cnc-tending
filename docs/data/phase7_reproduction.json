@@ -1,0 +1,199 @@
+{
+ "version": "phase7-reproduction/1",
+ "sample": "protocol section 8: first configuration of each workpiece (Group A) and of each severity (Group B), all five controllers",
+ "code": "re-run from the main checkout at commit 98cd137 (after the launch commit only analysis, reports and documentation changed; controller fingerprints and runner version are the same), 4 workers, into separate files",
+ "compared_fields": [
+  "activation",
+  "cycle_time_s",
+  "decisions",
+  "dropped",
+  "exception",
+  "failed_stage",
+  "initial_state",
+  "memory",
+  "recovery",
+  "recovery_attempts",
+  "success",
+  "terminal"
+ ],
+ "not_compared": [
+  "wall_time_s",
+  "selector_calls_s (wall-clock timing)"
+ ],
+ "groups": {
+  "A": {
+   "episodes": 15,
+   "identical": 15,
+   "rows": [
+    {
+     "key": "phase7-a|A000|billet|5184|normal|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A000|billet|5184|normal|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A000|billet|5184|normal|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A000|billet|5184|normal|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A000|billet|5184|normal|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A001|cylinder|5158|normal|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A001|cylinder|5158|normal|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A002|irregular|5408|normal|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A001|cylinder|5158|normal|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A001|cylinder|5158|normal|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A001|cylinder|5158|normal|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A002|irregular|5408|normal|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A002|irregular|5408|normal|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A002|irregular|5408|normal|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-a|A002|irregular|5408|normal|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    }
+   ],
+   "fingerprints": [
+    "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+    "a5ec9de36b53fbfcc620199a348066b02344c21a4140f744ea65e414704bfcf1",
+    "e7f9317aa0c62126dfb211e8d6ffaadf770fc3e46a8d46d451fce762c66f48e7"
+   ]
+  },
+  "B": {
+   "episodes": 15,
+   "identical": 15,
+   "rows": [
+    {
+     "key": "phase7-b|B000|billet|5835|F01-low|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B000|billet|5835|F01-low|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B000|billet|5835|F01-low|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B000|billet|5835|F01-low|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B003|billet|5899|F01-medium|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B000|billet|5835|F01-low|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B003|billet|5899|F01-medium|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B003|billet|5899|F01-medium|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B003|billet|5899|F01-medium|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B003|billet|5899|F01-medium|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B006|billet|5880|F01-high|fixed",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B006|billet|5880|F01-high|tuned-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B006|billet|5880|F01-high|memory-hybrid-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B006|billet|5880|F01-high|memory-structured-v3",
+     "identical": true,
+     "differences": []
+    },
+    {
+     "key": "phase7-b|B006|billet|5880|F01-high|memory-disabled-v3",
+     "identical": true,
+     "differences": []
+    }
+   ],
+   "fingerprints": [
+    "a2196777a930f4cce6be596e7cf01503d1a18cc7d324b2d38795d9633dd2cfb7",
+    "a5ec9de36b53fbfcc620199a348066b02344c21a4140f744ea65e414704bfcf1",
+    "e7f9317aa0c62126dfb211e8d6ffaadf770fc3e46a8d46d451fce762c66f48e7"
+   ]
+  }
+ },
+ "episodes": 30,
+ "identical": 30
+}
