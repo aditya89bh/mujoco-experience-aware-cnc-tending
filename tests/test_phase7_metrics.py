@@ -214,3 +214,15 @@ def test_memory_decisions() -> None:
     assert m.decision_kind("evidence does not favour another option") == "kept"
     assert m.decision_kind("faster at no loss: 108.0 s vs 126.0 s") == "changed: faster"
     assert m.memory_metrics(record())["memory_decisions"] == 0
+
+
+def test_overhead() -> None:
+    rows = [record(selector_calls_s=[0.001, 0.003]),
+            record(controller="memory-hybrid-v3", selector_calls_s=[0.004, 0.006]),
+            record(controller="fixed", selector_calls_s=[])]
+    assert m.overhead_metrics(rows[0])["decision_wall_s"] == pytest.approx(0.004)
+    assert m.overhead_metrics(rows[2])["decision_wall_s"] is None
+    found = m.decision_overhead(rows)
+    assert found["memory-hybrid-v3"]["extra_over_baseline_ms"] == pytest.approx(3.0)
+    assert found["fixed"]["decisions"] == 0
+    assert m.store_footprint()["entries"] == 450

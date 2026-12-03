@@ -388,3 +388,51 @@ def memory_metrics(r: Record) -> dict[str, Any]:
                                       for row in rows),
             "options_rejected_by_validation": sum(len(row["safety_rejected"])
                                                   for row in rows)}
+
+
+# --- item 35: computational overhead ------------------------------------------
+
+def overhead_metrics(r: Record) -> dict[str, Any]:
+    """Wall-clock seconds, kept apart from simulated manufacturing time.
+    ``decision_wall_s`` is the time inside the selector's ``choose``: for
+    the memory controllers it holds retrieval, ranking and the decision
+    rule together (they are not separable without instrumenting the
+    frozen selector); for tuned-v3 it is the rule alone. The fixed cycle
+    makes no decision."""
+    calls = [float(c) for c in r.get("selector_calls_s", [])]
+    return {"decision_wall_s": sum(calls) if calls else None,
+            "decision_wall_max_s": max(calls) if calls else None,
+            "decisions_timed": len(calls),
+            "episode_wall_s": _number(r.get("wall_time_s"))}
+
+
+def decision_overhead(records: Sequence[Record], baseline: str = "tuned-v3"
+                      ) -> dict[str, dict[str, Any]]:
+    """Mean wall time per decision of each controller, and the extra over
+    ``baseline``'s decision rule."""
+    per: dict[str, list[float]] = defaultdict(list)
+    for r in records:
+        per[str(r.get("controller"))] += [float(c) for c in r.get("selector_calls_s",
+                                                                   [])]
+    base = _mean(per.get(baseline, []))
+    out = {}
+    for name, calls in sorted(per.items()):
+        mean = _mean(calls)
+        out[name] = {"decisions": len(calls), "mean_decision_ms":
+                     None if mean is None else 1e3 * mean,
+                     "max_decision_ms": 1e3 * max(calls) if calls else None,
+                     "extra_over_baseline_ms": None if mean is None or base is None
+                     else 1e3 * (mean - base)}
+    return out
+
+
+def store_footprint(path: str = "docs/data/phase6c_store_population_1.sqlite"
+                    ) -> dict[str, Any]:
+    """The memory database the memory controllers need: file size and
+    entries."""
+    from pathlib import Path
+
+    from cnc_tending.evaluation import stores
+
+    return {"path": path, "bytes": Path(path).stat().st_size,
+            "entries": stores.ENTRIES}
