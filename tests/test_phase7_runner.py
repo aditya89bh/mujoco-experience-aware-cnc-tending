@@ -195,3 +195,15 @@ def test_parallel_workers_give_the_sequential_records(
     assert report["missing"] == [] and report["store_after"]["entries"] == 450
     for r in read_records(out):
         assert _essentials(r) == _essentials(short_records[r["controller"]])
+
+
+def test_a_controller_exception_is_a_result(monkeypatch: Any) -> None:
+    from cnc_tending.evaluation import runner
+    from cnc_tending.evaluation.schema import validate
+
+    def fails(*_: Any) -> Any:
+        raise ValueError("planner found no path")
+    monkeypatch.setattr(runner, "run_injected_cycle", fails)
+    record = run_episode(Episode(NORMAL, "tuned-v3"))
+    assert record["exception"] == "ValueError: planner found no path"
+    assert record["success"] is False and validate(record) == []

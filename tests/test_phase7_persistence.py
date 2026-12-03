@@ -116,3 +116,14 @@ def test_a_dead_worker_is_retried_and_logged(tmp_path: Path) -> None:
     assert report["missing"] == report["duplicates"] == [] and report["records"] == 6
     errors = (tmp_path / "a.jsonl.errors.jsonl").read_text().splitlines()
     assert errors and all("BrokenProcessPool" in e for e in errors)
+
+
+def test_cli_dry_run_and_check(tmp_path: Path, capsys: Any) -> None:
+    from cnc_tending.evaluation.cli import main
+
+    assert main(["run", "experiments/phase7_group_a.json", "--out",
+                 str(tmp_path / "x.jsonl"), "--dry-run"]) == 0
+    assert "780 episodes, 156 configurations" in capsys.readouterr().out
+    assert main(["check", "experiments/phase7_group_b.json",
+                 str(tmp_path / "none.jsonl")]) == 1
+    assert '"missing": "720 items"' in capsys.readouterr().out
