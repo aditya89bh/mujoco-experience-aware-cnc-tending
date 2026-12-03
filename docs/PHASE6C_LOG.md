@@ -72,3 +72,134 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 32 | | population-1 run (150 episodes, frozen `9126d88`) and store built from it alone: 450 experiences, all 6c-population, fingerprint f1e01a1e...bf9d |
 | 33 | | coverage: all 15 planned cells reach 3+ independent configurations (10-20 each); leave-one-out structured neighbours 3+ for 118 / 150 carry and 127 / 150 insertion experiences; recorded before pilot results were read |
 | 35 | | pilot-6c (150 episodes): completed tuned 19, hybrid 19, structured 19, reactive / disabled 18 (identical), no unsafe; 26 memory-changed decisions: 15 improved, 9 fewer retries only, 2 same, 0 worse; against tuned-v3 hybrid better in 2 / 30 (carry 15-16 s), structured worse in 9 / 30 (time or retries); `docs/PHASE6C_PILOT.md` |
+
+| 37 | | reproducibility: store rebuild gives the same fingerprint; memory-disabled-v3 = reactive-v3 on all 30 pilot configurations; 6 declared pilot episodes re-run from scratch, 6 / 6 identical |
+| 39 | | docs: README status and roadmap (6C), frozen versions, reproduction, Phase 7 readiness |
+| 40 | | final validation: memory-v3 freeze test (source digest, versions, store fingerprint); full pytest, coverage, ruff, mypy strict, build, installed CLI, CI on 3.11 and 3.14 |
+
+## Frozen versions
+
+| Version | What | Fingerprint |
+| --- | --- | --- |
+| `reactive-v3` | strategy cell + adaptive conventional selector on reactive-v2 recovery | `tests/test_reactive_v3_frozen.py` (sources reactive-v3 runs: `135a084f…064d`) |
+| `tuned-v3` | reactive-v3 with always-staged insertion | `tests/test_reactive_v3_frozen.py` (whole strategy package: `724dd9d5…b0e5b`) |
+| `memory-structured-v3`, `memory-hybrid-v3`, `memory-disabled-v3` | `memory.v3` package, selector revision 2 | `tests/test_memory_v3_frozen.py` (`a770f97c…ba8c`) |
+| `store-population-1` | Phase 6C strategy store, 450 experiences | `f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d` |
+| reactive-v1/v2, memory v1/v2, population-1/2 | earlier phases | unchanged, their own tests |
+
+Versions: parameters/3, options/6, validation/2, strategy-cell/3,
+variations/2, strategy-compare/2, conventional/1, conventional-tuned/1,
+memory-selector-v3/2, strategy-retrieval/2, strategy-store/1.
+
+**Seed partitions** (disjoint, enforced by tests): 6c-development
+6000-6199, 6c-population 6200-6599, 6c-pilot 6600-6799. The Phase 7
+reserve (5000-5999) was never accessed in Phase 6C. Strategy stores accept
+only 6c-development and 6c-population experience.
+
+## Reproduction
+
+Every run reads a declared matrix and resumes from its checkpoint.
+`build-store` refuses to overwrite a store. Run them in this order:
+
+```bash
+cnc-phase6c run experiments/strategy_grip_6c_postfix.json --out results/strategy/grip-compare-2.jsonl
+```
+
+```bash
+cnc-phase6c run experiments/strategy_carry_6c.json --out results/strategy/carry-compare-1.jsonl
+```
+
+```bash
+cnc-phase6c run experiments/strategy_insertion_6c.json --out results/strategy/insertion-compare-1.jsonl
+```
+
+```bash
+cnc-phase6c run experiments/strategy_engineering_6c.json --out results/strategy/engineering-1.jsonl
+```
+
+```bash
+cnc-phase6c run experiments/strategy_engineering_6c_tuned.json --out results/strategy/engineering-2.jsonl
+```
+
+```bash
+cnc-phase6c run experiments/strategy_population_6c.json --out results/strategy/population-1.jsonl
+```
+
+```bash
+cnc-phase6c build-store --records results/strategy/population-1.jsonl --target results/strategy/store-population-1.sqlite
+```
+
+```bash
+cnc-phase6c coverage results/strategy/store-population-1.sqlite --out results/strategy/store-population-1.coverage.json
+```
+
+```bash
+cnc-phase6c run experiments/strategy_pilot_6c.json --out results/strategy/pilot-6c.jsonl
+```
+
+```bash
+cnc-phase6c pilot-report results/strategy/pilot-6c.jsonl --out results/strategy/pilot-6c-report.json
+```
+
+`cnc-phase6c table` and `cnc-phase6c headroom <records> --nominal <option>`
+produce the comparison tables.
+
+**Reproducibility checks (item 37;** `cnc-phase6c reproduce experiments/strategy_pilot_6c.json results/strategy/pilot-6c.jsonl`**).**
+
+- Rebuilding the store from the population records gives the same
+  fingerprint (`f1e01a1e…bf9d`).
+- In the pilot, memory-disabled-v3 and reactive-v3 made identical choices
+  with identical outcomes and cycle times in all 30 configurations.
+- A declared sample of pilot episodes (the first configuration of each
+  part, for tuned-v3 and memory-hybrid-v3: 6 episodes) was re-run from
+  scratch. Each re-run reproduced its recorded success, cycle time,
+  recovery count, every choice, every memory decision and every
+  experience id: 6 / 6 identical.
+- Re-running the recorded carry episode billet 6147 reproduces it exactly
+  (`test_strategy_transport.py`).
+
+## Phase 7 readiness
+
+**Ready to run.**
+
+- Every controller, the memory selectors and the store are frozen and
+  fingerprinted.
+- The runners are declared, resumable and paired.
+- The Phase 7 reserve has not been accessed.
+- The pilot found no unsafe outcome and no decision that memory made
+  worse.
+
+**What Phase 6C changes for Phase 7.** Phase 6B found no headroom for
+memory. Phase 6C finds some, and memory uses it:
+
+- Against its own fallback (reactive-v3), memory improved 15 of the 26
+  decisions it changed, only reduced retries in 9 and worsened none.
+- Most of that gain is staged insertion, which a fixed rule set from
+  development data (`tuned-v3`) also captures.
+- Against `tuned-v3`, hybrid memory is ahead in 2 of 30 configurations.
+  Those are 15-16 s faster carries on billets whose lift slip exceeded
+  the conventional threshold, a choice no fixed rule makes. Structured
+  memory is behind in 9 of 30 (time or retries).
+
+**Recommendation for Phase 7.**
+
+1. Compare **hybrid-v3 against tuned-v3** as the primary pair, with
+   reactive-v3 and memory-disabled-v3 as controls.
+2. The expected difference is small: about 1 in 15 configurations, by
+   15 s, on billets. Detecting it needs 10-20 discordant pairs, which at
+   the pilot's rate means roughly 150-300 paired configurations (at
+   least 50 billets per arm), not tens.
+3. Report completion, retries and time separately, as here.
+
+**Blockers.** None in the software.
+
+**Limitations.**
+
+- Most remaining failures are cylinder seating at the clamp (9 of 10
+  pilot cylinders under every controller) and output settling. No
+  choice point addresses them, so they cap completion near two thirds
+  whatever the controller.
+- The pilot has 30 configurations, one seed each.
+- The fixture's jaw friction is hidden from every controller.
+- The fast carry was never chosen, and its value stays unmeasured in
+  the pilot.

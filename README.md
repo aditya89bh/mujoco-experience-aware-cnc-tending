@@ -111,6 +111,9 @@ package. An adapter and its integration tests are planned for Phase 6.
    - 6B. Experience quality, action diversity and retrieval calibration
      (complete; see the Phase 7 readiness verdict in the
      [Phase 6B log](docs/PHASE6B_LOG.md)).
+   - 6C. Memory for choosing how to grip, carry and insert, tested
+     against conventional and tuned engineering baselines (complete; see
+     the [Phase 6C log](docs/PHASE6C_LOG.md)).
 7. Four-controller paired evaluation (next).
 8. Generalization studies and memory ablations.
 9. Research release.
@@ -263,6 +266,39 @@ versioned separately (`memory/v2`, `recovery/v2`, both frozen by tests).
 
 Every Phase 6B run and analysis can be reproduced with `cnc-phase6b`
 (see the [Phase 6B log](docs/PHASE6B_LOG.md#reproduction)).
+
+Phase 6C asks whether memory helps choose *how* to act, not only how to
+recover. Grip, carry and insertion each gained alternative physical
+options (grip offsets, tilt and yaw-aligned grasps; carry speeds and
+accelerations; approach directions, descent angles, waypoints and staged
+insertion). Every option is generated and validated by the same strategy
+cell for every controller. Results are versioned separately (`strategy`,
+`memory/v3`; reactive-v3 frozen by test).
+
+- **Headroom:** paired comparisons (384 development episodes) found the
+  conventional pick not among the best options in 3, 7 and 7 of 12
+  configurations for grip, carry and insertion, mostly on time. See
+  [headroom](docs/PHASE6C_HEADROOM.md),
+  [grip](docs/PHASE6C_GRIP.md), [transport](docs/PHASE6C_TRANSPORT.md)
+  and [insertion](docs/PHASE6C_INSERTION.md).
+- **Engineering:** conventional rules from current measurements make
+  cycles about 16 s faster than the fixed cycle. A fixed always-staged
+  insertion rule, taken from the development data (`tuned-v3`), also
+  removes most re-seating. See [engineering](docs/PHASE6C_ENGINEERING.md).
+- **Pilot:** 150 pre-declared episodes (30 fresh configurations, 5
+  controllers), with memory read from a 450-experience population store.
+  - Against its own fallback (reactive-v3), memory's 26 changed decisions
+    improved 15 outcomes, only reduced retries in 9 and worsened none.
+  - Against `tuned-v3`, hybrid memory was better in 2 of 30
+    configurations (15-16 s, a carry choice no fixed rule makes) and
+    structured memory was worse in 9 (time or retries).
+  - Completion was 19 / 30 for the tuned and both memory controllers and
+    18 / 30 for reactive-v3. No episode was unsafe.
+
+  See the [pilot](docs/PHASE6C_PILOT.md).
+
+Every Phase 6C run and analysis can be reproduced with `cnc-phase6c`
+(see the [Phase 6C log](docs/PHASE6C_LOG.md#reproduction)).
 
 The repository does **not** yet supply the definitive four-controller
 comparison (Phase 7).
