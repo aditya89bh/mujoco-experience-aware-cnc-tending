@@ -1,0 +1,285 @@
+{
+ "population_2_run": {
+  "episodes": 152,
+  "verified_pairs": {
+   "configurations": 84,
+   "verified_pairs": 28,
+   "deviations": [
+    {
+     "configuration": "F04|medium|irregular|3187",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|billet|3296",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|billet|3326",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|cylinder|3133",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|cylinder|3314",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|irregular|3169",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F08|medium|irregular|3312",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F10|medium|billet|3406",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F10|medium|billet|3472",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F10|medium|irregular|3275",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F10|medium|irregular|3421",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F12|high|irregular|3301",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F12|medium|cylinder|3469",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F12|medium|cylinder|3470",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F12|medium|irregular|3338",
+     "issue": "no genuine decision in some branches"
+    },
+    {
+     "configuration": "F12|medium|irregular|3373",
+     "issue": "no genuine decision in some branches"
+    }
+   ]
+  },
+  "outcomes": {
+   "F08|failed at extract": 24,
+   "F08|completed": 24,
+   "F04|completed": 10,
+   "F04|failed at clamp": 10,
+   "F04|failed at withdraw": 4,
+   "F10|completed": 12,
+   "F10|failed at seat_workpiece": 2,
+   "F10|failed at withdraw": 2,
+   "F12|failed at clamp": 16,
+   "F12|completed": 8,
+   "F02|completed": 4,
+   "F02|failed at acquire_workpiece": 4,
+   "F05|completed": 6,
+   "F05|failed at acquire_workpiece": 2,
+   "F06|failed at transport_to_machine": 5,
+   "F06|failed at evaluation": 1,
+   "F14|failed at transport_to_machine": 2,
+   "F14|completed": 4,
+   "F15|failed at prepare_machine": 2,
+   "F15|completed": 4,
+   "F16|failed at machining": 2,
+   "F16|completed": 4
+  },
+  "recording_errors": 0
+ },
+ "store_build": {
+  "written": 401,
+  "duplicates": 0,
+  "errors": 0,
+  "copied_from_base": 651
+ },
+ "population-1": {
+  "sha256": "60f9d9a90a7ae31ffd96ca71614ce4ecc3a822431e548a8cef05efdaa24d105e",
+  "invalid_entries": 0,
+  "accounting": {
+   "records": 363,
+   "duplicate_records": 175,
+   "repeated_attempts_within_episode": 203,
+   "episodes": 160,
+   "independent_configurations": 80,
+   "repeated_configurations": 80,
+   "contextually_distinct": 139
+  },
+  "coverage": {
+   "experiences": 363,
+   "executed": 312,
+   "refused": 51,
+   "episodes": 160,
+   "independent_configurations": 80,
+   "situations": 34,
+   "by_action": {
+    "escalate()": 114,
+    "regrasp()": 8,
+    "reobserve(target=fixture)": 43,
+    "replan(mode=reroute,raise_m=0.05)": 4,
+    "replan(mode=reroute,raise_m=0.1)": 2,
+    "replan(mode=transport)": 1,
+    "reseat(mode=open_vise)": 52,
+    "retry_grasp()": 48,
+    "stabilise()": 16,
+    "wait_and_reassess(wait_for=machining)": 12,
+    "wait_and_reassess(wait_for=readiness)": 12
+   },
+   "local_success": 99
+  },
+  "flags": {
+   "single_action": 12,
+   "conflicting": 10,
+   "insufficient_independent": 4,
+   "escalation_only": 13
+  },
+  "flag_lists": {
+   "single_action": [
+    "acquire_workpiece|failed_acquisition|billet",
+    "acquire_workpiece|failed_acquisition|cylinder",
+    "acquire_workpiece|failed_acquisition|irregular",
+    "align_with_fixture|blocked_motion|irregular",
+    "clamp|invalid_seating|cylinder",
+    "clamp|invalid_seating|irregular",
+    "machining|interrupted_machining|billet",
+    "machining|interrupted_machining|cylinder",
+    "machining|interrupted_machining|irregular",
+    "prepare_machine|machine_unavailable|billet",
+    "prepare_machine|machine_unavailable|cylinder",
+    "prepare_machine|machine_unavailable|irregular"
+   ],
+   "conflicting": [
+    "acquire_workpiece|failed_acquisition|billet",
+    "machining|interrupted_machining|billet",
+    "machining|interrupted_machining|cylinder",
+    "machining|interrupted_machining|irregular",
+    "prepare_machine|machine_unavailable|billet",
+    "prepare_machine|machine_unavailable|cylinder",
+    "prepare_machine|machine_unavailable|irregular",
+    "seat_workpiece|invalid_seating|billet",
+    "seat_workpiece|invalid_seating|cylinder",
+    "transport_to_machine|unstable_grasp|billet"
+   ],
+   "insufficient_independent": [
+    "align_with_fixture|blocked_motion|billet",
+    "align_with_fixture|blocked_motion|cylinder",
+    "align_with_fixture|blocked_motion|irregular",
+    "clamp|invalid_seating|cylinder"
+   ],
+   "escalation_only": [
+    "clamp|insufficient_clamp|billet",
+    "clamp|insufficient_clamp|cylinder",
+    "clamp|insufficient_clamp|irregular",
+    "clamp|part_lost|irregular",
+    "extract|unknown|billet",
+    "extract|unknown|cylinder",
+    "extract|unknown|irregular",
+    "prepare_machine|door_obstruction|billet",
+    "prepare_machine|door_obstruction|cylinder",
+    "prepare_machine|door_obstruction|irregular",
+    "transport_to_machine|part_lost|billet",
+    "transport_to_machine|part_lost|cylinder",
+    "transport_to_machine|part_lost|irregular"
+   ]
+  },
+  "situations_with_2plus_options_2plus_configs": 4
+ },
+ "population-2": {
+  "sha256": "a0717b77a572ef91a29bfe338fafb84bad86c3e52ca4203643ab047d46d489d6",
+  "invalid_entries": 0,
+  "accounting": {
+   "records": 612,
+   "duplicate_records": 231,
+   "repeated_attempts_within_episode": 348,
+   "episodes": 264,
+   "independent_configurations": 143,
+   "repeated_configurations": 121,
+   "contextually_distinct": 279
+  },
+  "coverage": {
+   "experiences": 612,
+   "executed": 528,
+   "refused": 84,
+   "episodes": 264,
+   "independent_configurations": 143,
+   "situations": 35,
+   "by_action": {
+    "escalate()": 189,
+    "regrasp()": 13,
+    "reobserve(target=fixture)": 82,
+    "replan(mode=reroute,raise_m=0.05)": 16,
+    "replan(mode=reroute,raise_m=0.075)": 6,
+    "replan(mode=reroute,raise_m=0.1)": 8,
+    "replan(mode=transport)": 7,
+    "reseat(mode=open_vise)": 79,
+    "retry_grasp()": 68,
+    "stabilise()": 24,
+    "wait_and_reassess(wait_for=machining)": 18,
+    "wait_and_reassess(wait_for=readiness)": 18
+   },
+   "local_success": 199
+  },
+  "flags": {
+   "single_action": 11,
+   "conflicting": 11,
+   "insufficient_independent": 0,
+   "escalation_only": 14
+  },
+  "flag_lists": {
+   "single_action": [
+    "acquire_workpiece|failed_acquisition|billet",
+    "acquire_workpiece|failed_acquisition|cylinder",
+    "acquire_workpiece|failed_acquisition|irregular",
+    "clamp|invalid_seating|cylinder",
+    "clamp|invalid_seating|irregular",
+    "machining|interrupted_machining|billet",
+    "machining|interrupted_machining|cylinder",
+    "machining|interrupted_machining|irregular",
+    "prepare_machine|machine_unavailable|billet",
+    "prepare_machine|machine_unavailable|cylinder",
+    "prepare_machine|machine_unavailable|irregular"
+   ],
+   "conflicting": [
+    "acquire_workpiece|failed_acquisition|billet",
+    "machining|interrupted_machining|billet",
+    "machining|interrupted_machining|cylinder",
+    "machining|interrupted_machining|irregular",
+    "prepare_machine|machine_unavailable|billet",
+    "prepare_machine|machine_unavailable|cylinder",
+    "prepare_machine|machine_unavailable|irregular",
+    "seat_workpiece|invalid_seating|billet",
+    "seat_workpiece|invalid_seating|cylinder",
+    "seat_workpiece|invalid_seating|irregular",
+    "transport_to_machine|unstable_grasp|billet"
+   ],
+   "insufficient_independent": [],
+   "escalation_only": [
+    "clamp|insufficient_clamp|billet",
+    "clamp|insufficient_clamp|cylinder",
+    "clamp|insufficient_clamp|irregular",
+    "clamp|part_lost|irregular",
+    "extract|unknown|billet",
+    "extract|unknown|cylinder",
+    "extract|unknown|irregular",
+    "prepare_machine|door_obstruction|billet",
+    "prepare_machine|door_obstruction|cylinder",
+    "prepare_machine|door_obstruction|irregular",
+    "transport_to_machine|part_lost|billet",
+    "transport_to_machine|part_lost|cylinder",
+    "transport_to_machine|part_lost|irregular",
+    "withdraw|unknown|irregular"
+   ]
+  },
+  "situations_with_2plus_options_2plus_configs": 9
+ }
+}

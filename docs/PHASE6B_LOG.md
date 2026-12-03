@@ -54,4 +54,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 25 | `beb9650` | shared extraction re-planning (recovery/v2, reactive-v2, v2 coordinator) |
 | 26 | `be9022b` | F02 irregular grasp analysis; v2 retry candidate check (code in 25) |
 | 23 | `7692f9c` | structured-memory-v2 and hybrid-memory-v2 (lexical plus structured) |
-| 27 | | reactive-v2 frozen; fairness of the v2 comparison |
+| 27 | `68f8569` | reactive-v2 frozen; fairness of the v2 comparison |
+| 12b | | population-2 executed: store, pairing integrity, dataset comparison |
