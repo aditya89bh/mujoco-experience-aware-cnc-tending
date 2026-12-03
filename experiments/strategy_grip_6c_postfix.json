@@ -1,0 +1,13 @@
+{
+  "run": "grip-compare-2",
+  "description": "Phase 6C item 09, post-fix re-run: the grip-compare-1 configurations (same seeds and variations) after fixes 08b (designed orientation kept under a starting-yaw variation), 09b (width across a turned cylinder) and validation/2 (04b), with the measurement-based yaw-aligned grip (07b) added. Labelled post-fix; grip-compare-1 is kept as the pre-fix run. Declared before execution.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 0,
+  "targets": [
+    {"choice": "grip", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["centred", "offset-4mm", "offset+4mm", "offset-8mm", "offset+8mm",
+                 "offset-16mm", "offset+16mm", "shallow", "deep", "tilt-20", "tilt-25",
+                 "tilt-35", "tilt-40", "mirrored", "yaw-aligned"]}
+  ]
+}

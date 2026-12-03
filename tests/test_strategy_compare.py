@@ -50,3 +50,12 @@ def test_declared_carry_matrix_is_disjoint_from_the_grip_matrix() -> None:
     configurations = {i.configuration for i in carry}
     assert len(configurations) == 12
     assert len(carry) == 12 * 6
+
+
+def test_post_fix_grip_run_reuses_the_pre_fix_configurations() -> None:
+    _, before = load_matrix(Path("experiments/strategy_grip_6c.json"))
+    _, after = load_matrix(Path("experiments/strategy_grip_6c_postfix.json"))
+    assert {i.configuration for i in before} == {i.configuration for i in after}
+    assert {i.variation for i in before} == {i.variation for i in after}
+    assert {i.option for i in after} - {i.option for i in before} == {"yaw-aligned"}
+    assert not {i.key for i in before} & {i.key for i in after}
