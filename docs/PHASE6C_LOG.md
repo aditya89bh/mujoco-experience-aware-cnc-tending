@@ -30,3 +30,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 11 | | carrying speed levels tied to validated limits (careful, validated, brisk, fast) |
 | 12 | | acceleration variants at the brisk and fast speeds (symmetric minimum-jerk: deceleration equals acceleration) |
 | 13 | | carrying stability measurements: in-hand translation and rotation, finger-force range and drop, contact loss, tracking error |
+| 04b | | validation/2: a grip is valid only if a loading route exists for the part held that way, for the closing direction the approach will use (found by the item 09 run) |

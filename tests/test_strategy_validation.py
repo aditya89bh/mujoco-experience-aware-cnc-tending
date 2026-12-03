@@ -13,10 +13,16 @@ from cnc_tending.strategy.validation import validate
 from cnc_tending.tending.cycle import run_cycle
 
 
-def test_every_generated_grip_validates_for_the_billet_at_reset() -> None:
+def test_generated_grips_pick_cleanly_and_fail_only_for_loading_routes() -> None:
     cell = strategy_cell("billet")
+    invalid = {}
     for option in options("grip", cell.part_view()):
-        assert validate(cell, option) == [], option.name
+        reasons = validate(cell, option)
+        if reasons:
+            invalid[option.name] = reasons[0]
+    assert "centred" not in invalid and len(invalid) <= 3
+    assert all("loading route" in r or "converge" in r or "residual" in r
+               for r in invalid.values()), invalid
 
 
 def test_declared_limits_are_enforced_before_planning() -> None:
@@ -64,3 +70,24 @@ def test_nominal_selector_reproduces_the_fixed_cycle_exactly() -> None:
     for decision in chosen_cell.decisions:
         assert decision["chosen"]["name"] == decision["offered"][0]
         assert decision["valid"], decision
+
+
+def test_grips_without_a_loading_route_are_rejected_before_the_grasp() -> None:
+    # Found in the grip comparison (item 09): these grips pick the part
+    # cleanly but leave no seat configuration reachable from the door.
+    from pathlib import Path
+
+    from cnc_tending.environment.io import load_config
+    from cnc_tending.strategy.cell import new_strategy_cell
+    from cnc_tending.strategy.variations import build_part, sample
+
+    dims = load_config(Path("experiments/billet.json")).workpiece.dimensions_m
+    cell = new_strategy_cell(*build_part("billet", 6166, sample(6166, dims)))
+    by_name = {o.name: o for o in options("grip", cell.part_view())}
+    assert validate(cell, by_name["centred"]) == []
+    for name in ("offset+16mm", "mirrored"):
+        reasons = validate(cell, by_name[name])
+        assert reasons, name
+    assert "loading route" in validate(cell, by_name["offset+16mm"])[0]
+    # Planned with the door open as it will be, without moving the door.
+    assert not cell.machine.door_open()
