@@ -95,3 +95,57 @@ Physical check on 6B development seeds, F08 high:
 | cylinder | 3004 | — | completed: re-entry 5 cm, then exit 5 cm |
 | irregular | 3005 | — | completed: re-entry 5 cm, then exit 5 cm |
 
+## 26. F02 irregular-workpiece grasp
+
+**Observation.** Every F02 (rotated workpiece) episode on the irregular
+part failed at `acquire_workpiece`, at every severity, in both
+population-1 controllers (6 of 6 per controller). Billet episodes all
+completed.
+
+**Diagnosis.** Reproduced on 6B development seed 3006, at low severity:
+
+1. **The nominal grasp is rejected by verification.**
+   - The part is turned 4.6° and the nominal grasp is not turned with it.
+   - `close_and_verify` predicts the finger width from the part's bounding
+     box projected on the closing direction: 76.3 mm.
+   - The fingers measure 70.1 mm: they close on the 70 mm body, and the
+     lobe makes the bounding box a poor model off-axis.
+   - Verification is part of the nominal cycle and is not changed.
+2. **The retry was never attempted.**
+   - `retry_grasp` turns the grasp to the observed yaw (closing on the
+     faces, expected width 70.0 mm). It then validates each candidate by
+     inverse kinematics with 10 mm clearance between the open fingers
+     and everything, including the part itself, at the grasp pose.
+   - The irregular part is 80 × 70 mm and the fingers open to 80 mm, so
+     no grasp pose can have that clearance. Every candidate was rejected
+     ("no clear IK solution … none with 10 mm clearance").
+   - The retry reported "no untried valid grasp" twice, then the
+     controller escalated.
+   - The nominal descent to the grasp pose never asks for this clearance:
+     it allows finger and hand proximity to the part (`NEAR_PART_PAIRS`).
+
+**Shared fix in v2** (`recovery.v2.grasp`, dispatched by the v2
+coordinator for every v2 controller):
+
+- the candidate's grasp pose is checked with the nominal allowance;
+- the approach pose keeps the full clearance check;
+- everything else is the v1 retry: the same motion sequence, the same
+  `close_and_verify` (contact, width, force) and the same lifted
+  `verify_grasp_hold`.
+
+**Verification is not weakened.** The retried grasp has to pass every
+check the nominal grasp has to pass.
+
+Physical check on 6B development seeds, under reactive-v2:
+
+| Part | Severity | Seed | Retry grasp turn | Outcome |
+| --- | --- | --- | --- | --- |
+| irregular | low | 3006 | 4.6° | completed |
+| irregular | medium | 3006 | 14.2° | completed |
+| irregular | high | 3006 | 45.2° | grasp verified; **safe stop at `withdraw`** |
+| billet | medium | 3007 | 104.3° (symmetric face pair) | completed |
+
+The high-severity irregular case stops at `withdraw` because the retreat
+plan finds 9.9 mm of clearance against the 10 mm required (vise jaw to
+hand). This is a remaining limitation of the shared retreat planning,
+not of memory. The clearance requirement is not relaxed.
