@@ -25,4 +25,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | # | Commit | Change |
 | --- | --- | --- |
 | **A** | | **Experience coverage and decision diagnostics** |
-| 01 | | experience-corpus coverage analysis |
+| 01 | `ebb62e7` | experience-corpus coverage analysis |
+| 02 | | action-selection opportunity analysis |

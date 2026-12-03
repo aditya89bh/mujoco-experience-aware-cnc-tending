@@ -1,0 +1,494 @@
+{
+ "decisions": 56,
+ "kinds": {
+  "genuine_choice": 12,
+  "mandatory_stop": 17,
+  "single_option": 27
+ },
+ "plausible_decisions": 7,
+ "situations": [
+  {
+   "always_refused": [],
+   "decisions": 3,
+   "evidence": {
+    "retry_grasp()": {
+     "attempts": 14,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 1,
+     "failures": 4,
+     "success_configurations": 5,
+     "successes": 10
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "retry_grasp()",
+    "escalate()"
+   ],
+   "reactive_default": "retry_grasp()",
+   "situation": "acquire_workpiece|failed_acquisition|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "retry_grasp()": {
+     "attempts": 28,
+     "configurations": 7,
+     "episodes": 14,
+     "failure_configurations": 7,
+     "failures": 28,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": true,
+   "offered": [
+    "retry_grasp()",
+    "escalate()"
+   ],
+   "reactive_default": "retry_grasp()",
+   "situation": "acquire_workpiece|failed_acquisition|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "replan(mode=reroute,raise_m=0.05)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    },
+    "replan(mode=reroute,raise_m=0.1)": {
+     "attempts": 1,
+     "configurations": 1,
+     "episodes": 1,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 1
+    }
+   },
+   "kind": "genuine_choice",
+   "memory_could_plausibly_help": true,
+   "offered": [
+    "replan(mode=reroute,raise_m=0.05)",
+    "replan(mode=reroute,raise_m=0.1)",
+    "replan(mode=transport)",
+    "escalate()"
+   ],
+   "reactive_default": "replan(mode=reroute,raise_m=0.05)",
+   "situation": "align_with_fixture|blocked_motion|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 1,
+   "evidence": {
+    "replan(mode=reroute,raise_m=0.05)": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   },
+   "kind": "genuine_choice",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "replan(mode=reroute,raise_m=0.05)",
+    "replan(mode=reroute,raise_m=0.1)",
+    "replan(mode=transport)",
+    "escalate()"
+   ],
+   "reactive_default": "replan(mode=reroute,raise_m=0.05)",
+   "situation": "align_with_fixture|blocked_motion|irregular"
+  },
+  {
+   "always_refused": [
+    "retry_clamp()"
+   ],
+   "decisions": 3,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "retry_clamp()",
+    "escalate()"
+   ],
+   "reactive_default": "retry_clamp()",
+   "situation": "clamp|insufficient_clamp|billet"
+  },
+  {
+   "always_refused": [
+    "retry_clamp()"
+   ],
+   "decisions": 2,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "retry_clamp()",
+    "escalate()"
+   ],
+   "reactive_default": "retry_clamp()",
+   "situation": "clamp|insufficient_clamp|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 5,
+   "evidence": {
+    "reobserve(target=fixture)": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   },
+   "kind": "genuine_choice",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "reobserve(target=fixture)",
+    "reseat(mode=clamped)",
+    "escalate()"
+   ],
+   "reactive_default": "reobserve(target=fixture)",
+   "situation": "clamp|invalid_seating|billet"
+  },
+  {
+   "always_refused": [
+    "reseat(mode=clamped)"
+   ],
+   "decisions": 5,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "reseat(mode=clamped)",
+    "escalate()"
+   ],
+   "reactive_default": "reseat(mode=clamped)",
+   "situation": "clamp|invalid_seating|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "reobserve(target=fixture)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 2,
+     "successes": 4
+    }
+   },
+   "kind": "genuine_choice",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "reobserve(target=fixture)",
+    "reseat(mode=clamped)",
+    "escalate()"
+   ],
+   "reactive_default": "reobserve(target=fixture)",
+   "situation": "clamp|invalid_seating|irregular"
+  },
+  {
+   "always_refused": [
+    "reseat(mode=clamped)"
+   ],
+   "decisions": 2,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "reseat(mode=clamped)",
+    "escalate()"
+   ],
+   "reactive_default": "reseat(mode=clamped)",
+   "situation": "clamp|invalid_seating|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 3,
+   "evidence": {
+    "wait_and_reassess(wait_for=machining)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "wait_and_reassess(wait_for=machining)",
+    "escalate()"
+   ],
+   "reactive_default": "wait_and_reassess(wait_for=machining)",
+   "situation": "machining|interrupted_machining|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "wait_and_reassess(wait_for=machining)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "wait_and_reassess(wait_for=machining)",
+    "escalate()"
+   ],
+   "reactive_default": "wait_and_reassess(wait_for=machining)",
+   "situation": "machining|interrupted_machining|irregular"
+  },
+  {
+   "always_refused": [
+    "retry_door(direction=open)"
+   ],
+   "decisions": 3,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "retry_door(direction=open)",
+    "escalate()"
+   ],
+   "reactive_default": "retry_door(direction=open)",
+   "situation": "prepare_machine|door_obstruction|billet"
+  },
+  {
+   "always_refused": [
+    "retry_door(direction=open)"
+   ],
+   "decisions": 2,
+   "evidence": {},
+   "kind": "mandatory_stop",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "retry_door(direction=open)",
+    "escalate()"
+   ],
+   "reactive_default": "retry_door(direction=open)",
+   "situation": "prepare_machine|door_obstruction|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 3,
+   "evidence": {
+    "wait_and_reassess(wait_for=readiness)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "wait_and_reassess(wait_for=readiness)",
+    "escalate()"
+   ],
+   "reactive_default": "wait_and_reassess(wait_for=readiness)",
+   "situation": "prepare_machine|machine_unavailable|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "wait_and_reassess(wait_for=readiness)": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 1,
+     "successes": 2
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "wait_and_reassess(wait_for=readiness)",
+    "escalate()"
+   ],
+   "reactive_default": "wait_and_reassess(wait_for=readiness)",
+   "situation": "prepare_machine|machine_unavailable|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 2,
+   "evidence": {
+    "reobserve(target=fixture)": {
+     "attempts": 11,
+     "configurations": 6,
+     "episodes": 11,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 6,
+     "successes": 11
+    },
+    "reseat(mode=open_vise)": {
+     "attempts": 20,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 4,
+     "failures": 14,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   },
+   "kind": "genuine_choice",
+   "memory_could_plausibly_help": true,
+   "offered": [
+    "reobserve(target=fixture)",
+    "reseat(mode=open_vise)",
+    "escalate()"
+   ],
+   "reactive_default": "reobserve(target=fixture)",
+   "situation": "seat_workpiece|invalid_seating|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 4,
+   "evidence": {
+    "reseat(mode=open_vise)": {
+     "attempts": 20,
+     "configurations": 6,
+     "episodes": 12,
+     "failure_configurations": 4,
+     "failures": 14,
+     "success_configurations": 3,
+     "successes": 6
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "reseat(mode=open_vise)",
+    "escalate()"
+   ],
+   "reactive_default": "reseat(mode=open_vise)",
+   "situation": "seat_workpiece|invalid_seating|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 3,
+   "evidence": {
+    "regrasp()": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 0,
+     "failures": 0,
+     "success_configurations": 2,
+     "successes": 4
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "regrasp()",
+    "escalate()"
+   ],
+   "reactive_default": "regrasp()",
+   "situation": "transport_to_machine|unstable_grasp|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 3,
+   "evidence": {
+    "stabilise()": {
+     "attempts": 6,
+     "configurations": 3,
+     "episodes": 6,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 2,
+     "successes": 4
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "stabilise()",
+    "escalate()"
+   ],
+   "reactive_default": "stabilise()",
+   "situation": "transport_to_machine|unstable_grasp|billet"
+  },
+  {
+   "always_refused": [],
+   "decisions": 1,
+   "evidence": {
+    "regrasp()": {
+     "attempts": 2,
+     "configurations": 1,
+     "episodes": 2,
+     "failure_configurations": 1,
+     "failures": 2,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": false,
+   "offered": [
+    "regrasp()",
+    "escalate()"
+   ],
+   "reactive_default": "regrasp()",
+   "situation": "transport_to_machine|unstable_grasp|irregular"
+  },
+  {
+   "always_refused": [],
+   "decisions": 1,
+   "evidence": {
+    "stabilise()": {
+     "attempts": 4,
+     "configurations": 2,
+     "episodes": 4,
+     "failure_configurations": 2,
+     "failures": 4,
+     "success_configurations": 0,
+     "successes": 0
+    }
+   },
+   "kind": "single_option",
+   "memory_could_plausibly_help": true,
+   "offered": [
+    "stabilise()",
+    "escalate()"
+   ],
+   "reactive_default": "stabilise()",
+   "situation": "transport_to_machine|unstable_grasp|irregular"
+  }
+ ]
+}
