@@ -46,4 +46,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 17 | `2ac5e6e` | threshold and abstention calibration (hard filters unchanged) |
 | **D** | | **Decision quality** |
 | 19 | `b5bfd73` | contextual action-outcome aggregation over independent units |
-| 20 | | evidence-aware ranking with conservative estimators |
+| 20 | `221eb70` | evidence-aware ranking with conservative estimators |
+| 21 | | negative experience and retry optimisation |
