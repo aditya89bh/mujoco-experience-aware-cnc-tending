@@ -1,0 +1,50 @@
+{
+ "configurations": 300,
+ "episodes": 1500,
+ "per_controller": {
+  "fixed": 300,
+  "memory-disabled-v3": 300,
+  "memory-hybrid-v3": 300,
+  "memory-structured-v3": 300,
+  "tuned-v3": 300
+ },
+ "per_group": {
+  "A": 780,
+  "B": 720
+ },
+ "repeated": [],
+ "incomplete_configurations": [],
+ "initial_state_differs": [],
+ "failure_configurations": 144,
+ "failure_plan_differs": [],
+ "failure_activation_differs": [],
+ "pair_exposure": {
+  "memory-hybrid-v3 vs tuned-v3": {
+   "both": 144
+  },
+  "memory-structured-v3 vs tuned-v3": {
+   "both": 144
+  },
+  "memory-hybrid-v3 vs memory-disabled-v3": {
+   "both": 144
+  },
+  "memory-structured-v3 vs memory-disabled-v3": {
+   "both": 144
+  },
+  "memory-hybrid-v3 vs memory-structured-v3": {
+   "both": 144
+  },
+  "tuned-v3 vs fixed": {
+   "both": 144
+  },
+  "memory-structured-v3 vs fixed": {
+   "both": 144
+  },
+  "memory-hybrid-v3 vs fixed": {
+   "both": 144
+  },
+  "memory-disabled-v3 vs fixed": {
+   "both": 144
+  }
+ }
+}
