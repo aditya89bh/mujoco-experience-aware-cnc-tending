@@ -24,7 +24,7 @@ def test_cross_shape_only_for_machine_level_recoveries() -> None:
 
 def test_parameter_bounds_follow_v2_grid() -> None:
     def a(raise_m: float) -> ActionRepresentation:
-        return ActionRepresentation("reroute", "replan", f"reroute@{raise_m}",
+        return ActionRepresentation("replan", "motion", f"replan@{raise_m}",
                                     (("raise_m", raise_m),), (), "", ())
     assert parameters_valid_v2(a(0.075))
     assert not parameters_valid_v2(a(0.2))
