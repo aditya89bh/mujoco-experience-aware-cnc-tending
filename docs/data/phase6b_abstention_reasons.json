@@ -1,0 +1,51 @@
+{
+ "decisions": 70,
+ "reasons": {
+  "insufficient_supporting_evidence": 21,
+  "similarity_below_threshold": 18,
+  "no_actionable_alternative": 14,
+  "conflicting_outcomes": 6,
+  "recommended_reactive_default": 5,
+  "no_compatible_experience": 5,
+  "discouraged": 1
+ },
+ "abstention_rate": 0.9142857142857143,
+ "abstained": 64,
+ "no_decision_change": 69,
+ "single_variant_evidence": 8,
+ "exclusion_rules": {
+  "part": 1263,
+  "stage": 684,
+  "condition": 650,
+  "machine": 562,
+  "action": 508,
+  "refused": 145
+ },
+ "top_distance_feature_when_below_threshold": {
+  "fixture.seating_error_m": 14,
+  "part.rel_tcp_z_m": 3,
+  "part.z_m": 1
+ },
+ "best_similarity_when_below_threshold": [
+  0.0135,
+  0.0135,
+  0.0364,
+  0.0411,
+  0.0545,
+  0.0945,
+  0.1157,
+  0.1213,
+  0.2464,
+  0.2935,
+  0.3448,
+  0.4133,
+  0.4886,
+  0.4886,
+  0.4887,
+  0.4887,
+  0.4916,
+  0.4926
+ ],
+ "reproduces_original_decisions": true,
+ "episodes": 50
+}
