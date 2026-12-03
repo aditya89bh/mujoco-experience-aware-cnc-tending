@@ -83,3 +83,17 @@ def test_a_low_part_gets_no_deep_grip() -> None:
     low = PartView("billet", (0.07, 0.07, 0.025), (-0.48, -0.18), np.eye(3),
                    (0.07, 0.07, 0.025))
     assert "deep" not in names(low) and "centred" in names(low)
+
+
+def test_carry_levels_are_tied_to_validated_limits() -> None:
+    from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
+    from cnc_tending.recovery.transport import CAREFUL_LIMITS
+
+    levels = {o.name: o.parameters for o in options("carry")}
+    assert set(levels) == {"careful", "validated", "brisk", "fast"}
+    careful, validated = levels["careful"], levels["validated"]
+    assert careful.speed_m_s == CAREFUL_LIMITS.max_tcp_speed_m_s  # type: ignore[union-attr]
+    assert validated.speed_m_s == HELD_LIMITS.max_tcp_speed_m_s  # type: ignore[union-attr]
+    free = MotionLimits()
+    speeds = [p.speed_m_s for p in levels.values()]  # type: ignore[union-attr]
+    assert max(speeds) < 0.30 <= free.max_tcp_speed_m_s

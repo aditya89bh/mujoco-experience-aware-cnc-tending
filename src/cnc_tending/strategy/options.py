@@ -32,7 +32,7 @@ from cnc_tending.strategy.parameters import (
     InsertionParameters,
 )
 
-OPTIONS_VERSION = "options/2"
+OPTIONS_VERSION = "options/3"
 MIN_BELOW_PADS_M = 0.005
 
 GRIP = GripParameters()
@@ -68,12 +68,17 @@ TURNED_90_REASONS = (
 )
 GRIPPER_OPEN_M = 0.08
 OPENING_MARGIN_M = 0.005
-# Carrying limits: the validated setting and two faster settings inside
-# the free-arm envelope (0.5 m/s, 2 m/s^2); a slower careful carry is a
-# recovery action, not an option, since it only costs time when nothing
-# slips.
+# Carrying limits (item 11), each tied to a validated or measured limit:
+# - careful: half the validated limits, the recovery carry after a slip
+#   (``recovery.transport.CAREFUL_LIMITS``);
+# - validated: the Phase 3 held-transfer limits (``HELD_LIMITS``);
+# - brisk, fast: inside the envelope measured in the item 01 probe, where
+#   0.30 m/s with 1.5 m/s^2 made every part slip beyond the 5 mm limit;
+#   both stay well inside the free-arm limits (0.5 m/s, 2 m/s^2).
+CAREFUL = CarryParameters(CARRY.speed_m_s / 2, CARRY.acceleration_m_s2 / 2)
 CARRY_VARIATIONS: tuple[tuple[str, CarryParameters], ...] = (
     ("validated", CARRY),
+    ("careful", CAREFUL),
     ("brisk", CarryParameters(0.20, 0.75)),
     ("fast", CarryParameters(0.25, 1.0)),
 )

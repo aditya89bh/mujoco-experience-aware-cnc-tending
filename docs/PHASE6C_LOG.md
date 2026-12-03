@@ -26,3 +26,5 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 07 | | grip orientations: wrist tilt 20-40 degrees and mirrored closing; 90-degree-turned grasp rejected (jaw gap, pad lean, opening) |
 | 08 | | reproducible physical variations: mass, centre of mass, friction, starting yaw (hidden from controllers) |
 | 09 | | grip comparison runner and matrix declared before execution |
+| **C** | | **Different transportation speeds** |
+| 11 | | carrying speed levels tied to validated limits (careful, validated, brisk, fast) |
