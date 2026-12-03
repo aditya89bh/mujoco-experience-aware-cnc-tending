@@ -18,3 +18,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | **A** | | **Support different ways of performing an action** |
 | 01 | | action-parameter inventory and preliminary speed probe |
 | 02 | | action parameters: grip, carry and insertion records with declared limits |
+| 03 | | option generation: validated nominal plus one-parameter variations, geometry-pruned |
