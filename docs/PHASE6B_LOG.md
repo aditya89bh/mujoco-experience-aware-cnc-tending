@@ -43,3 +43,4 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 14 | `2715323` | relative physical-state representation (representation/2) |
 | 15 | `a712336` | geometry- and symmetry-aware similarity (geometry/2) |
 | 16 | `371e0ee` | normalisation and weight calibration harness; calibration matrices declared |
+| 17 | `2ac5e6e` | threshold and abstention calibration (hard filters unchanged) |

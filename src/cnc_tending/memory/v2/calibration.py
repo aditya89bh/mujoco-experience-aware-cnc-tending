@@ -28,7 +28,7 @@ from __future__ import annotations
 import statistics
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
 from cnc_tending.memory.compatibility import parameters_valid
@@ -297,3 +297,46 @@ def candidates(fitted: Mapping[str, float]) -> list[RetrievalConfig]:
     calibrates them)."""
     return [V1, RetrievalConfig("v2-physical"),
             RetrievalConfig("v2-fitted", scales=dict(fitted))]
+
+
+# --- thresholds and abstention (item 17) -----------------------------------
+# Hard compatibility filters and the safety supervisor are not calibrated;
+# only the soft thresholds that decide when memory may act.
+
+SIMILARITY_GRID = (0.3, 0.4, 0.5, 0.6, 0.7)
+SUPPORT_GRID = (1, 2, 3)
+MARGIN_GRID = (0.05, 0.1, 0.2)
+
+
+def threshold_grid(base: RetrievalConfig) -> list[RetrievalConfig]:
+    return [replace(base, name=f"{base.name}/s{s}/n{n}/m{m}", min_similarity=s,
+                    min_support=n, margin=m)
+            for s in SIMILARITY_GRID for n in SUPPORT_GRID for m in MARGIN_GRID]
+
+
+def conservativeness(config: RetrievalConfig) -> tuple[float, int, float]:
+    return (config.min_similarity, config.min_support, config.margin)
+
+
+def select_thresholds(configs: Sequence[RetrievalConfig],
+                      results: Sequence[Mapping[str, Any]]) -> Mapping[str, Any]:
+    """Among settings that harm no tuning decision and predict better than
+    an uninformed estimate, the one with the largest net decision gain;
+    ties go to the most conservative setting (highest similarity, support
+    and margin). With no net gain anywhere, the most conservative setting
+    is kept: abstention is not reduced for its own sake."""
+    paired = list(zip(configs, results, strict=True))
+    safe = [(c, r) for c, r in paired if r["decision_outcomes"]["harmed"] == 0
+            and (r["brier"] is None or r["brier"] < 0.25)]
+    if not safe:
+        return {"config": None, "reason": "every setting harms a tuning decision"}
+
+    def key(item: tuple[RetrievalConfig, Mapping[str, Any]]) -> tuple[Any, ...]:
+        c, r = item
+        o = r["decision_outcomes"]
+        return (o["helped"] - o["harmed"], conservativeness(c))
+    chosen, result = max(safe, key=key)
+    return {"config": chosen.name, "min_similarity": chosen.min_similarity,
+            "min_support": chosen.min_support, "margin": chosen.margin,
+            "net_gain": result["decision_outcomes"]["helped"],
+            "coverage": result["coverage"], "brier": result["brier"]}

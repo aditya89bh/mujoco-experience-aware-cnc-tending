@@ -108,3 +108,20 @@ def test_calibration_splits_are_disjoint_halves_of_the_partition() -> None:
         seeds[split] = {i.seed for i in load_matrix(path)[1]}
         assert seeds[split] <= set(CALIBRATION_SPLITS[split])
     assert not seeds["tuning"] & seeds["held_out"]
+
+
+def test_threshold_selection_prefers_gain_then_conservative() -> None:
+    from cnc_tending.memory.v2.calibration import select_thresholds, threshold_grid
+
+    grid = threshold_grid(RetrievalConfig("v2"))
+    assert len(grid) == 45 and {c.min_support for c in grid} == {1, 2, 3}
+
+    def result(helped: int, harmed: int) -> dict:  # type: ignore[type-arg]
+        return {"brier": 0.2, "coverage": 0.5, "decision_outcomes": {
+            "helped": helped, "harmed": harmed, "unchanged": 0, "acted": 0}}
+    flat = [result(0, 0) for _ in grid]
+    chosen = select_thresholds(grid, flat)
+    assert (chosen["min_similarity"], chosen["min_support"], chosen["margin"]) == (
+        0.7, 3, 0.2)                     # no gain: most conservative, not least
+    better = [result(1, 0) if c.min_similarity == 0.4 else result(2, 1) for c in grid]
+    assert select_thresholds(grid, better)["min_similarity"] == 0.4
