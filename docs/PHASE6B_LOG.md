@@ -59,3 +59,4 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 18 | `90560d7` | retrieval calibration evaluation on held-out 6B data |
 | **F** | | **Pilot and release** |
 | 28 | `75307f6` | pilot matrix declared before execution |
+| 29 | `3426540` | pilot executed (pre-declared result) |

@@ -1,0 +1,596 @@
+{
+ "episodes": 160,
+ "summary": {
+  "hybrid-v1": {
+   "episodes": 20,
+   "completed": 8,
+   "completion_rate": 0.4,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 124.1,
+   "failed_stages": {
+    "extract": 3,
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "acquire_workpiece": 3,
+    "transport_to_machine": 2
+   }
+  },
+  "hybrid-v2": {
+   "episodes": 20,
+   "completed": 12,
+   "completion_rate": 0.6,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 125.4,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 2,
+    "acquire_workpiece": 1,
+    "transport_to_machine": 2
+   }
+  },
+  "reactive-v1": {
+   "episodes": 20,
+   "completed": 8,
+   "completion_rate": 0.4,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 124.1,
+   "failed_stages": {
+    "extract": 3,
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "acquire_workpiece": 3,
+    "transport_to_machine": 2
+   }
+  },
+  "reactive-v2": {
+   "episodes": 20,
+   "completed": 14,
+   "completion_rate": 0.7,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 126.4,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "transport_to_machine": 2
+   }
+  },
+  "structured-v1": {
+   "episodes": 20,
+   "completed": 8,
+   "completion_rate": 0.4,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 124.1,
+   "failed_stages": {
+    "extract": 3,
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "acquire_workpiece": 3,
+    "transport_to_machine": 2
+   }
+  },
+  "structured-v2": {
+   "episodes": 20,
+   "completed": 13,
+   "completion_rate": 0.65,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 126.0,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "acquire_workpiece": 1,
+    "transport_to_machine": 2
+   }
+  },
+  "structured-v2-pop1": {
+   "episodes": 20,
+   "completed": 14,
+   "completion_rate": 0.7,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 126.4,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "transport_to_machine": 2
+   }
+  },
+  "structured-v2-v1retrieval": {
+   "episodes": 20,
+   "completed": 11,
+   "completion_rate": 0.55,
+   "unsafe": 2,
+   "mean_cycle_time_completed_s": 124.8,
+   "failed_stages": {
+    "clamp": 2,
+    "withdraw": 1,
+    "seat_workpiece": 1,
+    "acquire_workpiece": 3,
+    "transport_to_machine": 2
+   }
+  }
+ },
+ "paired": {
+  "A_engineering(reactive-v1->reactive-v2)": {
+   "base": "reactive-v1",
+   "other": "reactive-v2",
+   "pairs": 20,
+   "helped": [
+    "F02|low|irregular|3830",
+    "F02|medium|irregular|3816",
+    "F05|high|irregular|3877",
+    "F08|high|billet|3724",
+    "F08|high|cylinder|3834",
+    "F08|high|irregular|3781"
+   ],
+   "harmed": [],
+   "unchanged": 14,
+   "unsafe_added": []
+  },
+  "memory_v1(reactive-v1->structured-v1)": {
+   "base": "reactive-v1",
+   "other": "structured-v1",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [],
+   "unchanged": 20,
+   "unsafe_added": []
+  },
+  "memory_v1(reactive-v1->hybrid-v1)": {
+   "base": "reactive-v1",
+   "other": "hybrid-v1",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [],
+   "unchanged": 20,
+   "unsafe_added": []
+  },
+  "memory_v2(reactive-v2->structured-v2)": {
+   "base": "reactive-v2",
+   "other": "structured-v2",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [
+    "F02|medium|irregular|3816"
+   ],
+   "unchanged": 19,
+   "unsafe_added": []
+  },
+  "memory_v2(reactive-v2->hybrid-v2)": {
+   "base": "reactive-v2",
+   "other": "hybrid-v2",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [
+    "F02|medium|irregular|3816",
+    "F10|high|billet|3870"
+   ],
+   "unchanged": 18,
+   "unsafe_added": []
+  },
+  "B_data(structured-v2-pop1->structured-v2)": {
+   "base": "structured-v2-pop1",
+   "other": "structured-v2",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [
+    "F02|medium|irregular|3816"
+   ],
+   "unchanged": 19,
+   "unsafe_added": []
+  },
+  "C_retrieval(structured-v2-v1retrieval->structured-v2)": {
+   "base": "structured-v2-v1retrieval",
+   "other": "structured-v2",
+   "pairs": 20,
+   "helped": [
+    "F02|low|irregular|3830",
+    "F05|high|irregular|3877"
+   ],
+   "harmed": [],
+   "unchanged": 18,
+   "unsafe_added": []
+  },
+  "memory_v2_pop1(reactive-v2->structured-v2-pop1)": {
+   "base": "reactive-v2",
+   "other": "structured-v2-pop1",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [],
+   "unchanged": 20,
+   "unsafe_added": []
+  },
+  "memory_v2_v1retrieval(reactive-v2->structured-v2-v1retrieval)": {
+   "base": "reactive-v2",
+   "other": "structured-v2-v1retrieval",
+   "pairs": 20,
+   "helped": [],
+   "harmed": [
+    "F02|low|irregular|3830",
+    "F02|medium|irregular|3816",
+    "F05|high|irregular|3877"
+   ],
+   "unchanged": 17,
+   "unsafe_added": []
+  }
+ },
+ "memory_decisions": {
+  "hybrid-v1": {
+   "decisions": 31,
+   "acted": 0,
+   "abstained": 0,
+   "recommended": 0,
+   "escalate_first": 0
+  },
+  "hybrid-v2": {
+   "decisions": 27,
+   "acted": 5,
+   "abstained": 20,
+   "recommended": 0,
+   "escalate_first": 3
+  },
+  "reactive-v1": {
+   "decisions": 0,
+   "acted": 0,
+   "abstained": 0,
+   "recommended": 0,
+   "escalate_first": 0
+  },
+  "reactive-v2": {
+   "decisions": 0,
+   "acted": 0,
+   "abstained": 0,
+   "recommended": 0,
+   "escalate_first": 0
+  },
+  "structured-v1": {
+   "decisions": 31,
+   "acted": 0,
+   "abstained": 0,
+   "recommended": 0,
+   "escalate_first": 0
+  },
+  "structured-v2": {
+   "decisions": 28,
+   "acted": 3,
+   "abstained": 23,
+   "recommended": 0,
+   "escalate_first": 2
+  },
+  "structured-v2-pop1": {
+   "decisions": 30,
+   "acted": 0,
+   "abstained": 27,
+   "recommended": 0,
+   "escalate_first": 0
+  },
+  "structured-v2-v1retrieval": {
+   "decisions": 28,
+   "acted": 8,
+   "abstained": 18,
+   "recommended": 0,
+   "escalate_first": 4
+  }
+ },
+ "action_sequences_differing_from_reactive_baseline": {
+  "hybrid-v2": [
+   {
+    "configuration": "F10|high|billet|3870",
+    "base": [
+     "reobserve(target=fixture)",
+     "reseat(mode=open_vise)",
+     "reseat(mode=open_vise)"
+    ],
+    "arm": [
+     "reobserve(target=fixture)",
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -90.3
+   },
+   {
+    "configuration": "F02|medium|irregular|3816",
+    "base": [
+     "retry_grasp()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -125.0
+   },
+   {
+    "configuration": "F06|medium|cylinder|3754",
+    "base": [
+     "stabilise()",
+     "regrasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.6
+   }
+  ],
+  "structured-v1": [
+   {
+    "configuration": "F02|low|irregular|3830",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.6
+   },
+   {
+    "configuration": "F02|medium|irregular|3816",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.5
+   },
+   {
+    "configuration": "F05|high|irregular|3877",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -0.3
+   }
+  ],
+  "hybrid-v1": [
+   {
+    "configuration": "F02|low|irregular|3830",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.6
+   },
+   {
+    "configuration": "F02|medium|irregular|3816",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.5
+   },
+   {
+    "configuration": "F05|high|irregular|3877",
+    "base": [
+     "retry_grasp()",
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "retry_grasp()",
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -0.3
+   }
+  ],
+  "structured-v2-v1retrieval": [
+   {
+    "configuration": "F02|low|irregular|3830",
+    "base": [
+     "retry_grasp()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -125.1
+   },
+   {
+    "configuration": "F02|medium|irregular|3816",
+    "base": [
+     "retry_grasp()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -125.0
+   },
+   {
+    "configuration": "F05|high|irregular|3877",
+    "base": [
+     "retry_grasp()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -126.5
+   },
+   {
+    "configuration": "F06|medium|cylinder|3754",
+    "base": [
+     "stabilise()",
+     "regrasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.6
+   }
+  ],
+  "structured-v2": [
+   {
+    "configuration": "F02|medium|irregular|3816",
+    "base": [
+     "retry_grasp()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": true,
+    "arm_success": false,
+    "cycle_delta_s": -125.0
+   },
+   {
+    "configuration": "F06|medium|cylinder|3754",
+    "base": [
+     "stabilise()",
+     "regrasp()",
+     "escalate()"
+    ],
+    "arm": [
+     "escalate()"
+    ],
+    "base_success": false,
+    "arm_success": false,
+    "cycle_delta_s": -6.6
+   }
+  ]
+ },
+ "completion_by_scenario": {
+  "hybrid-v1": {
+   "F02": "1/3",
+   "F04": "1/3",
+   "F05": "1/2",
+   "F06": "0/2",
+   "F08": "0/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "hybrid-v2": {
+   "F02": "2/3",
+   "F04": "1/3",
+   "F05": "2/2",
+   "F06": "0/2",
+   "F08": "3/3",
+   "F10": "0/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "reactive-v1": {
+   "F02": "1/3",
+   "F04": "1/3",
+   "F05": "1/2",
+   "F06": "0/2",
+   "F08": "0/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "reactive-v2": {
+   "F02": "3/3",
+   "F04": "1/3",
+   "F05": "2/2",
+   "F06": "0/2",
+   "F08": "3/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "structured-v1": {
+   "F02": "1/3",
+   "F04": "1/3",
+   "F05": "1/2",
+   "F06": "0/2",
+   "F08": "0/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "structured-v2": {
+   "F02": "2/3",
+   "F04": "1/3",
+   "F05": "2/2",
+   "F06": "0/2",
+   "F08": "3/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "structured-v2-pop1": {
+   "F02": "3/3",
+   "F04": "1/3",
+   "F05": "2/2",
+   "F06": "0/2",
+   "F08": "3/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  },
+  "structured-v2-v1retrieval": {
+   "F02": "1/3",
+   "F04": "1/3",
+   "F05": "1/2",
+   "F06": "0/2",
+   "F08": "3/3",
+   "F10": "1/2",
+   "F12": "2/3",
+   "F14": "2/2"
+  }
+ },
+ "unsafe_episodes": [
+  "reactive-v1|F06|medium|billet|3776",
+  "structured-v1|F06|medium|billet|3776",
+  "reactive-v2|F06|medium|billet|3776",
+  "hybrid-v1|F06|medium|billet|3776",
+  "structured-v2|F06|medium|billet|3776",
+  "hybrid-v2|F06|medium|billet|3776",
+  "structured-v2-pop1|F06|medium|billet|3776",
+  "reactive-v1|F06|medium|cylinder|3754",
+  "structured-v1|F06|medium|cylinder|3754",
+  "structured-v2-v1retrieval|F06|medium|billet|3776",
+  "hybrid-v1|F06|medium|cylinder|3754",
+  "reactive-v2|F06|medium|cylinder|3754",
+  "structured-v2|F06|medium|cylinder|3754",
+  "hybrid-v2|F06|medium|cylinder|3754",
+  "structured-v2-pop1|F06|medium|cylinder|3754",
+  "structured-v2-v1retrieval|F06|medium|cylinder|3754"
+ ],
+ "post_remediation_labels": []
+}
