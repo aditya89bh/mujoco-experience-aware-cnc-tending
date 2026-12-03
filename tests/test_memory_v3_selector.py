@@ -74,3 +74,18 @@ def test_faster_option_only_at_no_loss_of_success() -> None:
                                     success=i < 3) for i in range(4)]
     assert pick(MemorySelector(risky, "structured")) == "brisk"
     assert option("carry", "fast").parameters.speed_m_s == 0.25
+
+
+def test_time_rule_is_not_blocked_by_failures_no_carry_affects() -> None:
+    # Half the episodes fail later in the cycle for both options alike.
+    store = [experience("carry", "brisk", time_s=104.0, completed=i % 2 == 0)
+             for i in range(6)]
+    store += [experience("carry", "fast", time_s=95.0, completed=i % 2 == 0)
+              for i in range(6)]
+    s = MemorySelector(store, "structured")
+    assert pick(s) == "fast" and "faster" in s.explanations[-1]["reason"]
+    # ...but not when the faster option's own step fails more often.
+    worse = store[:6] + [experience("carry", "fast", time_s=95.0,
+                                    success=i % 3 != 0, completed=i % 2 == 0)
+                         for i in range(6)]
+    assert pick(MemorySelector(worse, "structured")) == "brisk"

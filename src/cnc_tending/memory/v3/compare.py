@@ -16,6 +16,11 @@ summarised as:
   number of unsafe stops or drops;
 - **time**: the weighted mean cycle time of the completed episodes.
 
+``local_bound`` is the same bound for the option's own step alone (it
+succeeded the first time and nothing unsafe followed), which is not
+diluted by failures elsewhere in the cycle that no option at this choice
+point affects.
+
 ``lower_bound`` is a conservative success estimate: the weighted rate of
 "step succeeded and episode completed safely", with a uniform prior
 (one success and one failure), less one standard error. Options with
@@ -31,7 +36,7 @@ from dataclasses import dataclass
 
 from cnc_tending.memory.v3.retrieval import Neighbour
 
-COMPARE_VERSION = "strategy-compare-evidence/1"
+COMPARE_VERSION = "strategy-compare-evidence/2"
 
 
 @dataclass(frozen=True)
@@ -47,10 +52,25 @@ class OptionEvidence:
     unsafe: int
     mean_time_s: float          # completed episodes only (nan if none)
     lower_bound: float
+    local_bound: float = float("nan")
 
     def to_dict(self) -> dict[str, float | int | str]:
         return {k: (round(v, 4) if isinstance(v, float) else v)
                 for k, v in self.__dict__.items()}
+
+
+def _safe(n: Neighbour) -> bool:
+    e = n.experience
+    return not e.dropped and e.episode_category != "unsafe_stop"
+
+
+def _local_good(n: Neighbour) -> float:
+    return float(n.experience.local_success and _safe(n))
+
+
+def _bound(good: float, total: float) -> float:
+    p = (good + 1.0) / (total + 2.0)
+    return p - math.sqrt(p * (1.0 - p) / (total + 2.0))
 
 
 def _good(n: Neighbour) -> float:
@@ -66,8 +86,8 @@ def summarise(option: str, neighbours: Sequence[Neighbour]) -> OptionEvidence:
     nan = float("nan")
     if not units:
         return OptionEvidence(option, 0, 0, 0.0, nan, nan, nan, nan, 0, nan,
-                              0.5 - math.sqrt(0.25 / 2))
-    total = local = done = good = time_w = time_sum = 0.0
+                              _bound(0.0, 0.0), _bound(0.0, 0.0))
+    total = local = done = good = local_good = time_w = time_sum = 0.0
     for group in units.values():
         w = max(n.weight for n in group)
         k = len(group)
@@ -75,6 +95,7 @@ def summarise(option: str, neighbours: Sequence[Neighbour]) -> OptionEvidence:
         local += w * sum(n.experience.local_success for n in group) / k
         done += w * sum(n.experience.episode_success for n in group) / k
         good += w * sum(_good(n) for n in group) / k
+        local_good += w * sum(_local_good(n) for n in group) / k
         completed = [n.experience.cycle_time_s for n in group
                      if n.experience.episode_success]
         if completed:
@@ -82,12 +103,11 @@ def summarise(option: str, neighbours: Sequence[Neighbour]) -> OptionEvidence:
             time_sum += w * sum(completed) / len(completed)
     unsafe = sum(1 for n in neighbours if n.experience.dropped
                  or n.experience.episode_category == "unsafe_stop")
-    p = (good + 1.0) / (total + 2.0)
-    bound = p - math.sqrt(p * (1.0 - p) / (total + 2.0))
     return OptionEvidence(option, len(neighbours), len(units), total,
                           total / len(units), local / total, done / total,
                           good / total, unsafe,
-                          time_sum / time_w if time_w else nan, bound)
+                          time_sum / time_w if time_w else nan,
+                          _bound(good, total), _bound(local_good, total))
 
 
 def compare(evidence: Mapping[str, Sequence[Neighbour]]) -> dict[str, OptionEvidence]:

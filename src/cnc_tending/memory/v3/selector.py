@@ -14,9 +14,18 @@ another option is better:
   needs evidence from at least ``MIN_CONFIGURATIONS`` independent
   configurations.
 - **Faster at no loss.** Both options have evidence from at least
-  ``MIN_CONFIGURATIONS`` configurations. The other option succeeded at
-  least as often, its lower bound is at least ``MIN_BOUND_FOR_TIME``, and
-  its completed episodes were at least ``TIME_MARGIN_S`` faster.
+  ``MIN_CONFIGURATIONS`` configurations. The other option's episodes
+  completed at least as often and its own step succeeded at least as
+  often, with no unsafe outcome recorded. Its step's lower bound
+  (``local_bound``) is at least ``MIN_BOUND_FOR_TIME``, and its completed
+  episodes were at least ``TIME_MARGIN_S`` faster.
+
+  Revision 2 (before any pilot, on development data). Version 1 required
+  the whole-episode bound to reach ``MIN_BOUND_FOR_TIME``. About half the
+  development episodes fail for reasons no option at the choice point
+  affects (heavy billets not settling at the output, varied cylinders off
+  the seat), so that bound stayed below 0.6 for every option, and the
+  rule could never act (carry-compare-1).
 
 Otherwise the fallback's pick stands. Memory therefore changes a decision
 only on recorded evidence, and with no evidence the selector behaves
@@ -53,7 +62,7 @@ from cnc_tending.strategy.cell import Selector, StrategyCell, versions
 from cnc_tending.strategy.conventional import AdaptiveConventionalSelector
 from cnc_tending.strategy.parameters import ActionOption
 
-SELECTOR_VERSION = "memory-selector-v3/1"
+SELECTOR_VERSION = "memory-selector-v3/2"
 MIN_CONFIGURATIONS = 3
 MIN_CONFIGURATIONS_FALLBACK = 2
 RELIABILITY_MARGIN = 0.10
@@ -135,7 +144,9 @@ class MemorySelector:
                                      f"{fallback} success {f.success:.2f}")
         if f.configurations >= MIN_CONFIGURATIONS and f.mean_time_s == f.mean_time_s:
             faster = [e for e in candidates
-                      if e.success >= f.success and e.lower_bound >= MIN_BOUND_FOR_TIME
+                      if e.completion >= f.completion
+                      and e.local_success >= f.local_success and e.unsafe == 0
+                      and e.local_bound >= MIN_BOUND_FOR_TIME
                       and e.mean_time_s == e.mean_time_s
                       and e.mean_time_s < f.mean_time_s - TIME_MARGIN_S]
             if faster:
