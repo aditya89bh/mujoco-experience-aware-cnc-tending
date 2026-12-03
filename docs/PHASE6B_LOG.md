@@ -34,4 +34,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 06 | `b7af9c5` | alternative-action exploration interface |
 | 07 | `e327bea` | reproducible exploration scheduling and Phase 6B partitions |
 | 08 | `86644e4` | paired alternative-action experiment design (re-simulated branches, equivalence checks) |
-| 09 | | safe action-parameter exploration (shared 7.5 cm re-entry height; other parameters need new primitives, documented) |
+| 09 | `bfe36bd` | safe action-parameter exploration (shared 7.5 cm re-entry height; other parameters need new primitives, documented) |
+| 10 | | experience collection budgets and coverage-driven stopping |
