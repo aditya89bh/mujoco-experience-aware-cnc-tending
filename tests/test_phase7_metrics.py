@@ -127,3 +127,19 @@ def test_grip() -> None:
     assert found["carry_slip_m"] == 0.0014 and found["slip_noted"]
     assert found["loss_of_grasp"]
     assert m.grip_metrics(record())["carry_slip_m"] is None
+
+
+def test_transport() -> None:
+    carry = {"choice": "carry", "chosen": {"name": "brisk", "parameters": {
+        "speed_m_s": 0.2, "acceleration_m_s2": 0.75}}}
+    r = record(decisions=[{"choice": "grip", "chosen": {"name": "centred"}}, carry],
+               local={"carry": {"success": True}},
+               stages=[stage("transport_to_machine", True, 10, 25),
+                       stage("align_with_fixture", True, 25, 29),
+                       stage("align_with_fixture", True, 40, 44)])
+    found = m.transport_metrics(r)
+    assert found["carry_option"] == "brisk" and found["carry_speed_m_s"] == 0.2
+    assert found["transport_duration_s"] == 19.0 and found["carry_first_attempt"]
+    fixed = m.transport_metrics(record(controller="fixed"))
+    assert fixed["carry_option"] == "nominal (fixed cycle)"
+    assert fixed["transport_duration_s"] is None

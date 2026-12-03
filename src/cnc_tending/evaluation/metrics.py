@@ -234,3 +234,36 @@ def grip_metrics(r: Record) -> dict[str, Any]:
             "carry_slip_m": slip,
             "slip_noted": slip is not None and slip > SLIP_NOTED_M,
             "loss_of_grasp": lost or bool(r.get("dropped"))}
+
+
+# --- item 31: transportation --------------------------------------------------
+
+TRANSPORT_STAGES = ("transport_to_machine", "align_with_fixture")
+
+
+def _decision(r: Record, choice: str) -> Mapping[str, Any] | None:
+    found: list[Mapping[str, Any]] = [d for d in r.get("decisions", [])
+                                      if d.get("choice") == choice]
+    return found[0] if found else None
+
+
+def transport_metrics(r: Record) -> dict[str, Any]:
+    """The carry to the machine. ``fixed`` makes no decision: it carries at
+    the original nominal speed, reported as ``nominal (fixed cycle)``."""
+    d = _decision(r, "carry")
+    params = (d or {}).get("chosen", {}).get("parameters", {})
+    first: dict[str, Mapping[str, Any]] = {}
+    for s in _stage_records(r, TRANSPORT_STAGES):
+        first.setdefault(s["stage"], s)
+    duration = sum((float(s["end_s"]) - float(s["start_s"]) for s in first.values()),
+                   0.0)
+    return {"carry_option": str((d or {}).get("chosen", {}).get("name",
+                                "nominal (fixed cycle)" if not r.get(
+                                    "decisions") else "not reached")),
+            "carry_speed_m_s": _number(params.get("speed_m_s")),
+            "carry_acceleration_m_s2": _number(params.get("acceleration_m_s2")),
+            "carry_first_attempt": bool(r.get("local", {}).get("carry", {})
+                                        .get("success")),
+            "transport_duration_s": duration if first else None,
+            "max_in_hand_motion_m": _number(r.get("max_in_hand_motion_m")),
+            "dropped": bool(r.get("dropped"))}
