@@ -20,6 +20,12 @@ Each feature is divided by a fixed scale (about the measurement resolution
 that matters for that feature), and the weight is ``exp(-d^2 / 2)``. An
 experience farther than ``MAX_DISTANCE`` (weight below about 0.05) is not
 evidence.
+
+Outdated experience (item 27) is never evidence. Every experience carries
+the versions of the cell, options, parameters and validation that executed
+it. One recorded under any other version than the running one is set
+aside and counted (``split_current``), because the same parameters may
+have meant a different motion then. This is the Phase 6B lesson.
 """
 
 from __future__ import annotations
@@ -32,7 +38,8 @@ from typing import Any
 from cnc_tending.memory.v3.experience import StrategyExperience
 from cnc_tending.strategy.parameters import ActionOption
 
-RETRIEVAL_VERSION = "strategy-retrieval/1"
+RETRIEVAL_VERSION = "strategy-retrieval/2"
+VERSION_KEYS = ("cell", "options", "parameters", "validation")
 MAX_DISTANCE = 2.45
 
 COMMON_SCALES: dict[str, float] = {
@@ -51,6 +58,21 @@ def scales(choice: str) -> dict[str, float]:
     if choice == "grip":
         return dict(COMMON_SCALES)
     return {**COMMON_SCALES, **HELD_SCALES}
+
+
+def is_current(e: StrategyExperience, current: dict[str, str]) -> bool:
+    return all(e.versions.get(k) == current.get(k) for k in VERSION_KEYS)
+
+
+def split_current(experiences: Iterable[StrategyExperience],
+                  current: dict[str, str]
+                  ) -> tuple[list[StrategyExperience], list[StrategyExperience]]:
+    """(usable, outdated) for the running implementation ``current``."""
+    usable: list[StrategyExperience] = []
+    outdated: list[StrategyExperience] = []
+    for e in experiences:
+        (usable if is_current(e, current) else outdated).append(e)
+    return usable, outdated
 
 
 def parameter_key(option: ActionOption) -> tuple[tuple[str, float], ...]:
