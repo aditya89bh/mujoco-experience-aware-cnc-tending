@@ -33,7 +33,12 @@ from cnc_tending.recovery.controller import controller
 from cnc_tending.recovery.stopping import terminal_verdict
 from cnc_tending.strategy.cell import StrategyCell
 from cnc_tending.strategy.parameters import ActionOption
-from cnc_tending.strategy.variations import PhysicalVariation, sample, varied_cell
+from cnc_tending.strategy.variations import (
+    PhysicalVariation,
+    sample,
+    varied_cell,
+    with_fixture,
+)
 from cnc_tending.tending.cycle import run_cycle
 
 COMPARISON_VERSION = "strategy-compare/2"
@@ -96,6 +101,8 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
                 require(seed, partition)
                 variation = sample(seed, dims) if target.get("vary", True) \
                     else PhysicalVariation.none()
+                if target.get("vary_fixture", False):
+                    variation = with_fixture(variation, seed)
                 for option in target["options"]:
                     items.append(Item(matrix["run"], target["choice"], option, part,
                                       seed, variation))

@@ -76,3 +76,20 @@ def test_a_turned_start_does_not_turn_the_designed_orientation() -> None:
     turn = math.degrees(math.atan2(measured[1, 0], measured[0, 0]))
     assert math.isclose(turn, 6.0, abs_tol=0.3)
     assert math.isclose(cell.part_view().yaw_offset_deg, turn, abs_tol=1e-6)
+
+
+def test_fixture_variation_moves_the_vise_and_leaves_the_part_sample() -> None:
+    from cnc_tending.strategy.variations import varied_cell, with_fixture
+
+    base = sample(6001, (0.07, 0.07, 0.07))
+    varied = with_fixture(base, 6001)
+    assert varied == with_fixture(base, 6001)                 # reproducible
+    assert (varied.mass_kg, varied.friction, varied.yaw_deg) == (
+        base.mass_kg, base.friction, base.yaw_deg)
+    assert max(abs(v) for v in varied.fixture_offset_m) <= 0.01
+    nominal = varied_cell("billet", 6001, PhysicalVariation.none())
+    moved = varied_cell("billet", 6001,
+                        PhysicalVariation(fixture_offset_m=(0.01, -0.008)))
+    shift = moved.part_target(clamped=False) - nominal.part_target(clamped=False)
+    assert np.allclose(shift, (0.01, -0.008, 0.0))
+    assert PhysicalVariation.from_dict(varied.to_dict()) == varied

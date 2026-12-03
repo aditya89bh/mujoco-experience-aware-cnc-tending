@@ -1,0 +1,14 @@
+{
+  "run": "insertion-compare-1",
+  "description": "Phase 6C item 19: every insertion option (approach direction, descent angle, waypoints, descent speed) on the same configurations: part, development seed, the part variation sampled from the seed, and a fixture variation (vise placed up to 10 mm off in x and y, measurable; jaw friction 0.5-1.0, hidden). Grip and carry nominal, fault-free, reactive-v2 recovery. Seeds follow the grip and carry matrices (offset 24). Fixture orientation, jaw geometry, clearance and obstructions are not varied. Declared before execution.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 24,
+  "targets": [
+    {"choice": "insertion", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "vary_fixture": true,
+     "options": ["nominal", "high-entry", "low-entry", "near-door", "from-left",
+                 "from-right", "angled-10", "angled-20", "low-align", "staged",
+                 "slow-descent"]}
+  ]
+}

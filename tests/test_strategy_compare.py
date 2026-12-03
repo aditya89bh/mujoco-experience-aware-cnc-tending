@@ -59,3 +59,15 @@ def test_post_fix_grip_run_reuses_the_pre_fix_configurations() -> None:
     assert {i.variation for i in before} == {i.variation for i in after}
     assert {i.option for i in after} - {i.option for i in before} == {"yaw-aligned"}
     assert not {i.key for i in before} & {i.key for i in after}
+
+
+def test_declared_insertion_matrix_varies_the_fixture_on_fresh_seeds() -> None:
+    _, insertion = load_matrix(Path("experiments/strategy_insertion_6c.json"))
+    earlier = set()
+    for name in ("strategy_grip_6c", "strategy_carry_6c"):
+        earlier |= {i.seed for i in load_matrix(Path(f"experiments/{name}.json"))[1]}
+    seeds = {i.seed for i in insertion}
+    assert seeds <= set(PARTITIONS_6C["6c-development"]) and not seeds & earlier
+    assert len(insertion) == 12 * 11
+    assert all(any(i.variation.fixture_offset_m) and i.variation.jaw_friction
+               for i in insertion)

@@ -37,7 +37,7 @@ from cnc_tending.environment.io import load_config
 from cnc_tending.environment.reset import reset
 from cnc_tending.strategy.cell import Selector, StrategyCell, new_strategy_cell
 
-VARIATIONS_VERSION = "variations/1"
+VARIATIONS_VERSION = "variations/2"
 PART_BODY = "raw_workpiece"
 MASS_KG = (0.2, 1.2)
 FRICTION = (0.3, 1.0)
@@ -45,6 +45,9 @@ COM_FRACTION_XY = 0.4
 COM_FRACTION_Z = 0.2
 YAW_DEG = 8.0
 SALT = 6_0003
+FIXTURE_OFFSET_M = 0.01       # vise placed up to 10 mm off in x and y
+JAW_FRICTION = (0.5, 1.0)
+FIXTURE_SALT = 6_0019
 
 
 @dataclass(frozen=True)
@@ -53,6 +56,11 @@ class PhysicalVariation:
     friction: float | None = None
     com_offset_m: tuple[float, float, float] = (0.0, 0.0, 0.0)
     yaw_deg: float = 0.0
+    # Fixture (insertion experiments, item 19): the vise's placement on the
+    # table and its jaw friction. The placement is measurable (the cell
+    # plans to the vise where it is); the jaw friction is hidden.
+    fixture_offset_m: tuple[float, float] = (0.0, 0.0)
+    jaw_friction: float | None = None
 
     @classmethod
     def none(cls) -> PhysicalVariation:
@@ -65,6 +73,7 @@ class PhysicalVariation:
     def from_dict(cls, data: dict[str, Any]) -> PhysicalVariation:
         values = dict(data)
         values["com_offset_m"] = tuple(values.get("com_offset_m", (0.0, 0.0, 0.0)))
+        values["fixture_offset_m"] = tuple(values.get("fixture_offset_m", (0.0, 0.0)))
         return cls(**values)
 
 
@@ -79,6 +88,16 @@ def sample(seed: int, dims_m: tuple[float, float, float]) -> PhysicalVariation:
                              round(float(rng.uniform(*FRICTION)), 4),
                              tuple(round(float(v), 5) for v in com),  # type: ignore[arg-type]
                              round(float(rng.uniform(-YAW_DEG, YAW_DEG)), 3))
+
+
+def with_fixture(variation: PhysicalVariation, seed: int) -> PhysicalVariation:
+    """``variation`` plus a fixture variation drawn from its own stream of
+    the seed, so the part's sampled properties do not change."""
+    rng = np.random.default_rng([FIXTURE_SALT, seed])
+    offset = tuple(round(float(v), 5) for v in rng.uniform(
+        -FIXTURE_OFFSET_M, FIXTURE_OFFSET_M, 2))
+    return replace(variation, fixture_offset_m=offset,  # type: ignore[arg-type]
+                   jaw_friction=round(float(rng.uniform(*JAW_FRICTION)), 4))
 
 
 def _yawed(quaternion: tuple[float, float, float, float],
@@ -100,7 +119,14 @@ def configure(config: WorkcellConfig, variation: PhysicalVariation) -> WorkcellC
     if variation.yaw_deg:
         workpiece = replace(workpiece, initial_quaternion=_yawed(
             workpiece.initial_quaternion, variation.yaw_deg))
-    return replace(config, workpiece=workpiece)
+    fixture = config.fixture
+    if any(variation.fixture_offset_m):
+        fixture = replace(fixture, offset_m=tuple(  # type: ignore[arg-type]
+            a + b for a, b in zip(fixture.offset_m, variation.fixture_offset_m,
+                                  strict=True)))
+    if variation.jaw_friction is not None:
+        fixture = replace(fixture, jaw_friction=variation.jaw_friction)
+    return replace(config, workpiece=workpiece, fixture=fixture)
 
 
 def check(config: WorkcellConfig, variation: PhysicalVariation) -> None:
