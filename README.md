@@ -3,7 +3,7 @@
 Research foundation for Franka Panda CNC tending with persistent experience memory.
 The current executable is a **simulated Franka Panda CNC tending cell** with
 failure injection, a reactive recovery controller and two experience-memory
-recovery controllers. It is not yet evidence of memory-driven improvement. The cell contains the Menagerie Panda arm
+recovery controllers, evaluated in Phase 7. The cell contains the Menagerie Panda arm
 and parallel gripper, a table, input and output trays, a CNC enclosure, sliding
 door, vise with moving jaw, and one configurable free workpiece.
 
@@ -13,9 +13,10 @@ door, vise with moving jaw, and one configurable free workpiece.
 and adaptation in robotic CNC machine tending under variable manufacturing
 conditions? The planned comparison holds motion primitives and safety checks
 constant across fixed, reactive, structured-memory, and hybrid-memory
-controllers. All four controllers are built; the fixed and reactive ones are
-benchmarked, and the memory controllers have passed engineering validation. No
-conclusion about memory is available yet: the definitive comparison is Phase 7.
+controllers. Phase 7 answered it for this simulated cell: recovery is a
+large benefit, and memory improves on its own fallback, but against tuned
+conventional control memory gave **no clearly measurable advantage**
+([Phase 7 results](docs/PHASE7_RESULTS.md)).
 
 The long-term workflow is to identify and grasp stock, transport and seat it in
 the fixture, clamp and verify it, simulate a machining cycle, unload the part,
@@ -114,8 +115,11 @@ package. An adapter and its integration tests are planned for Phase 6.
    - 6C. Memory for choosing how to grip, carry and insert, tested
      against conventional and tuned engineering baselines (complete; see
      the [Phase 6C log](docs/PHASE6C_LOG.md)).
-7. Four-controller paired evaluation (next).
-8. Generalization studies and memory ablations.
+7. Five-controller paired evaluation (complete; see the
+   [Phase 7 results](docs/PHASE7_RESULTS.md), [tables](docs/PHASE7_TABLES.md)
+   and [log](docs/PHASE7_LOG.md)).
+8. Generalization studies and memory ablations (next; see the
+   [Phase 8 readiness assessment](docs/PHASE8_READINESS.md)).
 9. Research release.
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
@@ -300,8 +304,34 @@ cell for every controller. Results are versioned separately (`strategy`,
 Every Phase 6C run and analysis can be reproduced with `cnc-phase6c`
 (see the [Phase 6C log](docs/PHASE6C_LOG.md#reproduction)).
 
-The repository does **not** yet supply the definitive four-controller
-comparison (Phase 7).
+Phase 7 compared five frozen controllers on 300 fresh configurations
+(156 of normal variation, 144 of injected failures; 1,500 episodes),
+under a protocol fixed before any result was read
+([protocol](docs/PHASE7_PROTOCOL.md)). The controllers were `fixed`,
+`tuned-v3`, `memory-disabled-v3`, `memory-structured-v3` and
+`memory-hybrid-v3`, and the store was read-only.
+
+- **Recovery:** every recovery-enabled controller completed 59-62 % of
+  configurations against 27 % for `fixed`, with 27-29 % less time per
+  completed part and no extra unsafe outcome.
+- **Memory against its fallback:** `memory-hybrid-v3` was better than
+  `memory-disabled-v3` on 87 configurations and worse on 4, almost
+  entirely by choosing staged insertion. Hybrid retrieval beat structured
+  retrieval (42 better, 2 worse).
+- **Memory against tuned control (primary):** better on 9, the same on
+  271 and worse on 20 (sign test p = 0.061). Completion and time were
+  practically equivalent, and recovery attempts were a detectable but
+  small loss (262 against 235). Safety was unchanged (7 against 7 unsafe
+  episodes, every one a drop caused by the injected failure). By the
+  protocol's rule, memory is not justified over the tuned controller,
+  whose single fixed rule (always insert in stages) achieves what memory
+  learned.
+
+These results hold for one deterministic simulated cell with exact-state
+observation; see the [limitations](docs/PHASE7_RESULTS.md#5-limitations).
+Every Phase 7 run and analysis can be reproduced with `cnc-phase7` (see
+[reproduction](docs/PHASE7_REPRODUCE.md)); the raw records are committed
+with checksums.
 
 ## License
 

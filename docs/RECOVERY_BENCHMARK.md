@@ -187,3 +187,10 @@ benchmark. Run 2 is the measurement of the frozen baseline (see
 development evidence. Both are kept. The fresh-seed results of Run 2
 are no longer strictly held out for the F02-billet case, because Run 1
 had already shown that case failing.
+
+**Phase 7.** The final evaluation reused the 16 scenarios at three
+severities on fresh evaluation seeds (Group B, 144 configurations), with
+`reactive-v2` recovery under four controllers and `fixed` without it.
+Every recovery-enabled controller completed 87-88 of 144 against 64 for
+`fixed`. See the [Phase 7 results](PHASE7_RESULTS.md) and
+[tables](PHASE7_TABLES.md).

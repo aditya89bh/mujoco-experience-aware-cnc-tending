@@ -214,7 +214,7 @@ and `tests/test_memory_adversarial.py`:
 | retired | 100-399 | Phases 3-5 benchmarks; never used for memory |
 | population | 1000-1999 | building memory stores |
 | validation | 2000-2999 | Phase 6 memory experiments |
-| evaluation | 5000-5999 | reserved for Phase 7 |
+| evaluation | 5000-5999 | Phase 7 evaluation only (read-only store) |
 
 Every experience carries its partition. An isolated store refuses
 entries from other partitions. Evaluation stores are read-only
@@ -239,6 +239,27 @@ matrix:
 
 These are engineering checks, not the Phase 7 comparison.
 
+## Versions evaluated in Phase 7
+
+Phase 7 froze five controllers by fingerprint
+(`docs/data/phase7_launch_manifest.json`, `tests/test_phase7_frozen.py`)
+and ran them from the archived commit `a31c90c`. None was changed during
+the evaluation.
+
+| Controller | Selector | Recovery | Store | Fingerprint |
+| --- | --- | --- | --- | --- |
+| `fixed` | none (original plain cell) | none | none | `a5ec9de3…` |
+| `tuned-v3` | `TunedConventionalSelector` (reactive-v3 with always-staged insertion) | `reactive-v2` | none | `e7f9317a…` |
+| `memory-disabled-v3` | `MemorySelector`, retrieval off (reproduces reactive-v3) | `reactive-v2` | none | `a2196777…` |
+| `memory-structured-v3` | `MemorySelector`, structured retrieval | `reactive-v2` | population-1, read-only | `a2196777…` |
+| `memory-hybrid-v3` | `MemorySelector`, hybrid retrieval | `reactive-v2` | population-1, read-only | `a2196777…` |
+
+The three memory controllers share one fingerprint because they differ
+only in mode. The store is
+`docs/data/phase6c_store_population_1.sqlite`: 450 experiences, content
+fingerprint `f1e01a1e…bf9d`. It was identical before and after both
+evaluation groups. See the [Phase 7 results](PHASE7_RESULTS.md).
+
 ## Known limitations
 
 - **Thin corpus:** few alternatives. Only 9 of 21 context groups hold
@@ -246,8 +267,9 @@ These are engineering checks, not the Phase 7 comparison.
   are refused by the interlocks before any retry runs, so they leave no
   evidence about effect.
 - **Strict cross-seed similarity.** With fixed physical scales, most
-  validation states were below the 0.5 threshold. Selecting a versioned
-  retrieval configuration on the validation partition is Phase 7 work.
+  validation states were below the 0.5 threshold. Phase 7 selected no
+  retrieval configuration: it evaluated the frozen memory/v3 selectors as
+  they stood (see below).
 - **Reorder only.** Memory cannot propose actions the shared generator
   does not offer. The F08 extraction gap is shared and unaddressed (see
   [shared capabilities](SHARED_CAPABILITIES.md)).
