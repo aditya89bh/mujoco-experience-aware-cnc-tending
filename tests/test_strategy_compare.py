@@ -82,3 +82,13 @@ def test_engineering_matrix_runs_named_controllers_on_fresh_seeds() -> None:
     assert {i.selector for i in items} == {"nominal-v3", "conventional-v3",
                                            "reactive-v3"}
     assert len(items) == 18 * 3 and {i.choice for i in items} == {"controller"}
+
+
+def test_paired_items_share_configuration_state() -> None:
+    for name in ("strategy_grip_6c_postfix", "strategy_carry_6c",
+                 "strategy_insertion_6c"):
+        _, items = load_matrix(Path(f"experiments/{name}.json"))
+        by: dict[str, set] = {}
+        for i in items:
+            by.setdefault(i.configuration, set()).add((i.seed, i.variation))
+        assert all(len(v) == 1 for v in by.values()), name

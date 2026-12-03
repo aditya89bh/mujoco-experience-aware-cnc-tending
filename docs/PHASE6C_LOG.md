@@ -27,6 +27,7 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 08 | | reproducible physical variations: mass, centre of mass, friction, starting yaw (hidden from controllers) |
 | 09 | | grip comparison runner and matrix declared before execution |
 | 09c | | post-fix grip matrix declared (grip-compare-2: the grip-compare-1 configurations, plus the yaw-aligned grip) |
+| 10 | | grip results (docs/PHASE6C_GRIP.md): post-fix, outcomes differ by grip in 10/12 configurations (failures of specific grips); the reactive-v3 pick loses only on time (2 configurations, ~3 s) or a local step, never on completion or safety; grip-independent failures reported; paired-state test |
 | **C** | | **Different transportation speeds** |
 | 11 | | carrying speed levels tied to validated limits (careful, validated, brisk, fast) |
 | 12 | | acceleration variants at the brisk and fast speeds (symmetric minimum-jerk: deceleration equals acceleration) |
