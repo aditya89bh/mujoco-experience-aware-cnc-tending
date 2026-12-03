@@ -44,3 +44,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 15 | `a712336` | geometry- and symmetry-aware similarity (geometry/2) |
 | 16 | `371e0ee` | normalisation and weight calibration harness; calibration matrices declared |
 | 17 | `2ac5e6e` | threshold and abstention calibration (hard filters unchanged) |
+| **D** | | **Decision quality** |
+| 19 | | contextual action-outcome aggregation over independent units |
