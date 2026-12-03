@@ -19,6 +19,7 @@ from cnc_tending.memory.adapter import ExternalMemoryAdapter
 from cnc_tending.memory.contracts import EntryQuery
 from cnc_tending.memory.stores import IsolatedStore
 from cnc_tending.memory.v2.budget import Collector, ExplorationBudget
+from cnc_tending.memory.v2.provenance import CALIBRATION_SPLITS
 from cnc_tending.memory.v2.schedule import Planned, Target, schedule
 from cnc_tending.recovery.policy import RecoveryPolicy
 from cnc_tending.recovery.reactive import ReactivePolicy
@@ -41,7 +42,9 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Planned]]:
     planned = schedule(targets, seed=matrix["seed"],
                        budget=budget.get("episodes", 220),
                        per_option_cap=budget.get("per_option", 60),
-                       partition=matrix["partition"])
+                       partition=matrix["partition"],
+                       seeds_from=(CALIBRATION_SPLITS[matrix["split"]]
+                                   if "split" in matrix else None))
     collector = Collector(ExplorationBudget(
         episodes=budget.get("episodes", 220),
         per_scenario=budget.get("per_scenario", 80),

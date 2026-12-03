@@ -1,0 +1,19 @@
+{
+  "name": "phase6b-memory-calibration-held_out",
+  "description": "Phase 6B retrieval calibration data (held_out half of the 6b-calibration partition), declared before execution. Paired branches at the genuine choices only (blocked re-entry F08; measure-or-reseat F04, F10, F12): every option is run from the same seed, so each decision has a known outcome for every option. Recorded experiences carry the store partition 'validation' and are never added to a memory store. The tuning half selects retrieval configuration v2 (items 16-17); the held-out half only evaluates it (item 18).",
+  "run": "calibration-held_out",
+  "seed": 8,
+  "partition": "6b-calibration",
+  "split": "held_out",
+  "budget": {"episodes": 80, "per_scenario": 30, "per_option": 30},
+  "targets": [
+    {"failure_id": "F08", "severities": ["high"], "parts": ["billet", "cylinder", "irregular"], "configurations": 2,
+     "options": ["replan(mode=reroute,raise_m=0.05)", "replan(mode=reroute,raise_m=0.075)", "replan(mode=reroute,raise_m=0.1)", "replan(mode=transport)"]},
+    {"failure_id": "F04", "severities": ["high", "medium"], "parts": ["billet", "cylinder", "irregular"], "configurations": 2,
+     "options": ["reobserve(target=fixture)", "reseat(mode=open_vise)"]},
+    {"failure_id": "F10", "severities": ["high", "medium"], "parts": ["billet", "irregular"], "configurations": 2,
+     "options": ["reobserve(target=fixture)", "reseat(mode=open_vise)"]},
+    {"failure_id": "F12", "severities": ["medium", "high"], "parts": ["billet", "cylinder", "irregular"], "configurations": 2,
+     "options": ["reobserve(target=fixture)", "reseat(mode=clamped)"]}
+  ]
+}

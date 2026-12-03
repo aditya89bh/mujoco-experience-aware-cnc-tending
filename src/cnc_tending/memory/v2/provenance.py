@@ -28,6 +28,18 @@ PARTITIONS_6B: dict[str, range] = {
 STORE_PARTITION = {"6b-development": "development", "6b-population": "population",
                    "6b-calibration": "validation", "6b-pilot": "validation"}
 RESERVED = SEED_RANGES[Partition.EVALUATION]
+# The calibration partition is split once, before any calibration run:
+# configurations are selected on the tuning half and evaluated on the
+# held-out half.
+CALIBRATION_SPLITS: dict[str, range] = {"tuning": range(3500, 3600),
+                                        "held_out": range(3600, 3700)}
+
+
+def split_of_seed(seed: int) -> str:
+    for name, seeds in CALIBRATION_SPLITS.items():
+        if seed in seeds:
+            return name
+    raise ValueError(f"seed {seed} is not a calibration seed")
 
 
 def partition_of_seed(seed: int) -> str:

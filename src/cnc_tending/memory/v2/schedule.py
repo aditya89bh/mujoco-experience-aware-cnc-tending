@@ -52,9 +52,12 @@ def configuration_hash(item: Planned) -> str:
 
 def schedule(targets: list[Target], seed: int = 0, budget: int = 220,
              per_option_cap: int = 30,
-             partition: str = "6b-population") -> list[Planned]:
+             partition: str = "6b-population",
+             seeds_from: range | None = None) -> list[Planned]:
     rng = random.Random(seed)
-    seeds = list(PARTITIONS_6B[partition])
+    if seeds_from is not None and not set(seeds_from) <= set(PARTITIONS_6B[partition]):
+        raise ValueError("seed range outside the partition")
+    seeds = list(seeds_from if seeds_from is not None else PARTITIONS_6B[partition])
     rng.shuffle(seeds)
     pool = iter(seeds)
     planned: list[Planned] = []
