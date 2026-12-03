@@ -337,3 +337,107 @@ def by_severity(found: Sequence[Pair]) -> dict[str, Any]:
     return {"severity": subgroups(injected, lambda p: p.severity),
             "scenario_by_severity": subgroups(
                 injected, lambda p: f"{p.failure} {p.severity}")}
+
+
+# --- item 53: primary, secondary and exploratory; multiplicity ------------------------
+
+PRIMARY = ("memory-hybrid-v3", "tuned-v3")
+SECONDARY = (("memory-structured-v3", "tuned-v3"),
+             ("memory-hybrid-v3", "memory-disabled-v3"),
+             ("memory-structured-v3", "memory-disabled-v3"),
+             ("memory-hybrid-v3", "memory-structured-v3"),
+             ("tuned-v3", "fixed"), ("memory-structured-v3", "fixed"),
+             ("memory-hybrid-v3", "fixed"), ("memory-disabled-v3", "fixed"))
+ALPHA = 0.05
+
+
+def holm(p_values: Mapping[str, float]) -> dict[str, float]:
+    """Holm step-down adjusted p-values."""
+    order = sorted(p_values, key=lambda k: p_values[k])
+    m = len(order)
+    adjusted: dict[str, float] = {}
+    running = 0.0
+    for i, key in enumerate(order):
+        running = max(running, min(1.0, (m - i) * p_values[key]))
+        adjusted[key] = running
+    return {k: adjusted[k] for k in p_values}
+
+
+def primary_outcome(found: Sequence[Pair]) -> dict[str, Any]:
+    """The protocol's primary test: exact two-sided sign test on the
+    configurations where the ordered outcome differs, and the net
+    proportion (better - worse) / n with a bootstrap interval."""
+    from cnc_tending.evaluation.paired import classify, outcome
+
+    counts = classify(found)
+    score = [1.0 if outcome(p) == "better" else -1.0 if outcome(p) == "worse"
+             else 0.0 for p in found]
+    return {**counts, "net": bootstrap_mean(score),
+            "p_value": mcnemar_exact(counts["better"], counts["worse"]),
+            "test": "exact two-sided sign test on discordant configurations"}
+
+
+def key_outcomes(found: Sequence[Pair]) -> dict[str, Any]:
+    """S1-S4 with Holm adjustment across the four."""
+    s1, s2 = paired_completion(found), time_comparison(found)
+    s3, s4 = retry_comparison(found), safety_comparison(found)
+    raw = {"S1 completion": s1["p_value"],
+           "S2 time": s2["completed_cycle_saving_s"].get("wilcoxon", {}).get(
+               "p_value", 1.0),
+           "S3 recovery attempts": s3["attempts_saved"].get("wilcoxon", {}).get(
+               "p_value", 1.0),
+           "S4 unsafe": s4["p_value"]}
+    adjusted = holm(raw)
+    return {"S1 completion": s1, "S2 time": s2, "S3 recovery attempts": s3,
+            "S4 unsafe": s4,
+            "p_values": {k: {"raw": raw[k], "holm": adjusted[k],
+                             "significant": adjusted[k] < ALPHA} for k in raw}}
+
+
+def comparison(records: Sequence[Record], a: str, b: str,
+               role: str) -> dict[str, Any]:
+    found, missing = pairs(records, a, b)
+    groups = {g: [p for p in found if p.group == g] for g in GROUPS}
+    triggered = [p for p in found if p.failure and p.exposure == "both"]
+    return {"a": a, "b": b, "role": role, "missing": len(missing),
+            "primary_outcome": primary_outcome(found),
+            "key_outcomes": key_outcomes(found),
+            "by_group": {g: {"primary_outcome": primary_outcome(ps),
+                             "key_outcomes": key_outcomes(ps)}
+                         for g, ps in groups.items() if ps},
+            "sensitivity_failure_triggered_in_both": primary_outcome(triggered)}
+
+
+def justified(result: Mapping[str, Any]) -> dict[str, Any]:
+    """Question 9 (protocol section 2): memory justifies an experience
+    database only with a meaningful benefit on at least one outcome, no
+    meaningful loss on another and no safety increase."""
+    k = result["key_outcomes"]
+    classes = {"completion": k["S1 completion"]["practical"],
+               "time per completed cycle": k["S2 time"]["completed_cycle_practical"],
+               "time per completed part": k["S2 time"]["time_per_completed_part"]
+               .get("practical", "not estimable"),
+               "recovery attempts": k["S3 recovery attempts"]["practical"]}
+    benefit = [n for n, c in classes.items() if c == "meaningful benefit"]
+    loss = [n for n, c in classes.items() if c == "meaningful loss"]
+    increase = bool(k["S4 unsafe"]["safety_increase"])
+    return {"classes": classes, "meaningful_benefits": benefit,
+            "meaningful_losses": loss, "safety_increase": increase,
+            "justified": bool(benefit) and not loss and not increase}
+
+
+def analyse(records: Sequence[Record]) -> dict[str, Any]:
+    """The complete pre-registered analysis: the primary comparison
+    (unadjusted single test), the secondary comparisons (key outcomes
+    Holm-adjusted within each), and the exploratory subgroups of the
+    primary pair (unadjusted, labelled)."""
+    primary = comparison(records, *PRIMARY, role="primary")
+    found, _ = pairs(records, *PRIMARY)
+    return {
+        "primary": {**primary, "memory_justified": justified(primary)},
+        "secondary": [comparison(records, a, b, role="secondary")
+                      for a, b in SECONDARY],
+        "completion_rates": completion_rates(records),
+        "exploratory": {"status": EXPLORATORY, "workpiece": by_workpiece(found),
+                        "scenario": by_scenario(found),
+                        "severity": by_severity(found)}}

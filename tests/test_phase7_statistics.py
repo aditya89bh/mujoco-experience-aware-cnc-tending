@@ -162,3 +162,40 @@ def test_subgroups_by_severity() -> None:
     assert rows["severity"]["low"]["better"] == 1
     assert rows["severity"]["high"]["same"] == 2
     assert rows["scenario_by_severity"]["F05 high"]["pairs"] == 2
+
+
+def test_holm() -> None:
+    adjusted = s.holm({"a": 0.01, "b": 0.04, "c": 0.03, "d": 0.5})
+    assert adjusted == pytest.approx({"a": 0.04, "b": 0.09, "c": 0.09, "d": 0.5})
+
+
+def test_primary_sign_test() -> None:
+    records = []
+    for i in range(30):
+        better = i < 8
+        worse = 8 <= i < 9
+        records += [rec("memory-hybrid-v3", i,
+                        cycle_time_s=90.0 if better else 110.0 if worse else 100.0),
+                    rec("tuned-v3", i)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    primary = s.primary_outcome(found)
+    assert (primary["better"], primary["worse"], primary["same"]) == (8, 1, 21)
+    assert primary["p_value"] == pytest.approx(0.0390625)     # 2 * P(X <= 1 | 9)
+    assert primary["net"]["mean"] == pytest.approx(7 / 30)
+
+
+def test_full_analysis_runs_and_labels_roles() -> None:
+    names = ["fixed", "tuned-v3", "memory-structured-v3", "memory-hybrid-v3",
+             "memory-disabled-v3"]
+    records = [rec(n, i, "A" if i < 6 else "B", cycle_time_s=100.0 + (i % 4),
+                   recovery_attempts=(i + j) % 3) for i in range(12)
+               for j, n in enumerate(names)]
+    out = s.analyse(records)
+    assert out["primary"]["role"] == "primary"
+    assert len(out["secondary"]) == 8
+    assert all(c["role"] == "secondary" for c in out["secondary"])
+    assert out["exploratory"]["status"].startswith("exploratory")
+    p = out["primary"]["key_outcomes"]["p_values"]
+    assert set(p) == {"S1 completion", "S2 time", "S3 recovery attempts", "S4 unsafe"}
+    assert all(v["holm"] >= v["raw"] for v in p.values())
+    assert "justified" in out["primary"]["memory_justified"]
