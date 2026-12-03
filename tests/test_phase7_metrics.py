@@ -50,3 +50,17 @@ def test_summarise_counts_and_means() -> None:
     assert rows["tuned-v3"]["completed"] == 1
     assert rows["tuned-v3"]["failed_stage"] == {"clamp": 1}
     assert rows["tuned-v3"]["completed_rate"] == pytest.approx(0.5)
+
+
+def test_time_split_and_per_part() -> None:
+    rows = [record(cycle_time_s=100.0), record(cycle_time_s=110.0),
+            record(success=False, cycle_time_s=40.0),
+            record(success=False, exception="E", cycle_time_s=None)]
+    assert m.time_metrics(rows[2]) == {"cycle_time_s": 40.0,
+                                       "completed_cycle_time_s": None,
+                                       "unsuccessful_time_s": 40.0}
+    per = m.time_per_completed_part(rows)["tuned-v3"]
+    assert per["total_time_s"] == 250.0 and per["completed"] == 2
+    assert per["time_per_completed_part_s"] == 125.0
+    assert per["unsuccessful_time_s"] == 40.0
+    assert m.time_metrics(record(cycle_time_s=float("nan")))["cycle_time_s"] is None

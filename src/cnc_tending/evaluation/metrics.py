@@ -77,3 +77,31 @@ def completion_metrics(r: Record) -> dict[str, Any]:
             "exception": exception,
             "failed_stage": "" if completed else (
                 "exception" if exception else str(r.get("failed_stage") or "unknown"))}
+
+
+# --- item 27: manufacturing time ----------------------------------------------
+
+def time_metrics(r: Record) -> dict[str, Any]:
+    """Simulated seconds. A successful cycle's time and the time spent in
+    an unsuccessful episode are kept apart; an episode that ended in an
+    exception has no simulated time."""
+    t = _number(r.get("cycle_time_s"))
+    done = completion_metrics(r)["completed"]
+    return {"cycle_time_s": t,
+            "completed_cycle_time_s": t if done else None,
+            "unsuccessful_time_s": None if done else t}
+
+
+def time_per_completed_part(records: Sequence[Record]) -> dict[str, dict[str, Any]]:
+    """All simulated time of a controller's episodes divided by its
+    completions: the cost of a part including the time lost in failures."""
+    out: dict[str, dict[str, Any]] = {}
+    for name, row in summarise(records, time_metrics).items():
+        done = summarise([r for r in records if str(r.get("controller")) == name],
+                         completion_metrics)[name]["completed"]
+        total = row["cycle_time_s_sum"]
+        out[name] = {"total_time_s": total, "completed": done,
+                     "completed_time_s": row["completed_cycle_time_s_sum"],
+                     "unsuccessful_time_s": row["unsuccessful_time_s_sum"],
+                     "time_per_completed_part_s": total / done if done else None}
+    return out
