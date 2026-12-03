@@ -51,5 +51,6 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | **E** | | **Shared engineering** |
 | 24 | `bcc80a6` | F08 extraction-gap analysis |
 | 22 | `b01ff1b` | parameter recommendations on the shared v2 grid |
-| 25 | | shared extraction re-planning (recovery/v2, reactive-v2, v2 coordinator) |
+| 25 | `beb9650` | shared extraction re-planning (recovery/v2, reactive-v2, v2 coordinator) |
 | 26 | | F02 irregular grasp analysis; v2 retry candidate check (code in 25) |
+| 23 | `7692f9c` | structured-memory-v2 and hybrid-memory-v2 (lexical plus structured) |
