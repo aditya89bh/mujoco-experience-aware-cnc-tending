@@ -178,3 +178,39 @@ def test_safety() -> None:
     assert found["collisions"] == 2 and found["interlock_rejections"] == 1
     for r in (dropped, stopped, record()):
         assert m.unsafe(r) == unsafe(r)      # the existing definition, unchanged
+
+
+def explanation(choice: str, fallback: str, chosen: str, reason: str,
+                **evidence: int) -> dict[str, Any]:
+    return {"choice": choice, "fallback": fallback, "chosen": chosen,
+            "changed": chosen != fallback, "reason": reason,
+            "evidence": {k: {"configurations": v, "support": 2 * v}
+                         for k, v in evidence.items()}}
+
+
+def test_memory_decisions() -> None:
+    r = record(controller="memory-hybrid-v3",
+               decisions=[{"choice": "grip", "chosen": {"name": "centred"},
+                           "offered": ["centred", "mirrored"], "valid": ["centred"],
+                           "rejected": {"mirrored": ["no route"]}},
+                          {"choice": "insertion", "chosen": {"name": "staged",
+                                                             "parameters": {"x": 1}},
+                           "offered": ["nominal", "staged"],
+                           "valid": ["nominal", "staged"], "rejected": {}}],
+               memory=[explanation("grip", "centred", "centred",
+                                   "no alternative with enough independent evidence",
+                                   centred=7, mirrored=0),
+                       explanation("insertion", "nominal", "staged",
+                                   "more reliable: bound 0.6 vs nominal success 0.2",
+                                   nominal=20, staged=10)])
+    rows = m.memory_decisions(r)
+    assert rows[0]["kind"] == "abstained" and rows[0]["safety_rejected"] == ["mirrored"]
+    assert rows[1]["kind"] == "changed: more reliable"
+    assert rows[1]["options_with_evidence"] == 2 and rows[1]["experiences_found"] == 60
+    found = m.memory_metrics(r)
+    assert found["changed_decisions"] == 1 and found["abstentions"] == 1
+    assert found["executed_as_chosen"]
+    assert found["options_rejected_by_validation"] == 1
+    assert m.decision_kind("evidence does not favour another option") == "kept"
+    assert m.decision_kind("faster at no loss: 108.0 s vs 126.0 s") == "changed: faster"
+    assert m.memory_metrics(record())["memory_decisions"] == 0

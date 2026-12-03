@@ -318,3 +318,73 @@ def safety_metrics(r: Record) -> dict[str, Any]:
             "safe_escalation": terminal.get("category") == "safe_stop",
             "terminal_category": str(terminal.get("category") or (
                 "exception" if r.get("exception") else "unknown"))}
+
+
+# --- item 34: memory decisions ------------------------------------------------
+
+MIN_CONFIGURATIONS = 3      # the frozen selectors' evidence threshold (read only)
+
+
+def decision_kind(reason: str) -> str:
+    """The memory selector's reason, as one of: ``no memory`` (retrieval
+    returned nothing), ``abstained`` (no alternative had evidence from
+    enough independent configurations), ``kept`` (evidence did not favour
+    another option), ``changed: more reliable``, ``changed: faster``."""
+    if reason.startswith("no memory"):
+        return "no memory"
+    if reason.startswith("no alternative"):
+        return "abstained"
+    if reason.startswith("more reliable"):
+        return "changed: more reliable"
+    if reason.startswith("faster"):
+        return "changed: faster"
+    return "kept"
+
+
+def memory_decisions(r: Record) -> list[dict[str, Any]]:
+    """One row per memory decision, joined to the executed decision."""
+    executed = {d.get("choice"): d for d in r.get("decisions", [])}
+    rows = []
+    for e in r.get("memory", []):
+        evidence = e.get("evidence", {})
+        relevant = [k for k, v in evidence.items()
+                    if (v.get("configurations") or 0) >= MIN_CONFIGURATIONS]
+        d = executed.get(e["choice"], {})
+        chosen = d.get("chosen", {})
+        rows.append({
+            "choice": e["choice"], "fallback": e["fallback"],
+            "memory_choice": e["chosen"], "executed": chosen.get("name"),
+            "changed": bool(e.get("changed")),
+            "kind": decision_kind(str(e.get("reason", ""))),
+            "reason": e.get("reason", ""),
+            "retrieval_attempted": True,
+            "experiences_found": sum(int(v.get("support") or 0)
+                                     for v in evidence.values()),
+            "options_with_evidence": len(relevant),
+            "fallback_has_evidence": e["fallback"] in relevant,
+            "offered": len(d.get("offered", [])), "valid": len(d.get("valid", [])),
+            "safety_rejected": sorted(d.get("rejected", {})),
+            "parameters": chosen.get("parameters", {})})
+    return rows
+
+
+def memory_metrics(r: Record) -> dict[str, Any]:
+    """Per episode. A changed option is always a change of action
+    parameters (each option is a parameter set); memory chooses only among
+    options the safety validation accepted, so a validation rejection
+    never reaches execution."""
+    rows = memory_decisions(r)
+    kinds = [row["kind"] for row in rows]
+    return {"memory_decisions": len(rows),
+            "retrievals_with_evidence": sum(row["experiences_found"] > 0
+                                            for row in rows),
+            "abstentions": kinds.count("abstained"),
+            "kept_fallback": kinds.count("kept"),
+            "no_memory": kinds.count("no memory"),
+            "changed_decisions": sum(row["changed"] for row in rows),
+            "changed_reliable": kinds.count("changed: more reliable"),
+            "changed_faster": kinds.count("changed: faster"),
+            "executed_as_chosen": all(row["executed"] == row["memory_choice"]
+                                      for row in rows),
+            "options_rejected_by_validation": sum(len(row["safety_rejected"])
+                                                  for row in rows)}
