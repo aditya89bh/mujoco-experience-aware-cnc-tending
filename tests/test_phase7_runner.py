@@ -116,3 +116,11 @@ def test_global_generators_do_not_change_an_episode(
     _ = np.random.random(1000), random.random()
     again = run_episode(Episode(SHORT, "memory-hybrid-v3"))
     assert _essentials(again) == _essentials(short_records["memory-hybrid-v3"])
+
+
+def test_paired_episodes_share_the_failure_plan(
+        short_records: dict[str, dict[str, Any]]) -> None:
+    from cnc_tending.evaluation.exposure import consistency
+
+    found = consistency(list(short_records.values()))
+    assert found["plans_differ"] == [] and found["configurations"] == 1
