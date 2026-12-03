@@ -45,4 +45,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 16 | `371e0ee` | normalisation and weight calibration harness; calibration matrices declared |
 | 17 | `2ac5e6e` | threshold and abstention calibration (hard filters unchanged) |
 | **D** | | **Decision quality** |
-| 19 | | contextual action-outcome aggregation over independent units |
+| 19 | `b5bfd73` | contextual action-outcome aggregation over independent units |
+| 20 | | evidence-aware ranking with conservative estimators |
