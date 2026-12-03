@@ -177,3 +177,47 @@ with a meaningful loss in recovery attempts.
 - irregular parts: better 0, worse 9.
 
 None of these subgroups is a confirmatory finding.
+
+## 3. Memory against tuned conventional control
+
+`tuned-v3` is the adaptive conventional policy (reactive-v3) with one
+fixed rule: always insert in stages. The rule was set from the
+development insertion comparison (`docs/PHASE6C_INSERTION.md`). It uses
+no measurement and no record of earlier episodes. The development grip
+and carry comparisons supported no other fixed change.
+
+Primary comparison, `memory-hybrid-v3` against `tuned-v3`, 300
+configurations:
+
+| Outcome | Result | Class (protocol section 2) |
+| --- | --- | --- |
+| Paired outcome | better 9, same 271, worse 20; net -0.037 [-0.073, -0.003]; sign test p = 0.061 | not significant at 0.05 |
+| S1 completion | 185 vs 184; +0.3 pp [-1.3, 2.0]; Holm p = 1 | practically equivalent |
+| S2 time per cycle both completed | 0.19 s saved [-0.15, 0.57]; Holm p = 0.0002 | practically equivalent |
+| Time per completed part | 135.4 s vs 135.9 s; 0.4 % [-1.3, 2.0] | practically equivalent |
+| S3 recovery attempts | 262 vs 235; -0.09 per episode [-0.15, -0.03]; Holm p = 0.009 | detectable but small loss |
+| S4 unsafe episodes | 7 vs 7, the same configurations | no safety increase |
+
+There is no meaningful benefit, no meaningful loss and no safety
+increase. By the protocol's rule, memory is not justified over tuned
+control. The point estimate of the paired outcome leans towards
+`tuned-v3`, and its interval excludes zero by a small margin, but the
+pre-registered sign test does not reach 0.05.
+
+**What a simple rule already achieves.** The improvement memory makes
+over its fallback is the improvement the staged-insertion rule makes:
+- staged insertion was 107 of memory's 113 changes;
+- on the 103 configurations where it was the only change, memory and the tuned rule produced the same outcome on all of them.
+
+The remaining difference between the two controllers comes from
+configurations where the store did not hold enough evidence to make the
+change, while the rule makes it every time. Memory's other changes
+(6 carry settings, no grip changes) were too few to matter overall.
+They gave 5 better episodes and 1 worse.
+
+**What memory adds that the rule does not.** It chooses per
+configuration from recorded outcomes, and on a few configurations
+(6 of 177) nominal insertion was the better choice. That is not enough
+to outweigh the configurations where it missed the staged insertion. It
+also costs 3.7 ms more per decision and a 450-experience store to
+maintain.
