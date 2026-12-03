@@ -109,3 +109,113 @@ together with completion, so this is not evidence for fast. The
 population store's staged insertion matches the development finding
 (10 / 10 billets, 9 / 10 irregular parts first time) and fails every
 cylinder.
+
+## Results (item 35)
+
+pilot-6c ran all 150 declared episodes from a frozen copy of `9126d88`,
+with the store above. Analysis: `cnc-phase6c pilot-report`.
+
+### Per controller
+
+| Controller | Completed | Unsafe | Recovery attempts | Mean time completed (s) | Insertion first time |
+| --- | --- | --- | --- | --- | --- |
+| reactive-v3 | 18 / 30 | 0 | 57 | 113.1 | 5 |
+| memory-disabled-v3 | 18 / 30 | 0 | 57 | 113.1 | 5 |
+| memory-structured-v3 | 19 / 30 | 0 | 45 | 111.8 | 12 |
+| memory-hybrid-v3 | 19 / 30 | 0 | 29 | **108.9** | 20 |
+| **tuned-v3** (no memory) | 19 / 30 | 0 | **27** | 110.7 | **21** |
+
+| Part | reactive / disabled | structured | hybrid | tuned |
+| --- | --- | --- | --- | --- |
+| billet (completed, recovery attempts) | 8, 18 | 9, 8 | 9, 2 | 9, 0 |
+| cylinder | 1, 27 | 1, 27 | 1, 27 | 1, 27 |
+| irregular | 9, 12 | 9, 10 | 9, 0 | 9, 0 |
+
+**Determinism check.** memory-disabled-v3 and reactive-v3 made the same
+choices in all 30 configurations, with identical outcomes and cycle
+times.
+
+**Failures no controller avoids.** Nine of ten varied cylinders were
+rejected at clamping under every controller (45 episodes). Five billet
+and five irregular episodes failed to settle at the output or overran its
+budget. Two billet episodes failed at seating.
+
+### Paired against memory-disabled-v3 (memory's own baseline)
+
+| Controller | Better | Fewer retries only | Same | Worse |
+| --- | --- | --- | --- | --- |
+| memory-structured-v3 | 5 | 2 | 23 | 0 |
+| memory-hybrid-v3 | 8 | 7 | 15 | 0 |
+| tuned-v3 | 8 | 8 | 14 | 0 |
+
+### Paired against tuned-v3 (the strongest conventional controller)
+
+| Controller | Better | Same | More retries only | Worse |
+| --- | --- | --- | --- | --- |
+| memory-structured-v3 | 0 | 21 | 6 | 3 (2-11 s slower) |
+| memory-hybrid-v3 | 2 (15-16 s faster) | 27 | 1 | 0 |
+
+### Every decision memory changed
+
+The memory selectors made 90 decisions each, at grip, carry and
+insertion in 30 episodes.
+
+- **memory-structured-v3** changed 8 decisions. In 40 decisions no
+  alternative had evidence from 3 similar configurations.
+- **memory-hybrid-v3** changed 18. With the same-shape back-off, 23
+  decisions still lacked it.
+- No grip decision was changed. memory-disabled-v3 changed none.
+
+| Change | Count | Improved | Fewer retries only | Same | Worse |
+| --- | --- | --- | --- | --- | --- |
+| insertion nominal → staged (billets and irregular parts; "more reliable") | 24 | 13 | 9 | 2 | 0 |
+| carry validated → brisk (billets 6625 and 6681, hybrid; "faster at no loss") | 2 | 2 | 0 | 0 | 0 |
+| **all changed decisions** | **26** | **15** | **9** | **2** | **0** |
+
+Each outcome compares the episode with memory-disabled-v3 on the same
+configuration. In billets 6625 and 6681, hybrid changed both carry and
+insertion in the same episode, so those two improvements share one
+episode each.
+
+- **Insertion.** Memory found the same thing as the development
+  comparison: the nominal insertion of billets and irregular parts fails
+  first time (evidence success 0.00-0.31) and staged does not. One
+  improvement is a completion (billet 6755, where the reference failed
+  at seating). The others are faster cycles, from avoiding the re-seat
+  recovery, or fewer retries only. Memory never chose staged for a
+  cylinder. Its evidence showed staged failing every cylinder, so it
+  stayed with nominal.
+- **Carry.** On billets 6625 and 6681 the lift slip was 1.4 mm. That is
+  above the 1 mm threshold, so reactive-v3, and with it tuned-v3, carried
+  at the validated speed. Hybrid's evidence for brisk on billets (10
+  configurations, success 0.98, bound 0.59, 108 s against 126 s) passed
+  the time rule, and both episodes were 15-16 s faster with no loss. No
+  fixed rule in any baseline makes this choice. It is the only place
+  memory beat the strongest conventional controller.
+- **Missed switch.** On billet 6654 the hybrid evidence for staged was
+  too weak to switch (bound 0.21 against nominal success 0.19 + 0.10).
+  It kept nominal and needed 2 more retries than tuned-v3.
+- **Fast carry.** Memory never chose the fast carry. Its billet evidence
+  was strong (10 configurations, success 0.76), but no option beat brisk
+  by the required margin.
+
+### Interpretation (as declared)
+
+- **Against its own baseline, memory helped.** Changed decisions
+  improved 15 paired outcomes, only reduced retries in 9, left 2 the same
+  and worsened none, with no unsafe outcome. Completion rose by one
+  configuration (18 → 19), which is within what a 30-configuration pilot
+  can distinguish from chance.
+- **Against engineering, memory added little.** The fixed always-staged
+  rule (tuned-v3), set from the development comparisons, gained as much
+  at insertion: the same 19 completions and fewer recovery attempts (27
+  against 29). Hybrid memory beat tuned-v3 in 2 of 30 configurations, by
+  15-16 s each, through the carry decision on billets with high lift
+  slip. It needed more retries in 1. Structured memory was worse than
+  tuned-v3 in 9 of 30 (3 on time, 6 on retries), because it lacked
+  similar evidence to switch.
+- **Most of memory's measured effect is retries and time, not
+  completion or safety.** No controller changed a cylinder outcome.
+- This is a pilot: 30 configurations, one seed per configuration.
+  Two configurations in favour of hybrid memory over tuned-v3 are not
+  evidence of an effect.
