@@ -12,7 +12,9 @@ from __future__ import annotations
 
 import argparse
 import json
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from typing import Any
 
 from cnc_tending.analysis import strategy_compare, strategy_headroom, strategy_pilot
 from cnc_tending.analysis.memory_benchmark import load_records
@@ -54,6 +56,13 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pilot-report", help="paired analysis of pilot records")
     p.add_argument("records", type=Path)
     p.add_argument("--out", type=Path)
+    q = sub.add_parser("reproduce",
+                       help="re-run declared episodes and compare with their records")
+    q.add_argument("matrix", type=Path)
+    q.add_argument("records", type=Path)
+    q.add_argument("--controllers", nargs="+", default=["tuned-v3", "memory-hybrid-v3"])
+    q.add_argument("--workers", type=int, default=4)
+    q.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
 
     if args.command == "run":
@@ -91,7 +100,41 @@ def main(argv: list[str] | None = None) -> int:
                "decisions": strategy_pilot.decision_counts(records),
                "changed_decisions": strategy_pilot.changed_decisions(records)},
               args.out)
+    elif args.command == "reproduce":
+        _, items = strategy_compare.load_matrix(args.matrix)
+        rows = reproduce(items, load_records(args.records), args.controllers,
+                         args.workers)
+        _emit({"identical": sum(r["identical"] for r in rows), "episodes": len(rows),
+               "rows": rows}, args.out)
+        return 0 if all(r["identical"] for r in rows) else 1
     return 0
+
+
+def _essentials(record: dict[str, Any]) -> dict[str, Any]:
+    return {"success": record.get("success"),
+            "cycle_time_s": record.get("cycle_time_s"),
+            "recovery_attempts": record.get("recovery_attempts"),
+            "chosen": [[d["choice"], d["chosen"]["name"]]
+                       for d in record.get("decisions", [])],
+            "memory": [[e["choice"], e["chosen"], e["changed"]]
+                       for e in record.get("memory", [])],
+            "experiences": [p["experience_id"] for p in record.get("experiences", [])]}
+
+
+def reproduce(items: list[strategy_compare.Item], records: list[dict[str, Any]],
+              controllers: list[str], workers: int = 4) -> list[dict[str, Any]]:
+    """Item 37: re-run the first configuration of each part for the named
+    controllers and compare with the recorded episodes."""
+    recorded = {r["key"]: r for r in records}
+    first: dict[str, int] = {}
+    for item in items:
+        first.setdefault(item.part, item.seed)
+    sample = [i for i in items if i.seed == first[i.part] and i.selector in controllers]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        again = list(pool.map(strategy_compare.run_item, sample))
+    return [{"key": i.key,
+             "identical": _essentials(a) == _essentials(recorded[i.key])}
+            for i, a in zip(sample, again, strict=True)]
 
 
 if __name__ == "__main__":
