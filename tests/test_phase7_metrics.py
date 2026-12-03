@@ -64,3 +64,29 @@ def test_time_split_and_per_part() -> None:
     assert per["time_per_completed_part_s"] == 125.0
     assert per["unsuccessful_time_s"] == 40.0
     assert m.time_metrics(record(cycle_time_s=float("nan")))["cycle_time_s"] is None
+
+
+def event(action: str, start: float, end: float, status: str = "verified",
+          stage_name: str = "seat_workpiece", variant: str = "") -> dict[str, Any]:
+    return {"stage": stage_name, "action": action, "variant": variant or action,
+            "result": {"status": status, "start_s": start, "end_s": end}}
+
+
+def test_recovery_time() -> None:
+    r = record(stages=[stage("seat_workpiece", False, 30.0, 32.0),
+                       stage("seat_workpiece", True, 41.0, 45.0),
+                       stage("clamp", False, 45.0, 46.0)],
+               recovery_events=[event("reobserve", 32.0, 32.0),
+                                event("reseat", 32.0, 40.0),
+                                event("retry_clamp", 46.0, 49.0, "completed",
+                                      "clamp"),
+                                event("escalate", 49.0, 49.5, stage_name="clamp")],
+               failure={"detection_latency_s": 3.5})
+    found = m.recovery_time_metrics(r)
+    assert found["stage_failures"] == 2 and found["resumed_failures"] == 1
+    assert found["recovery_execution_s"] == pytest.approx(8.0 + 3.0 + 0.5)
+    assert found["time_until_resumed_s"] == pytest.approx(9.0)
+    assert found["detection_latency_s"] == 3.5
+    clean = m.recovery_time_metrics(record())
+    assert clean["recovery_execution_s"] is None
+    assert clean["detection_latency_s"] is None

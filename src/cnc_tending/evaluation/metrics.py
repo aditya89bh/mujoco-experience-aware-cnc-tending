@@ -105,3 +105,54 @@ def time_per_completed_part(records: Sequence[Record]) -> dict[str, dict[str, An
                      "unsuccessful_time_s": row["unsuccessful_time_s_sum"],
                      "time_per_completed_part_s": total / done if done else None}
     return out
+
+
+# --- item 28: recovery time ---------------------------------------------------
+
+NOT_ATTEMPTS = (None, "escalate", "safe_stop")
+
+
+def _bursts(r: Record) -> list[dict[str, Any]]:
+    """One entry per failed stage: when it failed, the recovery events that
+    followed it, and when the cycle resumed (the next stage record), if it
+    did."""
+    stages = list(r.get("stages", []))
+    events = list(r.get("recovery_events", []))
+    out = []
+    for i, st in enumerate(stages):
+        if st.get("ok"):
+            continue
+        failed_s = float(st["end_s"])
+        following = stages[i + 1] if i + 1 < len(stages) else None
+        until = float(following["start_s"]) if following else math.inf
+        mine = [e for e in events if e.get("result") and failed_s - 1e-9
+                <= float(e["result"]["start_s"]) < until + 1e-9]
+        out.append({"stage": st["stage"], "failed_s": failed_s, "events": mine,
+                    "resumed_s": float(following["start_s"]) if following else None})
+    return out
+
+
+def recovery_time_metrics(r: Record) -> dict[str, Any]:
+    """Simulated seconds.
+
+    - detection: from the injected failure's activation to its first
+      symptom (Group B, the failure evaluator's latency); a fault-free
+      episode has no injected failure to detect;
+    - planning: recovery planning takes no simulated time, and its wall
+      time is not separable from execution in the frozen controller, so it
+      is not reported (no measurement is invented);
+    - execution: the summed duration of the recovery actions;
+    - until resumed: from a stage failing to the cycle resuming, summed
+      over the failures from which it resumed.
+    """
+    bursts = _bursts(r)
+    failure = r.get("failure") or {}
+    execution = sum(float(e["result"]["end_s"]) - float(e["result"]["start_s"])
+                    for b in bursts for e in b["events"])
+    resumed = [b["resumed_s"] - b["failed_s"] for b in bursts
+               if b["resumed_s"] is not None]
+    return {"stage_failures": len(bursts),
+            "resumed_failures": len(resumed),
+            "detection_latency_s": _number(failure.get("detection_latency_s")),
+            "recovery_execution_s": execution if bursts else None,
+            "time_until_resumed_s": sum(resumed) if resumed else None}
