@@ -33,6 +33,7 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 12 | | acceleration variants at the brisk and fast speeds (symmetric minimum-jerk: deceleration equals acceleration) |
 | 13 | | carrying stability measurements: in-hand translation and rotation, finger-force range and drop, contact loss, tracking error |
 | 14 | | transport comparison matrix declared before execution (6 carry options x 12 configurations, seeds disjoint from the grip matrix) |
+| 15 | | transport results and integrity tests (docs/PHASE6C_TRANSPORT.md): the fast carry slips on every cylinder but saves ~9 s on billets and irregular parts; lift slip does not predict it; slower does not always win; reactive-v3 pick not among the best in 7/12 (4 on time); drop cannot be hidden; a recorded episode reproduces exactly |
 | **D** | | **Different CNC insertion strategies** |
 | 16 | | approach directions: door waypoint shifted 4 cm either side (diagonal entry), nearer the door, higher or lower above the seat (one commit with 17 and 18: shared parameters and route code) |
 | 17 | | insertion angles: final descent tilted 10 or 20 degrees towards the open jaw side, part kept level |
