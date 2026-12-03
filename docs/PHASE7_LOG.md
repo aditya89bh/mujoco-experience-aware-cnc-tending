@@ -1,0 +1,42 @@
+# Phase 7 development log
+
+Phase 7 is the comparative evaluation of the frozen Phase 6C controllers
+(70-item map, milestones A-H). It evaluates. It adds no capability,
+recovery strategy, memory algorithm or threshold.
+
+## Preflight (item 01, at `7633ecb`)
+
+- **Repository:** local HEAD `7633ecb` equals `origin/main`, with 305
+  commits and a clean working tree.
+- **CI:** the run for `7633ecb` passed on Python 3.11 and 3.14.
+- **Identity:**
+  - The repository-local identity is Aditya
+    <aditya89bh@gmail.com>, with `commit.gpgsign=false`.
+  - Co-authored-by attribution is off in the repository's Claude
+    settings (`includeCoAuthoredBy: false`).
+  - The global Git identity of this environment is a different one. It
+    is not used and is not changed, because the local identity
+    overrides it for every commit.
+- **History:** every commit since the Phase 6C start (`e3654fa..7633ecb`,
+  50 commits) has author and committer Aditya and carries no
+  attribution trailer.
+- **Environment:** Python 3.13.18, MuJoCo 4.0.1 and NumPy 2.5.5 in the
+  development environment. CI uses 3.11 and 3.14.
+- **Phase 6C results present locally** (not tracked; `results/` is
+  ignored): grip-compare-1/2, carry-compare-1, insertion-compare-1,
+  engineering-1/2, population-1, pilot-6c, and the store
+  `results/strategy/store-population-1.sqlite`.
+- **Phase 7 seeds:** no result file under `results/` contains a seed in
+  the reserved range 5000-5999 (checked by scanning every JSON-lines
+  record).
+- **Feasibility (engineering seed 0, not an evaluation seed):** the
+  existing failure injector runs unchanged on the Phase 6C strategy cell.
+  F05, F06, F09 and F14 episodes completed, recovered, stopped safely or
+  stopped unsafely as expected, in 25-73 s of wall time each.
+
+## Commit map
+
+| # | Commit | Change |
+| --- | --- | --- |
+| **A** | | **Freeze the system under evaluation** |
+| 01 | | preflight: baseline verification and Phase 7 log |
