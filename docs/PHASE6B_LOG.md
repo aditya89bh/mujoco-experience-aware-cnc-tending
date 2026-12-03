@@ -39,4 +39,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 11 | `06d5c1e` | experience deduplication and independence accounting |
 | 12 | `8ab6aea` | expanded memory-population matrix and runner (declared before execution) |
 | **C** | | **Context similarity calibration** |
-| 13 | | stage-dependent feature relevance (features/2) |
+| 13 | `5ef365c` | stage-dependent feature relevance (features/2) |
+| 14 | | relative physical-state representation (representation/2) |
