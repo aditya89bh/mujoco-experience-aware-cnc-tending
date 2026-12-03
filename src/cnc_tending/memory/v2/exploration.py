@@ -17,9 +17,12 @@ scenario information; the explorer records what it actually did.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from cnc_tending.memory.snapshot import snapshot
 from cnc_tending.recovery.actions import RecoveryAction as A
 from cnc_tending.recovery.context import RecoveryContext
 from cnc_tending.recovery.policy import Proposal, RecoveryPolicy
@@ -28,12 +31,21 @@ from cnc_tending.recovery.reactive import ReactivePolicy, variant
 TERMINAL = (A.ESCALATE, A.SAFE_STOP)
 
 
+def state_hash(context: RecoveryContext) -> str:
+    """Hash of the controller-visible decision state (equal pre-decision
+    observations in paired branches give equal hashes)."""
+    data = snapshot(context).to_dict()
+    data.pop("symptoms")                   # timing text may differ in the 6th digit
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
+
+
 @dataclass
 class ExplorationRecord:
     stage: str
     offered: list[str]
     proposed: list[str]
     forced: str = ""
+    snapshot_hash: str = ""     # controller-visible state at this decision
 
 
 @dataclass
@@ -56,9 +68,9 @@ class AlternativeExplorer:
             if chosen:
                 proposed = chosen + [p for p in offered if p is not chosen[0]]
                 forced = self.choice
-        self.records.append(ExplorationRecord(context.stage,
-                                              [variant(p) for p in offered],
-                                              [variant(p) for p in proposed], forced))
+        self.records.append(ExplorationRecord(
+            context.stage, [variant(p) for p in offered],
+            [variant(p) for p in proposed], forced, state_hash(context)))
         return proposed
 
     @property

@@ -32,4 +32,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 05 | `64177c5` | experience-quality improvement plan and declared exploration protocol |
 | **B** | | **Safe alternative-action exploration** |
 | 06 | `b7af9c5` | alternative-action exploration interface |
-| 07 | | reproducible exploration scheduling and Phase 6B partitions |
+| 07 | `e327bea` | reproducible exploration scheduling and Phase 6B partitions |
+| 08 | | paired alternative-action experiment design (re-simulated branches, equivalence checks) |
