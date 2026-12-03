@@ -1,0 +1,27 @@
+{
+  "name": "phase6b-pilot",
+  "description": "Phase 6B pilot, declared before execution (item 28). Every arm runs every configuration on fresh 6b-pilot seeds (3700-3899), so arms are compared pairwise on identical episodes. Arms separate A engineering (reactive vs reactive-v2), B data (structured-memory-v2 calibrated on population-1 vs population-2) and C retrieval (structured-memory-v2 on population-2 with v1-style vs calibrated retrieval), alongside the frozen v1 memory controllers and hybrid-memory-v2. The calibrated retrieval configuration is docs/data/phase6b_retrieval_v2.json, selected on the calibration tuning half only. Stores are read-only. Configurations cover the genuine choices (F08, F04, F10, F12), the repaired capability gaps (F08, F02 irregular) and single-option scenarios where memory should not change anything (F05, F06, F14).",
+  "seed": 9,
+  "calibrated": "docs/data/phase6b_retrieval_v2.json",
+  "arms": [
+    {"name": "reactive-v1", "controller": "reactive"},
+    {"name": "structured-v1", "controller": "structured-memory", "store": "results/memory/population-1-frozen.sqlite"},
+    {"name": "hybrid-v1", "controller": "hybrid-memory", "store": "results/memory/population-1-frozen.sqlite"},
+    {"name": "reactive-v2", "controller": "reactive-v2"},
+    {"name": "structured-v2", "controller": "structured-memory-v2", "store": "results/memory/population-2.sqlite", "retrieval": "calibrated"},
+    {"name": "hybrid-v2", "controller": "hybrid-memory-v2", "store": "results/memory/population-2.sqlite", "retrieval": "calibrated"},
+    {"name": "structured-v2-pop1", "controller": "structured-memory-v2", "store": "results/memory/population-1-frozen.sqlite", "retrieval": "calibrated"},
+    {"name": "structured-v2-v1retrieval", "controller": "structured-memory-v2", "store": "results/memory/population-2.sqlite", "retrieval": "v1-style"}
+  ],
+  "configurations": [
+    {"failure_id": "F08", "severities": ["high"], "parts": ["billet", "cylinder", "irregular"]},
+    {"failure_id": "F04", "severities": ["high"], "parts": ["billet", "cylinder", "irregular"]},
+    {"failure_id": "F10", "severities": ["high"], "parts": ["billet", "irregular"]},
+    {"failure_id": "F12", "severities": ["medium"], "parts": ["billet", "cylinder", "irregular"]},
+    {"failure_id": "F02", "severities": ["low", "medium"], "parts": ["irregular"]},
+    {"failure_id": "F02", "severities": ["medium"], "parts": ["billet"]},
+    {"failure_id": "F05", "severities": ["high"], "parts": ["billet", "irregular"]},
+    {"failure_id": "F06", "severities": ["medium"], "parts": ["billet", "cylinder"]},
+    {"failure_id": "F14", "severities": ["medium"], "parts": ["billet", "irregular"]}
+  ]
+}

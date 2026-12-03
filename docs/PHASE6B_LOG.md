@@ -57,3 +57,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 27 | `68f8569` | reactive-v2 frozen; fairness of the v2 comparison |
 | 12b | | population-2 executed: store, pairing integrity, dataset comparison |
 | 18 | `90560d7` | retrieval calibration evaluation on held-out 6B data |
+| **F** | | **Pilot and release** |
+| 28 | `75307f6` | pilot matrix declared before execution |
