@@ -229,3 +229,11 @@ def test_failure_evidence() -> None:
     assert found["verdicts"] == {"avoided an ineffective action": 1,
                                  "premature abandonment": 1}
     assert found["rows"][0]["fallback stored_success"] == 0.2
+
+
+def test_attribution_counts_episodes_not_decisions() -> None:
+    found = p.attribution(scenario())
+    assert found["changed_decisions"] == 3 and found["episodes_with_changes"] == 2
+    assert found["single_change"] == {"insertion: nominal -> staged": {"same": 1}}
+    assert found["several_changes"] == {"carry + insertion": {"better": 1}}
+    assert found["episode_outcomes"] == {"better": 1, "same": 1}

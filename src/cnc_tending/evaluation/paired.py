@@ -420,3 +420,41 @@ def _attach_evidence(records: Sequence[Record], memory: str,
             v = evidence.get(row[side], {})
             row[f"{side} stored_success"] = v.get("success")
             row[f"{side} stored_configurations"] = v.get("configurations")
+
+
+# --- item 44: episodes with several changed decisions ------------------------------
+
+def attribution(records: Sequence[Record], memory: str = "memory-hybrid-v3",
+                reference: str = "tuned-v3") -> dict[str, Any]:
+    """Changed decisions counted by episode, not by decision.
+
+    An episode in which memory changed one decision is attributed to that
+    choice point (still an association). An episode in which it changed
+    several is reported once, under the combination of choice points,
+    and is not split between them: its decisions are not independent
+    experiments."""
+    by_episode: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in changed_decisions(records, memory, (reference,)):
+        by_episode[str(row["configuration"])].append(row)
+    single: dict[str, Counter[str]] = defaultdict(Counter)
+    multiple: dict[str, Counter[str]] = defaultdict(Counter)
+    for rows in by_episode.values():
+        result = str(rows[0][f"vs {reference}"])
+        if len(rows) == 1:
+            single[f"{rows[0]['choice']}: {rows[0]['fallback']} -> "
+                   f"{rows[0]['chosen']}"][result] += 1
+        else:
+            multiple[" + ".join(sorted(str(r["choice"]) for r in rows))][result] += 1
+    decisions = sum(len(rows) for rows in by_episode.values())
+    return {"memory": memory, "reference": reference,
+            "changed_decisions": decisions, "episodes_with_changes": len(by_episode),
+            "episodes_with_one_change": sum(len(r) == 1 for r in by_episode.values()),
+            "episodes_with_several_changes": sum(len(r) > 1
+                                                 for r in by_episode.values()),
+            "single_change": {k: dict(sorted(v.items()))
+                              for k, v in sorted(single.items())},
+            "several_changes": {k: dict(sorted(v.items()))
+                                for k, v in sorted(multiple.items())},
+            "episode_outcomes": dict(sorted(Counter(
+                str(rows[0][f"vs {reference}"]) for rows in by_episode.values()
+            ).items()))}
