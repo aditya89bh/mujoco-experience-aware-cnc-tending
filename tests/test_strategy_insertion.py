@@ -3,11 +3,11 @@
 import math
 
 import numpy as np
+from strategy_helpers import strategy_cell
 
 from cnc_tending.strategy.options import INSERTION_VARIATIONS
 from cnc_tending.strategy.parameters import InsertionParameters
 from cnc_tending.tending.cnc import DOOR_VIA_Y
-from tests.strategy_helpers import strategy_cell
 
 MENU = dict(INSERTION_VARIATIONS)
 

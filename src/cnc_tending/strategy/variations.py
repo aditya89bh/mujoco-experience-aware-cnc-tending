@@ -35,6 +35,7 @@ from cnc_tending.environment.builder import build_model
 from cnc_tending.environment.configuration import WorkcellConfig
 from cnc_tending.environment.io import load_config
 from cnc_tending.environment.reset import reset
+from cnc_tending.strategy.cell import Selector, StrategyCell, new_strategy_cell
 
 VARIATIONS_VERSION = "variations/1"
 PART_BODY = "raw_workpiece"
@@ -124,3 +125,28 @@ def build_part(part: str, seed: int, variation: PhysicalVariation,
                ) -> tuple[mujoco.MjModel, mujoco.MjData]:
     config = replace(load_config(experiments / f"{part}.json"), seed=seed)
     return build(config, variation)
+
+
+def designed_rotation(part: str, experiments: Path = Path("experiments")
+                      ) -> np.ndarray:
+    """The part's designed orientation: the configured one, before any
+    starting-yaw variation."""
+    matrix = np.zeros(9)
+    quaternion = load_config(experiments / f"{part}.json").workpiece.initial_quaternion
+    mujoco.mju_quat2Mat(matrix, np.asarray(quaternion, dtype=float))
+    return matrix.reshape(3, 3)
+
+
+def varied_cell(part: str, seed: int, variation: PhysicalVariation,
+                selector: Selector | None = None,
+                experiments: Path = Path("experiments")) -> StrategyCell:
+    """A strategy cell for one varied episode.
+
+    ``CncCell`` takes the orientation the part has when the cell starts as
+    the one to seat it in. A starting-yaw variation turns the part on the
+    tray, not the design, so the cell is given the designed orientation
+    (Phase 6C fix 08b: grip-compare-1 seated turned parts turned)."""
+    model, data = build_part(part, seed, variation, experiments)
+    cell = new_strategy_cell(model, data, selector=selector)
+    cell.expected_rotation = designed_rotation(part, experiments)
+    return cell

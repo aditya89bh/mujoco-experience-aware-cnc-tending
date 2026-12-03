@@ -65,3 +65,14 @@ def test_controller_context_never_contains_the_variation() -> None:
               if isinstance(v, float)}
     assert not {1.1, 0.35, 0.012} & values
     assert not {"mass_kg", "friction", "com_offset_m"} & set(context)
+
+
+def test_a_turned_start_does_not_turn_the_designed_orientation() -> None:
+    from cnc_tending.strategy.variations import designed_rotation, varied_cell
+
+    cell = varied_cell("billet", 6001, PhysicalVariation(yaw_deg=6.0))
+    assert np.allclose(cell.expected_rotation, designed_rotation("billet"))
+    measured = cell.robot.part_pose().rotation
+    turn = math.degrees(math.atan2(measured[1, 0], measured[0, 0]))
+    assert math.isclose(turn, 6.0, abs_tol=0.3)
+    assert math.isclose(cell.part_view().yaw_offset_deg, turn, abs_tol=1e-6)

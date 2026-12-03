@@ -31,12 +31,12 @@ from cnc_tending.memory.v3.experience import experiences
 from cnc_tending.memory.v3.provenance import PARTITIONS_6C, require
 from cnc_tending.recovery.controller import controller
 from cnc_tending.recovery.stopping import terminal_verdict
-from cnc_tending.strategy.cell import StrategyCell, new_strategy_cell
+from cnc_tending.strategy.cell import StrategyCell
 from cnc_tending.strategy.parameters import ActionOption
-from cnc_tending.strategy.variations import PhysicalVariation, build_part, sample
+from cnc_tending.strategy.variations import PhysicalVariation, sample, varied_cell
 from cnc_tending.tending.cycle import run_cycle
 
-COMPARISON_VERSION = "strategy-compare/1"
+COMPARISON_VERSION = "strategy-compare/2"
 
 
 class FixedSelector:
@@ -106,16 +106,16 @@ def load_matrix(path: Path) -> tuple[dict[str, Any], list[Item]]:
 
 
 def run_item(item: Item) -> dict[str, Any]:
-    model, data = build_part(item.part, item.seed, item.variation)
-    cell = new_strategy_cell(model, data, selector=FixedSelector(item.choice,
-                                                                 item.option))
+    cell = varied_cell(item.part, item.seed, item.variation,
+                       FixedSelector(item.choice, item.option))
     handler = controller(item.controller)
     start = time.perf_counter()
     record: dict[str, Any] = {"key": item.key, "run": item.run, "choice": item.choice,
                               "option": item.option, "part": item.part,
                               "seed": item.seed, "configuration": item.configuration,
                               "variation": item.variation.to_dict(),
-                              "controller": item.controller}
+                              "controller": item.controller,
+                              "comparison": COMPARISON_VERSION}
     try:
         episode = run_cycle(cell, item.part, item.seed, recovery=handler)
     except LookupError as error:            # the option was not valid here

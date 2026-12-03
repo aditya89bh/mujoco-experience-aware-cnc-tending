@@ -36,4 +36,5 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 17 | | insertion angles: final descent tilted 10 or 20 degrees towards the open jaw side, part kept level |
 | 18 | | waypoints through the existing planner: alignment height, staged descent (settle, re-measure, re-plan); backward route plan seat -> alignment -> above seat -> door, never replayed |
 | 04b | | validation/2: a grip is valid only if a loading route exists for the part held that way, for the closing direction the approach will use (found by the item 09 run) |
+| 08b | | fix (post grip-compare-1): a starting-yaw variation turned the cell's designed orientation too (``CncCell`` takes the part's pose at start as the seating orientation), so turned parts were seated turned; ``varied_cell`` keeps the designed orientation |
 | 09b | | fix (shared, post grip-compare-1): expected finger width across a turned cylinder is its diameter; the box projection rejected sound grasps of cylinders turned a few degrees |
