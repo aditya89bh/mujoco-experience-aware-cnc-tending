@@ -75,7 +75,7 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 
 | 37 | | reproducibility: store rebuild gives the same fingerprint; memory-disabled-v3 = reactive-v3 on all 30 pilot configurations; 6 declared pilot episodes re-run from scratch, 6 / 6 identical |
 | 39 | | docs: README status and roadmap (6C), frozen versions, reproduction, Phase 7 readiness |
-| 40 | | final validation: memory-v3 freeze test (source digest, versions, store fingerprint); full pytest, coverage, ruff, mypy strict, build, installed CLI, CI on 3.11 and 3.14 |
+| 40 | | final validation: memory-v3 freeze test (source digest, versions, store fingerprint); full pytest 994 passed, 1 skipped (91 % line coverage; strategy and memory.v3 92-100 %); ruff clean; mypy strict clean (169 files); wheel built and `cnc-phase6c` run from a clean install; every Phase 6C record in its declared partition, no reserved seed, no existing configuration changed; CI on 3.11 and 3.14 |
 
 ## Frozen versions
 
