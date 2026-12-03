@@ -130,6 +130,7 @@ class StrategyCell(CncCell):
         self.monitor: CarryMonitor | None = None
         self.carry_stability: dict[str, float] = {}
         self._loading = False
+        self.insertion_moves: list[dict[str, Any]] = []
 
     @property
     def manipulator(self) -> StrategyManipulator:
@@ -375,14 +376,30 @@ class StrategyCell(CncCell):
         robot = self.robot
         level = Pose(np.array((aligned.position[0], aligned.position[1], height)),
                      aligned.rotation)
-        result = robot.move_linear(level, "insert_align")
+        result = self._log(robot.move_linear(level, "insert_align"))
         if not result.ok or aligned.position[2] >= height - 1e-6:
             return result
         # Below the entry height the part is between the jaws: the same
         # contact allowance as the final descent (and as the backward plan).
-        return robot.move_linear(aligned, "insert_lower", VISE_SUPPORTS)
+        return self._log(robot.move_linear(aligned, "insert_lower", VISE_SUPPORTS))
+
+    def _log(self, result: StageResult) -> StageResult:
+        """Keep every insertion move (the stage reports only the last)."""
+        self.insertion_moves.append({"move": result.stage, "ok": result.ok,
+                                     "reason": result.reason,
+                                     "start_s": result.start_s,
+                                     "end_s": result.end_s})
+        return result
 
     def insert(self) -> StageResult:
+        self.insertion_moves = []
+        result = self._insert()
+        decisions = [d for d in self.decisions if d["choice"] == "insertion"]
+        if decisions:
+            decisions[-1]["moves"] = list(self.insertion_moves)
+        return result
+
+    def _insert(self) -> StageResult:
         p = self._active_insertion()
         if p == InsertionParameters():
             return super().insert()
@@ -400,7 +417,8 @@ class StrategyCell(CncCell):
             self._dwell(p.settle_s)
             robot.refresh_held()
             aligned, tcp = self.insertion_waypoints(float(robot.tcp_pose().position[2]))
-            result = robot.move_linear(aligned, "insert_realign", VISE_SUPPORTS)
+            result = self._log(robot.move_linear(aligned, "insert_realign",
+                                                 VISE_SUPPORTS))
             if not result.ok:
                 return result
         carrying = robot.held_limits
@@ -408,7 +426,7 @@ class StrategyCell(CncCell):
             max_tcp_speed_m_s=min(carrying.max_tcp_speed_m_s, p.descent_speed_m_s),
             max_tcp_acceleration_m_s2=carrying.max_tcp_acceleration_m_s2)
         try:
-            return robot.move_linear(tcp, "insert", VISE_SUPPORTS)
+            return self._log(robot.move_linear(tcp, "insert", VISE_SUPPORTS))
         finally:
             robot.held_limits = carrying
 

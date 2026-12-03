@@ -39,6 +39,7 @@ def test_lateral_entry_moves_only_the_door_waypoint_and_only_when_loading() -> N
 
 
 def test_low_alignment_lowers_straight_down_from_a_corrected_entry() -> None:
+    from cnc_tending.manipulation.grasping import StageResult
     from cnc_tending.robot.kinematics import Pose
 
     cell = strategy_cell()
@@ -47,7 +48,7 @@ def test_low_alignment_lowers_straight_down_from_a_corrected_entry() -> None:
     class Robot:
         def move_linear(self, pose: Pose, label: str, supports=()):  # noqa: ANN001
             calls.append((label, pose, tuple(supports)))
-            return type("R", (), {"ok": True})()
+            return StageResult(label, True, "ok", 0.0, 0.0, {})
 
     cell.robot = Robot()  # type: ignore[assignment]
     aligned = Pose(np.array((0.1, 0.2, 0.33)), np.eye(3))
@@ -57,3 +58,5 @@ def test_low_alignment_lowers_straight_down_from_a_corrected_entry() -> None:
     assert np.allclose(level.position, (0.1, 0.2, 0.40))
     assert second == "insert_lower" and np.allclose(low.position, aligned.position)
     assert "vise_fixed_jaw" in s2
+    assert [m["move"] for m in cell.insertion_moves] == ["insert_align",
+                                                         "insert_lower"]
