@@ -87,3 +87,15 @@ def test_time_comparison_uses_both_completed_pairs() -> None:
     part = t["time_per_completed_part"]
     assert part["a_s"] == pytest.approx((sum(100 - i % 3 for i in range(30)) + 60) / 30)
     assert part["b_s"] == pytest.approx((104 * 30 + 110) / 31)
+
+
+def test_retry_comparison() -> None:
+    records = []
+    for i in range(40):
+        records += [rec("memory-hybrid-v3", i, recovery_attempts=0),
+                    rec("tuned-v3", i, recovery_attempts=2 if i < 10 else 0)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    r = s.retry_comparison(found)
+    assert r["attempts_saved"]["mean"] == pytest.approx(0.5)
+    assert (r["a_total"], r["b_total"], r["fewer"], r["more"]) == (0, 20, 10, 0)
+    assert r["practical"] == "meaningful benefit"

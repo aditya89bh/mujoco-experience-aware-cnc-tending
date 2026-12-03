@@ -209,3 +209,21 @@ def per_part(found: Sequence[Pair], resamples: int = RESAMPLES,
             "b_s": float(tb.sum()) / float(cb.sum()),
             "relative_saving": estimate, "low": low, "high": high,
             "practical": practical(estimate, low, high, THRESHOLDS["time_per_part"])}
+
+
+# --- item 48: recovery attempts ---------------------------------------------------
+
+def retry_comparison(found: Sequence[Pair]) -> dict[str, Any]:
+    """Recovery attempts saved by a (b - a) over every pair (protocol S3),
+    classified against 0.25 attempts per episode."""
+    saved = describe([float(p.b.get("recovery_attempts", 0))
+                      - float(p.a.get("recovery_attempts", 0)) for p in found])
+    return {"attempts_saved": saved,
+            "a_total": sum(int(p.a.get("recovery_attempts", 0)) for p in found),
+            "b_total": sum(int(p.b.get("recovery_attempts", 0)) for p in found),
+            "fewer": sum(1 for p in found if int(p.a.get("recovery_attempts", 0))
+                         < int(p.b.get("recovery_attempts", 0))),
+            "more": sum(1 for p in found if int(p.a.get("recovery_attempts", 0))
+                        > int(p.b.get("recovery_attempts", 0))),
+            "practical": practical(saved.get("mean"), saved.get("low"),
+                                   saved.get("high"), THRESHOLDS["retries"])}
