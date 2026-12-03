@@ -55,3 +55,35 @@ def test_paired_completion() -> None:
     assert found["p_value"] == pytest.approx(1.0)        # 2 vs 1 discordant
     assert found["difference"]["mean"] == pytest.approx(0.05)
     assert found["practical"] == "inconclusive"
+
+
+def test_wilcoxon_matches_a_known_value() -> None:
+    # With ties and a zero. scipy.stats.wilcoxon(d, correction=True,
+    # method="approx", zero_method="wilcox") gives W = 5.5, p = 0.049602.
+    d = [-2.0, -3.0, -1.0, -4.0, 1.0, -2.0, -5.0, 0.0, -6.0, 2.0]
+    found = s.wilcoxon(d)
+    assert found["n"] == 9 and found["w_plus"] == 5.5
+    assert found["p_value"] == pytest.approx(0.0496019, abs=1e-6)
+    # all 30 positive, 3 tied values: scipy gives p = 1.3277e-06
+    d = [104.0 - (100 - i % 3) for i in range(30)]
+    assert s.wilcoxon(d)["p_value"] == pytest.approx(1.327688e-06, rel=1e-5)
+    assert s.wilcoxon([0.0, 0.0])["p_value"] == 1.0
+
+
+def test_time_comparison_uses_both_completed_pairs() -> None:
+    records = []
+    for i in range(30):
+        records += [rec("memory-hybrid-v3", i, cycle_time_s=100.0 - (i % 3)),
+                    rec("tuned-v3", i, cycle_time_s=104.0)]
+    records += [rec("memory-hybrid-v3", 30, cycle_time_s=60.0, success=False),
+                rec("tuned-v3", 30, cycle_time_s=110.0)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    t = s.time_comparison(found)
+    assert t["completed_cycle_saving_s"]["n"] == 30
+    assert t["completed_cycle_saving_s"]["mean"] == pytest.approx(5.0)
+    assert t["completed_cycle_saving_s"]["median"] == pytest.approx(5.0)
+    assert t["completed_cycle_practical"] == "meaningful benefit"
+    assert t["all_time_saving_s"]["n"] == 31
+    part = t["time_per_completed_part"]
+    assert part["a_s"] == pytest.approx((sum(100 - i % 3 for i in range(30)) + 60) / 30)
+    assert part["b_s"] == pytest.approx((104 * 30 + 110) / 31)

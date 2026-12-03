@@ -108,3 +108,104 @@ def completion_comparison(records: Sequence[Record], a: str, b: str
                           ) -> dict[str, Any]:
     found, missing = pairs(records, a, b)
     return {"a": a, "b": b, "missing": len(missing), **paired_completion(found)}
+
+
+# --- item 47: manufacturing time --------------------------------------------------
+
+def wilcoxon(differences: Sequence[float]) -> dict[str, Any]:
+    """Two-sided Wilcoxon signed-rank test. Zero differences are dropped
+    (Wilcoxon's method); tied absolute values get average ranks; the
+    normal approximation uses the tie-corrected variance and a continuity
+    correction."""
+    import math
+
+    found = [float(d) for d in differences if d != 0]
+    n = len(found)
+    if n == 0:
+        return {"n": 0, "w_plus": 0.0, "p_value": 1.0}
+    order = sorted(range(n), key=lambda i: abs(found[i]))
+    ranks = [0.0] * n
+    ties = 0.0
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(found[order[j + 1]]) == abs(found[order[i]]):
+            j += 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = (i + j) / 2 + 1
+        t = j - i + 1
+        ties += t ** 3 - t
+        i = j + 1
+    w_plus = sum(r for r, d in zip(ranks, found, strict=True) if d > 0)
+    mean = n * (n + 1) / 4
+    var = n * (n + 1) * (2 * n + 1) / 24 - ties / 48
+    if var <= 0:
+        return {"n": n, "w_plus": w_plus, "p_value": 1.0}
+    z = (abs(w_plus - mean) - 0.5) / math.sqrt(var)
+    return {"n": n, "w_plus": w_plus,
+            "p_value": min(1.0, math.erfc(max(z, 0.0) / math.sqrt(2)))}
+
+
+def describe(values: Sequence[float]) -> dict[str, Any]:
+    """Mean (bootstrap interval), median, standard deviation, range and the
+    Wilcoxon test of paired differences."""
+    data = np.asarray(values, dtype=float)
+    if not len(data):
+        return {"n": 0}
+    return {"n": len(data), **bootstrap_mean(list(data)),
+            "median": float(np.median(data)),
+            "sd": float(data.std(ddof=1)) if len(data) > 1 else 0.0,
+            "min": float(data.min()), "max": float(data.max()),
+            "wilcoxon": wilcoxon(list(data))}
+
+
+def _time(r: Record) -> float | None:
+    t = r.get("cycle_time_s")
+    return None if t is None else float(t)
+
+
+def time_comparison(found: Sequence[Pair]) -> dict[str, Any]:
+    """Time saved by a (b - a, positive when a is faster):
+
+    - per completed cycle, only on configurations both completed (the
+      protocol's S2), classified against 3 s;
+    - all simulated time per configuration, completed or not;
+    - time per completed part (all time / completions), as the relative
+      saving of a with a bootstrap over configurations, against 3 %.
+    Successful-cycle means of each controller alone are not compared,
+    because the controllers complete different configurations."""
+    both = [p for p in found if _completed(p.a) and _completed(p.b)]
+    saved = [float(p.b["cycle_time_s"]) - float(p.a["cycle_time_s"]) for p in both]
+    cycle = describe(saved)
+    timed = [p for p in found if _time(p.a) is not None and _time(p.b) is not None]
+    total = describe([float(_time(p.b) or 0.0) - float(_time(p.a) or 0.0)
+                      for p in timed])
+    return {"completed_cycle_saving_s": cycle,
+            "completed_cycle_practical": practical(
+                cycle.get("mean"), cycle.get("low"), cycle.get("high"),
+                THRESHOLDS["time_s"]),
+            "all_time_saving_s": total,
+            "time_per_completed_part": per_part(timed)}
+
+
+def per_part(found: Sequence[Pair], resamples: int = RESAMPLES,
+             seed: int = SEED) -> dict[str, Any]:
+    ta = np.asarray([_time(p.a) or 0.0 for p in found], dtype=float)
+    tb = np.asarray([_time(p.b) or 0.0 for p in found], dtype=float)
+    ca = np.asarray([_completed(p.a) for p in found], dtype=float)
+    cb = np.asarray([_completed(p.b) for p in found], dtype=float)
+    if not len(found) or not ca.sum() or not cb.sum():
+        return {"a_s": None, "b_s": None, "relative_saving": None}
+
+    def saving(index: np.ndarray) -> np.ndarray:
+        a = ta[index].sum(axis=-1) / np.maximum(ca[index].sum(axis=-1), 1e-12)
+        b = tb[index].sum(axis=-1) / np.maximum(cb[index].sum(axis=-1), 1e-12)
+        return np.asarray((b - a) / b)
+    rng = np.random.default_rng(seed)
+    draws = saving(rng.integers(0, len(found), (resamples, len(found))))
+    estimate = float(saving(np.arange(len(found))))
+    low, high = (float(x) for x in np.percentile(draws, [2.5, 97.5]))
+    return {"a_s": float(ta.sum()) / float(ca.sum()),
+            "b_s": float(tb.sum()) / float(cb.sum()),
+            "relative_saving": estimate, "low": low, "high": high,
+            "practical": practical(estimate, low, high, THRESHOLDS["time_per_part"])}
