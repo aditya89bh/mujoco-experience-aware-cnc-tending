@@ -254,7 +254,7 @@ same 7 configurations:
 
 **Collision and unwanted contact.** The only collision episode was B125
 (irregular part, F14 high), for every controller. There the dropped part
-touched the first two robot links: 3 contacts.
+touched robot links `link0` and `link1`: 3 contacts.
 
 **Interlock rejections.** These are the machine interlock refusing a
 request; none is a violation. Almost all were `confirm_loaded` refused
@@ -279,3 +279,65 @@ rate is 1.9 %.
   real sensors.
 - With 7 unsafe episodes per controller, differences in unsafe rate
   smaller than a few percentage points cannot be detected.
+
+## 5. Limitations
+
+**Simulation.** Every episode ran in one MuJoCo model of one cell:
+- MuJoCo 4.0.1, deterministic;
+- one robot, one vise, one machine.
+
+Contact, friction and slip are the simulator's. They have not been
+checked against a real cell. Cycle times are simulated seconds, not
+measured production times. Nothing here is evidence about factory
+downtime, throughput or cost.
+
+**Exact-state observation.** Controllers and failure detection read the
+simulator's exact state:
+- poses, contacts and seating errors carry no noise, latency or calibration error;
+- memory retrieves on exact features.
+
+Imperfect observation could change both how often recovery succeeds and
+how well memory matches experience. It was deliberately left to
+Phase 8.
+
+**Workpieces.** There were three shapes (billet, cylinder, irregular),
+varied within the sampler's ranges:
+- mass about 0.2-1.2 kg;
+- friction 0.3-1.0;
+- start yaw, centre-of-mass and vise offsets.
+
+Nothing shows how the controllers would behave on an unfamiliar shape or
+outside those ranges. Group B is not balanced by workpiece: irregular 54,
+billet 48, cylinder 42.
+
+**Sample size.** 300 configurations, each run once per controller:
+- the primary outcome had a power of about 0.39 for the pilot's effect (6.7 % better against 3.3 % worse);
+- it had a power of 0.91 for 10 % against 3 %.
+
+The observed result (3 % better, 6.7 % worse) cannot rule out a small
+benefit or a small loss below those sizes. The time and attempts
+intervals are narrow enough to exclude the pre-registered practical
+thresholds. Subgroups (3 configurations per scenario and severity,
+9 per scenario) are exploratory and too small for conclusions.
+
+**Failure coverage.** 16 single scenarios at three fixed severities,
+each injected once per episode, with the nominal part and fixture. There
+were no compound failures, no gradual wear and no failures outside the
+library. Three scenarios (F09, F11, F13) were never completed by any
+controller. For those, the evaluation shows only that every controller
+escalated safely.
+
+**Memory-corpus coverage.** The store holds 450 experiences from 150
+episodes on 60 normal-variation configurations (Phase 6C population-1):
+- it covers the carry and insertion options for each shape;
+- it does not cover grip options well enough to act on, which is why memory never changed a grip;
+- it contains no injected-failure episodes, so in Group B memory decided from normal-running evidence only.
+
+The store was not enlarged, rebuilt or tuned for this evaluation. A
+different or larger corpus could give different results. Phase 7 shows
+nothing about how memory performance changes with corpus size.
+
+**Remaining uncertainty.**
+- The paired outcome's interval (-0.073 to -0.003) leans towards `tuned-v3`, but the pre-registered test is not significant.
+- The worse configurations concentrate in Group A (16 of 20), in an unadjusted per-group result.
+- Each configuration ran once. Determinism makes a repeat identical (30 of 30 reproduced), but it does not sample run-to-run physical variation, because the simulation has none.
