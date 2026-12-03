@@ -1,0 +1,11 @@
+{
+  "run": "engineering-2",
+  "description": "Phase 6C item 24b: the tuned conventional controller (tuned-v3: reactive-v3 with always-staged insertion, the fixed rule the development insertion comparison supports) on the same configurations as engineering-1 (same matrix seed and offset), so it pairs with nominal-v3, conventional-v3 and reactive-v3 there. Declared after insertion-compare-1 was analysed and before engineering-1 results were read.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 36,
+  "targets": [
+    {"parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 6,
+     "controllers": ["tuned-v3"]}
+  ]
+}

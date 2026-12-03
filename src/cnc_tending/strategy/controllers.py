@@ -10,7 +10,10 @@ They differ only in the selector that picks among the validated options:
   (``strategy.conventional.ConventionalSelector``);
 - ``reactive-v3``: the conventional rules with in-episode adaptation
   (``AdaptiveConventionalSelector``); frozen as the Phase 6C conventional
-  baseline (item 24). reactive-v1 and reactive-v2 are unchanged.
+  baseline (item 24). reactive-v1 and reactive-v2 are unchanged;
+- ``tuned-v3``: reactive-v3 with the fixed rule the development
+  comparisons support (always staged insertion,
+  ``strategy.tuned.TunedConventionalSelector``; item 24b).
 
 Memory selectors (``memory.v3``) are added by name with their store.
 """
@@ -24,6 +27,7 @@ from cnc_tending.strategy.conventional import (
     AdaptiveConventionalSelector,
     ConventionalSelector,
 )
+from cnc_tending.strategy.tuned import TunedConventionalSelector
 
 RECOVERY = "reactive-v2"
 BASELINE_V3 = "reactive-v3"
@@ -32,6 +36,7 @@ SELECTORS: dict[str, Callable[[], Selector]] = {
     "nominal-v3": NominalSelector,
     "conventional-v3": ConventionalSelector,
     BASELINE_V3: AdaptiveConventionalSelector,
+    "tuned-v3": TunedConventionalSelector,
 }
 
 
