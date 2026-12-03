@@ -11,17 +11,20 @@ local outcome of each choice point is computed from the episode
 
 from __future__ import annotations
 
+import json
 import time
 import traceback
+from collections import Counter
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from cnc_tending.evaluation.cells import build_cell, initial_state
 from cnc_tending.evaluation.controllers import spec
 from cnc_tending.evaluation.exposure import exposure
 from cnc_tending.evaluation.fingerprints import controller_fingerprint, digests
 from cnc_tending.evaluation.matrix import Configuration, Episode
-from cnc_tending.evaluation.schema import SCHEMA_VERSION
+from cnc_tending.evaluation.schema import SCHEMA_VERSION, validate
 from cnc_tending.failures.configuration import FailureScenarioConfig
 from cnc_tending.failures.engine import FailureInjector, run_injected_cycle
 from cnc_tending.failures.evaluation import evaluate
@@ -156,3 +159,77 @@ def check_store(stage: str, path: Path | None = None) -> dict[str, Any]:
 
     report = stores.verify(path or stores.STORE)
     return {"stage": stage, **report}
+
+
+# --- persistence (item 23) -----------------------------------------------------
+
+def read_records(out: Path) -> list[dict[str, Any]]:
+    """The finished records in ``out``. A final line cut off by an
+    interruption is not a result: it is moved to ``<out>.partial`` (kept,
+    never deleted) and the file is cut back to its last complete record."""
+    if not out.exists():
+        return []
+    text = out.read_text()
+    lines = text.split("\n")
+    records = []
+    for n, line in enumerate(lines):
+        if not line:
+            continue
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            if n != len(lines) - 1:
+                raise RuntimeError(f"{out}:{n + 1} is not a record") from None
+            with out.with_name(out.name + ".partial").open("a") as kept:
+                kept.write(line + "\n")
+            out.write_text("\n".join(lines[:n]) + ("\n" if n else ""))
+    return records
+
+
+def completeness(episodes: Sequence[Episode],
+                 records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Every declared episode exactly once, and nothing else."""
+    declared = [e.key for e in episodes]
+    found = Counter(r["key"] for r in records)
+    return {"declared": len(declared), "records": len(records),
+            "missing": sorted(set(declared) - set(found)),
+            "duplicates": sorted(k for k, n in found.items() if n > 1),
+            "undeclared": sorted(set(found) - set(declared))}
+
+
+def _append(stream: TextIO, record: dict[str, Any]) -> None:
+    problems = validate(record)
+    if problems:
+        raise RuntimeError(f"{record.get('key')}: invalid record: {problems}")
+    stream.write(json.dumps(record, default=str) + "\n")
+    stream.flush()
+
+
+def run(episodes: Sequence[Episode], out: Path, workers: int = 1,
+        runner: Callable[[Episode], dict[str, Any]] = run_episode,
+        check: bool = True) -> dict[str, Any]:
+    """Run every declared episode not yet in ``out`` and append its record.
+    Re-running resumes: finished episodes are skipped and never rewritten.
+    Stops before running anything if ``out`` holds a duplicate or an
+    undeclared episode."""
+    before = check_store("before") if check else None
+    records = read_records(out)
+    state = completeness(episodes, records)
+    if state["duplicates"] or state["undeclared"]:
+        raise RuntimeError(f"{out}: {len(state['duplicates'])} duplicate and "
+                           f"{len(state['undeclared'])} undeclared episodes")
+    done = {r["key"] for r in records}
+    todo = [e for e in episodes if e.key not in done]
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with out.open("a") as stream:
+        _execute(todo, stream, workers, runner, out)
+    after = check_store("after") if check else None
+    final = completeness(episodes, read_records(out))
+    return {"ran": len(todo), "skipped": len(done), "store_before": before,
+            "store_after": after, **final}
+
+
+def _execute(todo: Sequence[Episode], stream: TextIO, workers: int,
+             runner: Callable[[Episode], dict[str, Any]], out: Path) -> None:
+    for episode in todo:
+        _append(stream, runner(episode))
