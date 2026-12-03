@@ -25,3 +25,26 @@ def test_group_a_normal_variation() -> None:
     assert {e.controller for e in episodes} == FIVE
     # deterministic expansion
     assert [c.id for c in load(A)[1]] == [c.id for c in configs]
+
+
+def test_group_b_injected_failures() -> None:
+    from cnc_tending.failures.configuration import FailureScenarioConfig
+    from cnc_tending.failures.scenarios import plan
+    from cnc_tending.failures.severity import Severity
+    from cnc_tending.failures.taxonomy import FailureId
+
+    _, configs, episodes = load(B)
+    assert len(configs) == 144 and len(episodes) == 720
+    cells = Counter((c.failure_id, c.severity) for c in configs)
+    assert len(cells) == 48 and set(cells.values()) == {3}
+    assert {c.seed for c in configs} <= set(GROUP_SEEDS["B"])
+    assert not {c.seed for c in configs} & {c.seed for c in load(A)[1]}
+    for c in configs:
+        assert c.variation.mass_kg is None and c.variation.fixture_offset_m == (0, 0)
+        if c.failure_id in ("F02", "F10"):
+            assert c.part != "cylinder"
+        # every scenario applies to its workpiece (raises otherwise)
+        plan(FailureScenarioConfig(FailureId(c.failure_id), Severity(c.severity),
+                                   options=dict(c.options)), c.part)
+    assert all(dict(c.options) == {"target": "raw_workpiece"}
+               for c in configs if c.failure_id == "F14")
