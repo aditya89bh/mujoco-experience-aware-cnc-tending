@@ -312,3 +312,59 @@ def insertion_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
             **{part: choice_table(records, a, b, "insertion", extra,
                                   where=lambda pair, part=part: pair.part == part)
                for part in parts}}
+
+
+# --- item 42: abstention -------------------------------------------------------
+
+def abstentions(records: Sequence[Record], memory: str = "memory-hybrid-v3",
+                reference: str = "tuned-v3") -> dict[str, Any]:
+    """Every decision where ``memory`` did not override its fallback:
+    ``abstained`` (no alternative had evidence from enough independent
+    configurations) or ``kept`` (the evidence did not favour another
+    option). For each, whether ``reference`` executed a different option
+    there and, if so, the paired episode outcome:
+
+    - reference chose differently and memory's episode was worse: a
+      possibly missed opportunity;
+    - reference chose differently and memory's episode was better: the
+      fallback served better than the reference's choice (memory's
+      restraint avoided nothing by itself, but lost nothing);
+    - same option, or no difference in outcome: no consequence.
+    Outcomes are whole-episode and associated with, not caused by, the
+    decision."""
+    from cnc_tending.evaluation.metrics import memory_decisions
+
+    rows = []
+    for configuration, group in sorted(by_configuration(records).items()):
+        r, ref = group.get(memory), group.get(reference)
+        if r is None or ref is None:
+            continue
+        theirs = first_decisions(ref)
+        seen: set[str] = set()
+        for d in memory_decisions(r):
+            if d["changed"] or d["kind"] not in ("abstained", "kept") \
+                    or d["choice"] in seen:
+                continue
+            seen.add(d["choice"])
+            other = theirs.get(d["choice"])
+            result = outcome(Pair(configuration, r, ref))
+            if other is None or other == d["executed"]:
+                verdict = "same option as reference"
+            elif result == "worse":
+                verdict = "possibly missed opportunity"
+            elif result == "better":
+                verdict = "fallback did better than the reference option"
+            else:
+                verdict = "different option, same outcome"
+            rows.append({"configuration": configuration, "part": r.get("part"),
+                         "choice": d["choice"], "kind": d["kind"],
+                         "executed": d["executed"], f"{reference} option": other,
+                         "options_with_evidence": d["options_with_evidence"],
+                         "outcome": result, "verdict": verdict})
+    counts: dict[str, Counter[str]] = defaultdict(Counter)
+    for row in rows:
+        counts[f"{row['choice']} {row['kind']}"][row["verdict"]] += 1
+    return {"memory": memory, "reference": reference, "decisions": len(rows),
+            "by_choice": {k: dict(sorted(v.items()))
+                          for k, v in sorted(counts.items())},
+            "rows": rows}

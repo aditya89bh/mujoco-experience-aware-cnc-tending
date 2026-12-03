@@ -189,3 +189,24 @@ def test_insertion_comparison_per_workpiece() -> None:
     assert cylinder["outcomes"] == {"better": 1}
     assert cylinder["extra"]["tuned-v3 recovery_attempts"] == 2.0
     assert found["all"]["pairs_with_different_options"] == 1
+
+
+def test_abstentions() -> None:
+    abstain = {"choice": "insertion", "fallback": "nominal", "chosen": "nominal",
+               "changed": False,
+               "reason": "no alternative with enough independent evidence",
+               "evidence": {"nominal": {"configurations": 5, "support": 9},
+                            "staged": {"configurations": 1, "support": 1}}}
+    c2 = "A001|billet|5004|normal"
+    records = [rec("memory-hybrid-v3", decisions=[decision("insertion", "nominal")],
+                   memory=[abstain], recovery_attempts=2),
+               rec("tuned-v3", decisions=[decision("insertion", "staged")]),
+               rec("memory-hybrid-v3", c2, decisions=[decision("insertion", "nominal")],
+                   memory=[{**abstain, "reason": "evidence does not favour another"}]),
+               rec("tuned-v3", c2, decisions=[decision("insertion", "nominal")])]
+    found = p.abstentions(records)
+    assert found["decisions"] == 2
+    assert found["by_choice"] == {
+        "insertion abstained": {"possibly missed opportunity": 1},
+        "insertion kept": {"same option as reference": 1}}
+    assert found["rows"][0]["options_with_evidence"] == 1
