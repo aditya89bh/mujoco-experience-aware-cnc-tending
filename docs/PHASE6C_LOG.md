@@ -66,3 +66,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 31 | | collection situations: carry brisk / fast / validated, insertion nominal / staged; structured retrieval finds few similar configurations when the fixture varies (recorded, retrieval not changed) |
 | 32m | | population matrix declared (population-1: 150 episodes on 60 configurations of 6c-population seeds, part and fixture varied), before execution |
 | 34 | | pilot declared before the population run finished and before the store existed: 30 fresh 6c-pilot configurations x 5 controllers (tuned-v3, reactive-v3, memory structured / hybrid / disabled), measures, paired analysis code and fixed interpretation; `docs/PHASE6C_PILOT.md` |
+| 38 | | `cnc-phase6c` CLI, extending the existing per-phase pattern: run (resumable, --dry-run), table, headroom, build-store (refuses pilot and reserved seeds, never overwrites), coverage, pilot-report |
