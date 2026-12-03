@@ -1,4 +1,4 @@
-"""Phase 7 evaluation matrices (items 13-14).
+"""Phase 7 evaluation matrices (items 13-15).
 
 A matrix expands into *configurations* (the independent units) and
 *episodes* (one per configuration and controller). Seeds are drawn
@@ -101,3 +101,39 @@ def load(path: Path) -> tuple[dict[str, Any], list[Configuration], list[Episode]
     if len(keys) != len(set(keys)):
         raise ValueError("matrix repeats an episode")
     return matrix, found, episodes
+
+
+def _spread(values: list[float]) -> dict[str, float]:
+    ordered = sorted(values)
+    n = len(ordered)
+    return {"min": round(ordered[0], 5), "median": round(ordered[n // 2], 5),
+            "max": round(ordered[-1], 5)}
+
+
+def balance(configs: list[Configuration]) -> dict[str, Any]:
+    """Item 15: how the configurations divide between workpieces, failure
+    scenarios and severities, and the spread of each physical variation
+    per workpiece. Descriptive only; nothing is re-drawn from it."""
+    out: dict[str, Any] = {"configurations": len(configs), "parts": {},
+                           "scenarios": {}, "severities": {}, "variation": {}}
+    for c in configs:
+        out["parts"][c.part] = out["parts"].get(c.part, 0) + 1
+        if c.failure_id:
+            row = out["scenarios"].setdefault(c.failure_id, {})
+            row[c.part] = row.get(c.part, 0) + 1
+            out["severities"][c.severity] = out["severities"].get(c.severity, 0) + 1
+    for part in sorted(out["parts"]):
+        found = [c.variation for c in configs if c.part == part]
+        if all(v == PhysicalVariation.none() for v in found):
+            out["variation"][part] = "nominal"
+            continue
+        out["variation"][part] = {
+            "mass_kg": _spread([v.mass_kg or 0.0 for v in found]),
+            "friction": _spread([v.friction or 0.0 for v in found]),
+            "com_offset_norm_m": _spread([sum(x * x for x in v.com_offset_m) ** 0.5
+                                          for v in found]),
+            "yaw_deg": _spread([v.yaw_deg for v in found]),
+            "fixture_offset_norm_m": _spread(
+                [sum(x * x for x in v.fixture_offset_m) ** 0.5 for v in found]),
+            "jaw_friction": _spread([v.jaw_friction or 0.0 for v in found])}
+    return out

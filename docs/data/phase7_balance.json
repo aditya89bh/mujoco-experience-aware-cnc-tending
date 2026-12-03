@@ -1,0 +1,208 @@
+{
+ "A": {
+  "configurations": 156,
+  "parts": {
+   "billet": 52,
+   "cylinder": 52,
+   "irregular": 52
+  },
+  "scenarios": {},
+  "severities": {},
+  "variation": {
+   "billet": {
+    "mass_kg": {
+     "min": 0.2028,
+     "median": 0.7894,
+     "max": 1.1719
+    },
+    "friction": {
+     "min": 0.3013,
+     "median": 0.6309,
+     "max": 0.9992
+    },
+    "com_offset_norm_m": {
+     "min": 0.00303,
+     "median": 0.01367,
+     "max": 0.01905
+    },
+    "yaw_deg": {
+     "min": -7.729,
+     "median": 0.542,
+     "max": 7.901
+    },
+    "fixture_offset_norm_m": {
+     "min": 0.00267,
+     "median": 0.008,
+     "max": 0.01386
+    },
+    "jaw_friction": {
+     "min": 0.5136,
+     "median": 0.7447,
+     "max": 0.9876
+    }
+   },
+   "cylinder": {
+    "mass_kg": {
+     "min": 0.2122,
+     "median": 0.6492,
+     "max": 1.1992
+    },
+    "friction": {
+     "min": 0.3243,
+     "median": 0.719,
+     "max": 0.997
+    },
+    "com_offset_norm_m": {
+     "min": 0.00313,
+     "median": 0.00995,
+     "max": 0.01738
+    },
+    "yaw_deg": {
+     "min": -7.528,
+     "median": 1.588,
+     "max": 7.944
+    },
+    "fixture_offset_norm_m": {
+     "min": 0.00141,
+     "median": 0.00811,
+     "max": 0.01308
+    },
+    "jaw_friction": {
+     "min": 0.5116,
+     "median": 0.7733,
+     "max": 0.979
+    }
+   },
+   "irregular": {
+    "mass_kg": {
+     "min": 0.2192,
+     "median": 0.7818,
+     "max": 1.199
+    },
+    "friction": {
+     "min": 0.3027,
+     "median": 0.7158,
+     "max": 0.9996
+    },
+    "com_offset_norm_m": {
+     "min": 0.00274,
+     "median": 0.01193,
+     "max": 0.01996
+    },
+    "yaw_deg": {
+     "min": -7.829,
+     "median": -1.953,
+     "max": 7.704
+    },
+    "fixture_offset_norm_m": {
+     "min": 0.00249,
+     "median": 0.00902,
+     "max": 0.0134
+    },
+    "jaw_friction": {
+     "min": 0.5063,
+     "median": 0.7502,
+     "max": 0.9897
+    }
+   }
+  }
+ },
+ "B": {
+  "configurations": 144,
+  "parts": {
+   "billet": 48,
+   "cylinder": 42,
+   "irregular": 54
+  },
+  "scenarios": {
+   "F01": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F02": {
+    "billet": 3,
+    "irregular": 6
+   },
+   "F03": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F04": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F05": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F06": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F07": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F08": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F09": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F10": {
+    "billet": 3,
+    "irregular": 6
+   },
+   "F11": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F12": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F13": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F14": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F15": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   },
+   "F16": {
+    "billet": 3,
+    "cylinder": 3,
+    "irregular": 3
+   }
+  },
+  "severities": {
+   "low": 48,
+   "medium": 48,
+   "high": 48
+  },
+  "variation": {
+   "billet": "nominal",
+   "cylinder": "nominal",
+   "irregular": "nominal"
+  }
+ }
+}

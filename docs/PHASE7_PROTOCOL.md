@@ -198,3 +198,28 @@ range unused:
 - No experience in the evaluated store comes from it.
 - None of the 84 committed matrices and data files, nor any local result
   file, names a seed in it.
+
+## 5. Balance and coverage (item 15)
+
+`evaluation.matrix.balance` describes both matrices; the values are in
+`docs/data/phase7_balance.json`. Nothing was re-drawn after looking at
+them.
+
+- **Group A** has 52 configurations per workpiece. On every workpiece
+  the variations span the sampler's ranges: mass about 0.2-1.2 kg,
+  friction 0.3-1.0, starting yaw beyond ±6 degrees, centre-of-mass and
+  vise offsets up to about 2 cm and 1.4 cm, jaw friction 0.5-1.0. The
+  memory store was populated by the same sampler (6c-population seeds),
+  so the evaluation draws from the distribution the store covers. It does
+  not reuse any of its configurations.
+- **Group B** has each severity 48 times and each scenario 9 times. The
+  workpieces are not balanced: irregular 54, billet 48, cylinder 42,
+  because F02 and F10 do not apply to the cylinder and use the irregular
+  part in its place. Per-workpiece results in Group B are therefore
+  reported with their own denominators and are not pooled across
+  workpieces as rates. Group B uses the nominal part and fixture, so a
+  difference in it comes from the failure, not from a variation.
+- **Pooling.** The primary outcome pools the 300 configurations. The
+  groups differ in kind (normal running against injected failure), so
+  every outcome is also reported for each group separately, as the
+  specification requires.

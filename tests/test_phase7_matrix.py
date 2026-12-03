@@ -48,3 +48,23 @@ def test_group_b_injected_failures() -> None:
                                    options=dict(c.options)), c.part)
     assert all(dict(c.options) == {"target": "raw_workpiece"}
                for c in configs if c.failure_id == "F14")
+
+
+def test_balance_and_coverage_recorded() -> None:
+    import json
+
+    from cnc_tending.evaluation.matrix import balance
+
+    a, b = balance(load(A)[1]), balance(load(B)[1])
+    assert json.loads(Path("docs/data/phase7_balance.json").read_text()) == {
+        "A": json.loads(json.dumps(a)), "B": json.loads(json.dumps(b))}
+    # Group A spans the sampler's ranges on every workpiece
+    for part in ("billet", "cylinder", "irregular"):
+        v = a["variation"][part]
+        assert v["mass_kg"]["min"] < 0.35 and v["mass_kg"]["max"] > 1.05
+        assert v["friction"]["min"] < 0.4 and v["friction"]["max"] > 0.9
+        assert v["yaw_deg"]["min"] < -6 and v["yaw_deg"]["max"] > 6
+    # Group B: balanced severities; the documented workpiece imbalance
+    assert b["severities"] == {"low": 48, "medium": 48, "high": 48}
+    assert b["parts"] == {"billet": 48, "cylinder": 42, "irregular": 54}
+    assert set(b["variation"].values()) == {"nominal"}
