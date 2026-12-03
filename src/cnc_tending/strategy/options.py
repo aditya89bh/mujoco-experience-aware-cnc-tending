@@ -32,7 +32,7 @@ from cnc_tending.strategy.parameters import (
     InsertionParameters,
 )
 
-OPTIONS_VERSION = "options/3"
+OPTIONS_VERSION = "options/4"
 MIN_BELOW_PADS_M = 0.005
 
 GRIP = GripParameters()
@@ -81,7 +81,16 @@ CARRY_VARIATIONS: tuple[tuple[str, CarryParameters], ...] = (
     ("careful", CAREFUL),
     ("brisk", CarryParameters(0.20, 0.75)),
     ("fast", CarryParameters(0.25, 1.0)),
+    ("brisk-gentle", CarryParameters(0.20, 0.40)),
+    ("fast-gentle", CarryParameters(0.25, 0.50)),
 )
+# Acceleration (item 12). The shared planner times every segment with a
+# symmetric minimum-jerk profile, so deceleration always equals
+# acceleration (peak speed ~ 1/T, peak acceleration ~ 1/T^2). The gentle
+# variants keep the faster cruise speed on long moves but halve the peak
+# acceleration and deceleration, which load the grasp at the start and
+# end of every move; an asymmetric profile would be a new planner
+# capability and is not introduced.
 INSERTION_VARIATIONS: tuple[tuple[str, InsertionParameters], ...] = (
     ("nominal", INSERTION),
     ("high-entry", replace(INSERTION, approach_height_m=0.14)),

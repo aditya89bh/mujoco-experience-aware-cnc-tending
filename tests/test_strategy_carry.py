@@ -24,3 +24,29 @@ def test_a_choice_never_raises_limits_recovery_lowered() -> None:
     cell.apply(carry("fast"))  # type: ignore[arg-type]
     assert cell.robot.held_limits == CAREFUL_LIMITS
     assert cell.capped_by_recovery
+
+
+def test_gentle_variants_change_acceleration_at_the_same_speed() -> None:
+    levels = {o.name: o.parameters for o in options("carry")}
+    for name in ("brisk", "fast"):
+        fast, gentle = levels[name], levels[f"{name}-gentle"]
+        assert fast.speed_m_s == gentle.speed_m_s  # type: ignore[union-attr]
+        assert gentle.acceleration_m_s2 < fast.acceleration_m_s2  # type: ignore[union-attr]
+
+
+def test_lower_acceleration_lengthens_a_short_held_move() -> None:
+    import numpy as np
+
+    from cnc_tending.manipulation.trajectory import MotionLimits, joint_trajectory
+
+    cell = strategy_cell("billet")
+    q = cell.robot.arm.q
+    goal = q + np.array((0.15, 0, 0, 0, 0, 0, 0))
+    durations = []
+    for acceleration in (1.0, 0.5):
+        limits = MotionLimits(max_tcp_speed_m_s=0.25,
+                              max_tcp_acceleration_m_s2=acceleration)
+        trajectory = joint_trajectory([q, goal], limits, 0.002,
+                                      kin=cell.robot.arm.kin)
+        durations.append(trajectory.duration)
+    assert durations[1] > durations[0]

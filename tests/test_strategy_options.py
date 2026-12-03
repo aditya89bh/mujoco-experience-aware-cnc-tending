@@ -50,7 +50,8 @@ def test_options_vary_one_parameter_at_a_time() -> None:
         for option in options(choice)[1:]:
             changed = [k for k, v in option.parameters.as_dict().items()
                        if base[k] != v]
-            assert len(changed) == (2 if choice == "carry" else 1)
+            assert len(changed) == (2 if choice == "carry" else 1) or (
+                choice == "carry" and option.name.endswith("gentle"))
     base = NOMINAL["grip"].as_dict()
     for option in grip_options(BILLET)[1:]:
         changed = [k for k, v in option.parameters.as_dict().items() if base[k] != v]
@@ -90,7 +91,8 @@ def test_carry_levels_are_tied_to_validated_limits() -> None:
     from cnc_tending.recovery.transport import CAREFUL_LIMITS
 
     levels = {o.name: o.parameters for o in options("carry")}
-    assert set(levels) == {"careful", "validated", "brisk", "fast"}
+    assert set(levels) == {"careful", "validated", "brisk", "fast", "brisk-gentle",
+                           "fast-gentle"}
     careful, validated = levels["careful"], levels["validated"]
     assert careful.speed_m_s == CAREFUL_LIMITS.max_tcp_speed_m_s  # type: ignore[union-attr]
     assert validated.speed_m_s == HELD_LIMITS.max_tcp_speed_m_s  # type: ignore[union-attr]

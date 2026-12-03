@@ -28,3 +28,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 09 | | grip comparison runner and matrix declared before execution |
 | **C** | | **Different transportation speeds** |
 | 11 | | carrying speed levels tied to validated limits (careful, validated, brisk, fast) |
+| 12 | | acceleration variants at the brisk and fast speeds (symmetric minimum-jerk: deceleration equals acceleration) |
