@@ -49,3 +49,4 @@ recovery strategy, memory algorithm or threshold.
 | 08 | | baseline freeze manifest (`evaluation.manifest`, `docs/data/phase7_freeze_manifest.json`): controllers with fingerprints, primary comparison, package digests, store report and provenance, workpiece configuration digests, implementation versions, recovery budget; `check()` refuses any difference |
 | **B** | | **Design the experiments** |
 | 09 | | research questions, primary comparison (hybrid-v3 vs tuned-v3), primary outcome (paired outcome order, exact sign test), key secondary outcomes S1-S4 with Holm adjustment, secondary and exploratory analyses; `docs/PHASE7_PROTOCOL.md` section 1 |
+| 10 | | practical thresholds fixed in advance: completion 5 pp, time 3 s per completed cycle and 3 % per completed part, recovery attempts 0.25 per episode, safety no increase; classification rules (meaningful, small, equivalent, inconclusive) and the justification rule for question 9; protocol section 2 |

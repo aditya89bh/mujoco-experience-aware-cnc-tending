@@ -86,3 +86,38 @@ Holm adjustment within each comparison:
 | 8 | Does hybrid retrieval beat structured retrieval? | hybrid vs structured |
 | 9 | Is the benefit large enough to justify a memory database? | Practical thresholds (section 2) against measured effects and overhead |
 | 10 | Can conventional engineering achieve the same more simply? | hybrid vs tuned compared with hybrid vs memory-disabled |
+
+## 2. Practical improvement thresholds (item 10)
+
+These thresholds were set from the scale of the task and the Phase 6C
+development data, not from any Phase 7 result. A completed cycle takes
+about 105-125 s of simulated time. Each recovery attempt costs roughly
+5-15 s and adds wear and risk.
+
+| Outcome | Smallest difference worth having | Basis |
+| --- | --- | --- |
+| Completion | 5 percentage points (1 more part in 20) | Below this, a cell's output barely changes, given the other limits on completion (cylinder seating, output settling) |
+| Time per completed cycle | 3 s (about 3 % of a cycle) | Below this, the difference is within one recovery step or one settle wait |
+| Time per completed part (all simulated time / completions) | 3 % | Same basis, including the time lost in failed episodes |
+| Recovery attempts | 0.25 per episode (1 fewer attempt in 4 episodes) | One attempt is the smallest unit of recovery work |
+| Safety | No increase at all | Any additional unsafe episode, dropped part or interlock violation is a harm, whatever the other gains |
+
+**How a measured difference is classified:**
+
+- **meaningful benefit:** the 95 % confidence interval excludes zero
+  and the point estimate reaches the threshold;
+- **detectable but small:** the CI excludes zero but the point estimate
+  is below the threshold;
+- **practically equivalent:** the whole 95 % CI lies within ±threshold;
+- **inconclusive:** otherwise.
+
+**When memory counts as justified (question 9):** memory justifies
+maintaining an experience database only if the primary pair shows all
+three of the following:
+
+- a meaningful benefit on at least one outcome;
+- no meaningful loss on another;
+- no safety increase.
+
+The memory overhead (retrieval time, store size) is reported alongside.
+It does not change the classification of the manufacturing outcomes.
