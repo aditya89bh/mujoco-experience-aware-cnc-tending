@@ -270,3 +270,46 @@ def safety_comparison(found: Sequence[Pair]) -> dict[str, Any]:
             or a["dropped"] > b["dropped"]
             or a["collision_episodes"] > b["collision_episodes"]
             or a["unsafe_end_state"] > b["unsafe_end_state"]}
+
+
+# --- items 50-52: subgroups (exploratory) -------------------------------------------
+
+EXPLORATORY = ("exploratory: unadjusted, not a confirmatory finding "
+               "(protocol section 1)")
+
+
+def subgroup_summary(found: Sequence[Pair]) -> dict[str, Any]:
+    """The primary outcome and the four key outcomes in one subgroup,
+    as counts and point estimates. Each subgroup has its own denominator."""
+    from cnc_tending.evaluation.metrics import unsafe
+    from cnc_tending.evaluation.paired import classify
+
+    both = [p for p in found if _completed(p.a) and _completed(p.b)]
+    saved = [float(p.b["cycle_time_s"]) - float(p.a["cycle_time_s"]) for p in both]
+    retries = [float(p.b.get("recovery_attempts", 0))
+               - float(p.a.get("recovery_attempts", 0)) for p in found]
+    return {"pairs": len(found), **{k: v for k, v in classify(found).items()
+                                    if k != "pairs"},
+            "a_completed": sum(_completed(p.a) for p in found),
+            "b_completed": sum(_completed(p.b) for p in found),
+            "both_completed": len(both),
+            "mean_cycle_saving_s": sum(saved) / len(saved) if saved else None,
+            "mean_attempts_saved": sum(retries) / len(retries) if retries else None,
+            "a_unsafe": sum(unsafe(p.a) for p in found),
+            "b_unsafe": sum(unsafe(p.b) for p in found)}
+
+
+def subgroups(found: Sequence[Pair], key: Any) -> dict[str, Any]:
+    groups: dict[str, list[Pair]] = {}
+    for p in found:
+        groups.setdefault(str(key(p)), []).append(p)
+    return {"status": EXPLORATORY,
+            **{k: subgroup_summary(v) for k, v in sorted(groups.items())}}
+
+
+def by_workpiece(found: Sequence[Pair]) -> dict[str, Any]:
+    """Item 50: billets, cylinders and irregular parts, in each group and
+    both together (Group B workpieces are unbalanced: protocol section 5)."""
+    return {"all": subgroups(found, lambda p: p.part),
+            **{g: subgroups([p for p in found if p.group == g], lambda p: p.part)
+               for g in GROUPS}}

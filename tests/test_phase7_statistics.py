@@ -114,3 +114,19 @@ def test_safety_comparison() -> None:
     worse = s.safety_comparison(found)
     assert worse["only_a_unsafe"] == 1 and worse["safety_increase"]
     assert worse["p_value"] == 1.0 and worse["a"]["upper_bound_if_zero"] is None
+
+
+def test_subgroups_by_workpiece() -> None:
+    records = []
+    for i, part in enumerate(["billet", "cylinder", "irregular"] * 2):
+        group = "A" if i < 3 else "B"
+        cfg = f"{group}{i:03d}|{part}|1|n"
+        records += [rec("memory-hybrid-v3", i, group, configuration=cfg, part=part,
+                        cycle_time_s=90.0 if part == "billet" else 100.0),
+                    rec("tuned-v3", i, group, configuration=cfg, part=part)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    rows = s.by_workpiece(found)
+    assert rows["all"]["status"].startswith("exploratory")
+    assert rows["all"]["billet"]["pairs"] == 2 and rows["all"]["billet"]["better"] == 2
+    assert rows["A"]["cylinder"]["same"] == 1
+    assert rows["B"]["billet"]["mean_cycle_saving_s"] == pytest.approx(10.0)
