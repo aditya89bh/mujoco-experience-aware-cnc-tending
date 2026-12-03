@@ -255,3 +255,41 @@ def grip_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
         return {"grasp_attempts": g["grasp_attempts"],
                 "failed_grasps": g["failed_grasps"], "carry_slip_m": g["carry_slip_m"]}
     return choice_table(records, a, b, "grip", extra)
+
+
+HIGH_SLIP_M = 0.001   # reactive-v3's lift-slip level for the cautious carry (read only)
+
+
+def lift_slip(r: Record) -> float | None:
+    """The lift slip the controller measured before deciding the carry."""
+    for d in r.get("decisions", []):
+        if d.get("choice") == "carry":
+            value = d.get("context", {}).get("lift_slip_m")
+            return None if value is None else float(value)
+    return None
+
+
+def high_slip_billet(pair: Pair) -> bool:
+    """Phase 6C's case: a billet whose lift slip exceeded 1 mm in either
+    episode (the condition under which reactive-v3, and so tuned-v3, carry
+    at the validated speed)."""
+    slips = [s for s in (lift_slip(pair.a), lift_slip(pair.b)) if s is not None]
+    return pair.part == "billet" and any(s > HIGH_SLIP_M for s in slips)
+
+
+def carry_comparison(records: Sequence[Record], a: str = "memory-hybrid-v3",
+                     b: str = "tuned-v3") -> dict[str, Any]:
+    """Item 40: carry speed and acceleration, overall and on high-slip
+    billets, with transport time, carry slip, drops and cycle time."""
+    from cnc_tending.evaluation.metrics import transport_metrics
+
+    def extra(r: Record) -> dict[str, Any]:
+        t = transport_metrics(r)
+        return {"carry_speed_m_s": t["carry_speed_m_s"],
+                "transport_duration_s": t["transport_duration_s"],
+                "max_in_hand_motion_m": t["max_in_hand_motion_m"],
+                "dropped": float(t["dropped"]),
+                "cycle_time_s": r.get("cycle_time_s") if r.get("success") else None}
+    return {"all": choice_table(records, a, b, "carry", extra),
+            "high_slip_billets": choice_table(records, a, b, "carry", extra,
+                                              where=high_slip_billet)}

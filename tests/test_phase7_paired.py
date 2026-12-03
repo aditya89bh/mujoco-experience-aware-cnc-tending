@@ -148,3 +148,25 @@ def test_grip_comparison() -> None:
     assert cell["tuned-v3 first_time"] == 0 and cell["outcomes"] == {"better": 1}
     assert cell["extra"]["tuned-v3 failed_grasps"] == 1.0
     assert found["outcomes_where_options_differ"] == {"better": 1}
+
+
+def carry_decision(name: str, slip: float) -> dict[str, Any]:
+    return {"choice": "carry", "chosen": {"name": name, "parameters": {
+        "speed_m_s": {"brisk": 0.2, "validated": 0.1}[name]}},
+        "context": {"lift_slip_m": slip}}
+
+
+def test_carry_comparison_on_high_slip_billets() -> None:
+    c2 = "A001|irregular|5004|normal"
+    records = [rec("memory-hybrid-v3", decisions=[carry_decision("brisk", 0.0014)],
+                   cycle_time_s=108.0, local={"carry": {"success": True}}),
+               rec("tuned-v3", decisions=[carry_decision("validated", 0.0014)],
+                   cycle_time_s=124.0, local={"carry": {"success": True}}),
+               rec("memory-hybrid-v3", c2, decisions=[carry_decision("brisk", 0.0014)]),
+               rec("tuned-v3", c2, decisions=[carry_decision("validated", 0.0014)])]
+    found = p.carry_comparison(records)
+    high = found["high_slip_billets"]["cells"]["brisk vs validated"]
+    assert high["pairs"] == 1 and high["outcomes"] == {"better": 1}
+    assert high["extra"]["memory-hybrid-v3 carry_speed_m_s"] == 0.2
+    assert found["all"]["cells"]["brisk vs validated"]["pairs"] == 2
+    assert p.lift_slip(rec("fixed")) is None
