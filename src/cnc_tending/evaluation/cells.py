@@ -80,3 +80,17 @@ def model_digest(model: mujoco.MjModel) -> str:
         digest.update(name.encode())
         digest.update(np.ascontiguousarray(np.asarray(value, dtype=float)).tobytes())
     return digest.hexdigest()
+
+
+def initial_state(cell: CncCell) -> str:
+    """Digest of the compiled model and the state the episode starts from
+    (time, positions, velocities, controls, mocap poses, expected seating
+    orientation). Paired episodes must share it (item 18)."""
+    digest = hashlib.sha256(model_digest(cell.model).encode())
+    data = cell.data
+    for name in ("time", "qpos", "qvel", "act", "ctrl", "mocap_pos", "mocap_quat"):
+        digest.update(name.encode())
+        digest.update(np.ascontiguousarray(np.asarray(getattr(data, name),
+                                                      dtype=float)).tobytes())
+    digest.update(np.asarray(cell.expected_rotation, dtype=float).tobytes())
+    return digest.hexdigest()

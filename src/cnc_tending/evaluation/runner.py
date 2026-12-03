@@ -15,7 +15,7 @@ import time
 import traceback
 from typing import Any
 
-from cnc_tending.evaluation.cells import build_cell
+from cnc_tending.evaluation.cells import build_cell, initial_state
 from cnc_tending.evaluation.controllers import spec
 from cnc_tending.evaluation.matrix import Configuration, Episode
 from cnc_tending.failures.configuration import FailureScenarioConfig
@@ -83,6 +83,7 @@ def run_episode(episode: Episode) -> dict[str, Any]:
         "recovery": s.recovery, "store": s.store, "runner": RUNNER_VERSION}
     start = time.perf_counter()
     cell, handler = build_cell(episode.controller, c.part, c.seed, c.variation)
+    record["initial_state"] = initial_state(cell)
     timed: TimedSelector | None = None
     if isinstance(cell, StrategyCell):
         timed = TimedSelector(cell.selector)

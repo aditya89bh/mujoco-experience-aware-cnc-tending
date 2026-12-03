@@ -56,3 +56,34 @@ def test_episode_record(short_records: dict[str, dict[str, Any]]) -> None:
     assert fixed["recovery_attempts"] == 0 and fixed["decisions"] == []
     assert hybrid["decisions"] and len(hybrid["selector_calls_s"]) == len(
         hybrid["decisions"]) == len(hybrid["memory"])
+
+
+def test_paired_controllers_start_from_the_same_state() -> None:
+    from cnc_tending.evaluation.cells import initial_state
+
+    for part, seed, variation in (("billet", 0, NOMINAL),
+                                  ("irregular", 3, _varied("irregular", 3))):
+        states = set()
+        for name in CONTROLLERS:
+            cell, _ = build_cell(name, part, seed, variation)
+            states.add(initial_state(cell))
+            if isinstance(cell, StrategyCell):
+                cell.stop_monitor()
+        assert len(states) == 1
+    a, _ = build_cell("fixed", "billet", 0, NOMINAL)
+    b, _ = build_cell("fixed", "billet", 1, NOMINAL)
+    assert initial_state(a) != initial_state(b)       # the seed's spawn jitter
+
+
+def test_record_carries_initial_state(short_records: dict[str, dict[str, Any]]) -> None:
+    assert len({r["initial_state"] for r in short_records.values()}) == 1
+
+
+def _varied(part: str, seed: int) -> PhysicalVariation:
+    from pathlib import Path
+
+    from cnc_tending.environment.io import load_config
+    from cnc_tending.strategy.variations import sample, with_fixture
+
+    dims = load_config(Path("experiments") / f"{part}.json").workpiece.dimensions_m
+    return with_fixture(sample(seed, dims), seed)
