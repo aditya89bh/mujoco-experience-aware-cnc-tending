@@ -1,0 +1,13 @@
+{
+  "run": "phase7-a",
+  "group": "A",
+  "description": "Phase 7 Group A, normal manufacturing variation, no injected failure. 156 fresh configurations on reserved seeds 5000-5499 (drawn without replacement, shuffled by the matrix seed), 52 per workpiece, assigned in rotation billet, cylinder, irregular. Each configuration varies the supported physical conditions reproducibly from its seed: spawn position jitter (configuration seed), starting yaw up to 8 degrees, mass 0.2-1.2 kg, centre-of-mass offset, part friction 0.3-1.0 (strategy.variations.sample), vise position up to 10 mm in x and y and jaw friction 0.5-1.0 (with_fixture). Every controller runs every configuration from the same initial state. Declared before execution; see docs/PHASE7_PROTOCOL.md.",
+  "seed": 7001,
+  "seed_range": [5000, 5500],
+  "parts": ["billet", "cylinder", "irregular"],
+  "configurations_per_part": 52,
+  "vary_part": true,
+  "vary_fixture": true,
+  "controllers": ["fixed", "tuned-v3", "memory-structured-v3", "memory-hybrid-v3",
+                  "memory-disabled-v3"]
+}
