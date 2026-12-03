@@ -51,6 +51,9 @@ from cnc_tending.recovery.reactive import variant
 from cnc_tending.recovery.v2.reactive import ReactivePolicyV2
 
 TERMINAL = (A.ESCALATE, A.SAFE_STOP)
+DEFAULT_CONFIG = RetrievalConfig("v2-default")
+LEXICAL_WEIGHT = 0.3
+STRUCTURED_FLOOR = 0.3
 # Post-pilot remediation (v2r): primitives whose implementation changed in
 # recovery v2. Evidence about them recorded with the v1 primitive says
 # nothing about the v2 primitive and is excluded when ``exclude_stale``.
@@ -61,9 +64,6 @@ CAPABILITY_TAG = "recovery-v2"
 def stale(experience: RecoveryExperience) -> bool:
     return (experience.action.action in CHANGED_PRIMITIVES
             and experience.provenance.get("capabilities") != CAPABILITY_TAG)
-DEFAULT_CONFIG = RetrievalConfig("v2-default")
-LEXICAL_WEIGHT = 0.3
-STRUCTURED_FLOOR = 0.3
 
 
 def order_v2(offered: list[Proposal], verdict: Verdict) -> list[Proposal]:

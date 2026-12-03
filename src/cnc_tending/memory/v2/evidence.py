@@ -117,16 +117,6 @@ def rank(stats: Mapping[str, ActionStats], offered: list[str], default: str,
     else:
         verdict.reason = "alternative not clearly better than the default"
     return verdict
-    best = max(eligible, key=lambda o: (o.lower, o.mean, -offered.index(o.variant)))
-    base = posterior_mean(stats.get(default))
-    if best.variant == default:
-        verdict.reason = "evidence agrees with the reactive default"
-    elif best.lower - base >= margin:
-        verdict.recommended = best.variant
-        verdict.reason = "supported alternative"
-    else:
-        verdict.reason = "alternative not clearly better than the default"
-    return verdict
 
 
 def retry_view(neighbours: list[Neighbour], is_retry: bool) -> list[Neighbour]:

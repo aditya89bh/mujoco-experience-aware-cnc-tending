@@ -222,6 +222,11 @@ snapshots, verified by a content fingerprint.
 
 ## Results so far
 
+> Phase 6B revised memory as a separate, frozen v2
+> (`cnc_tending.memory.v2`); this document describes v1, which is
+> unchanged. See the [Phase 6B log](PHASE6B_LOG.md) and
+> [pilot](PHASE6B_PILOT.md).
+
 See [memory experiments](MEMORY_EXPERIMENTS.md). The population corpus
 has 288 episodes and 363 experiences. On the 170-episode validation
 matrix:

@@ -108,6 +108,9 @@ package. An adapter and its integration tests are planned for Phase 6.
    baseline (complete).
 6. Experience-memory port, upstream adapter, and structured and hybrid
    memory policies (complete).
+   - 6B. Experience quality, action diversity and retrieval calibration
+     (complete; see the Phase 7 readiness verdict in the
+     [Phase 6B log](docs/PHASE6B_LOG.md)).
 7. Four-controller paired evaluation (next).
 8. Generalization studies and memory ablations.
 9. Research release.
@@ -229,6 +232,37 @@ Phase 6 adds persistent experience memory (`cnc_tending.memory`).
 See [memory](docs/MEMORY.md), [memory experiments](docs/MEMORY_EXPERIMENTS.md),
 [shared capabilities](docs/SHARED_CAPABILITIES.md) and the
 [Phase 6 log](docs/PHASE6_LOG.md).
+
+Phase 6B gives memory a fair chance to improve recovery. It changes
+no Phase 6 result, controller, store or partition; everything revised is
+versioned separately (`memory/v2`, `recovery/v2`, both frozen by tests).
+
+- **Data:** paired alternative-action exploration on new seed
+  partitions produced store `population-2` (143 independent
+  configurations, up from 80; every situation now has at least two
+  independent configurations for some action, and 9 situations, up from
+  4, have two or more actions each seen in two or more configurations). See [Phase 6B data](docs/PHASE6B_DATA.md).
+- **Retrieval:** stage-relevant, relative and symmetry-aware similarity
+  with scales and thresholds selected on a tuning split and scored once
+  on a held-out split (Brier 0.062 for the v1-style retrieval, 0.038
+  selected). See [calibration](docs/PHASE6B_CALIBRATION.md).
+- **Shared engineering:** two capability gaps found while analysing
+  memory failures were repaired for every v2 controller (extraction
+  re-planning for F08, a grasp-retry check for irregular parts) and
+  frozen as `reactive-v2`. See [engineering](docs/PHASE6B_ENGINEERING.md).
+- **Pilot:** 160 pre-declared paired episodes (20 configurations, 8
+  arms). Completion rose from 8/20 (`reactive-v1`) to 14/20
+  (`reactive-v2`), helping 6 configurations and harming none. Memory
+  improved no outcome: v1 memory changed nothing, v2 memory harmed 1-2
+  episodes by escalating on stale evidence. After a labelled remediation
+  `structured-memory-v2r` matches `reactive-v2` on all 20 and
+  `hybrid-memory-v2r` keeps one harm. An oracle analysis of the
+  calibration branches explains why: at the genuine choices, the
+  reactive order was never worse than any alternative. See the
+  [pilot](docs/PHASE6B_PILOT.md).
+
+Every Phase 6B run and analysis can be reproduced with `cnc-phase6b`
+(see the [Phase 6B log](docs/PHASE6B_LOG.md#reproduction)).
 
 The repository does **not** yet supply the definitive four-controller
 comparison (Phase 7).

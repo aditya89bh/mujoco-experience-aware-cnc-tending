@@ -115,6 +115,30 @@ interface and only reorder the reactive proposals.
 
 See [memory](MEMORY.md).
 
+### Versioned revisions in Phase 6B
+
+Phase 6B leaves the frozen v1 sources untouched and adds parallel,
+separately frozen packages:
+
+- `recovery.v2`: the shared v2 re-entry grid, extraction re-planning,
+  the irregular-part grasp-retry check, `RecoveryCoordinatorV2` and
+  `ReactivePolicyV2` (registered as `reactive-v2`). Frozen by
+  `tests/test_recovery_v2_frozen.py`.
+- `memory.v2`: provenance and partitions, exploration scheduling and
+  budgets, independence accounting, features/2, representation/2,
+  geometry/2, the calibration harness, aggregation/2, ranking/2,
+  parameter recommendations, and `structured-memory-v2` /
+  `hybrid-memory-v2` (with the v2r stale-evidence option). Frozen,
+  together with the calibrated retrieval configuration, by
+  `tests/test_memory_v2_frozen.py`.
+- `analysis.population_v2`, `analysis.calibration_v2`,
+  `analysis.pilot_v2` and the `cnc-phase6b` command run the declared
+  Phase 6B experiments.
+
+The v2 memory controllers sit on `reactive-v2`, not `reactive-v1`, so
+memory is always compared with a reactive controller that has the same
+capabilities.
+
 ## Package layout evolution
 
 Keep code under `src/cnc_tending/` for import and wheel consistency. Add focused

@@ -242,3 +242,41 @@ def decisions_changed(records: Sequence[Mapping[str, Any]], arm: str) -> dict[st
             "abstained": sum(bool(t.get("abstained")) for t in traces),
             "recommended": sum(bool(t.get("recommended")) for t in traces),
             "escalate_first": sum(bool(t.get("escalate_first")) for t in traces)}
+
+
+# Declared paired comparisons (item 28): effect -> (base arm, other arm).
+COMPARISONS = {
+    "A_engineering(reactive-v1->reactive-v2)": ("reactive-v1", "reactive-v2"),
+    "memory_v1(reactive-v1->structured-v1)": ("reactive-v1", "structured-v1"),
+    "memory_v1(reactive-v1->hybrid-v1)": ("reactive-v1", "hybrid-v1"),
+    "memory_v2(reactive-v2->structured-v2)": ("reactive-v2", "structured-v2"),
+    "memory_v2(reactive-v2->hybrid-v2)": ("reactive-v2", "hybrid-v2"),
+    "B_data(structured-v2-pop1->structured-v2)": ("structured-v2-pop1",
+                                                  "structured-v2"),
+    "C_retrieval(structured-v2-v1retrieval->structured-v2)": (
+        "structured-v2-v1retrieval", "structured-v2"),
+    "memory_v2_pop1(reactive-v2->structured-v2-pop1)": ("reactive-v2",
+                                                        "structured-v2-pop1"),
+    "memory_v2_v1retrieval(reactive-v2->structured-v2-v1retrieval)": (
+        "reactive-v2", "structured-v2-v1retrieval"),
+}
+
+
+def report(records: Sequence[Mapping[str, Any]],
+           comparisons: Mapping[str, tuple[str, str]] = COMPARISONS) -> dict[str, Any]:
+    arms = {r["arm"] for r in records}
+    by_scenario: dict[str, dict[str, list[int]]] = defaultdict(
+        lambda: defaultdict(lambda: [0, 0]))
+    for r in records:
+        cell = by_scenario[r["arm"]][r["configuration"].split("|")[0]]
+        cell[0] += bool(r["success"])
+        cell[1] += 1
+    return {"episodes": len(records), "summary": summary(records),
+            "paired": {k: compare(records, *v) for k, v in comparisons.items()
+                       if set(v) <= arms},
+            "memory_decisions": {a: decisions_changed(records, a)
+                                 for a in sorted(arms)},
+            "completion_by_scenario": {a: {f: f"{s[0]}/{s[1]}"
+                                           for f, s in sorted(v.items())}
+                                       for a, v in sorted(by_scenario.items())},
+            "unsafe_episodes": sorted(r["key"] for r in records if unsafe(r))}
