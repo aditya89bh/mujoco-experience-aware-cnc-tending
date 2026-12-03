@@ -210,3 +210,22 @@ def test_abstentions() -> None:
         "insertion abstained": {"possibly missed opportunity": 1},
         "insertion kept": {"same option as reference": 1}}
     assert found["rows"][0]["options_with_evidence"] == 1
+
+
+def test_failure_evidence() -> None:
+    def changed(config: str, ok_ref: bool, result_time: float) -> list[dict[str, Any]]:
+        e = {"choice": "insertion", "fallback": "nominal", "chosen": "staged",
+             "changed": True, "reason": "more reliable: bound 0.6 vs nominal 0.2",
+             "evidence": {"nominal": {"success": 0.2, "configurations": 20},
+                          "staged": {"success": 0.9, "configurations": 10}}}
+        return [rec("memory-hybrid-v3", config, memory=[e], cycle_time_s=result_time,
+                    decisions=[decision("insertion", "staged")]),
+                rec("memory-disabled-v3", config, cycle_time_s=110.0,
+                    decisions=[decision("insertion", "nominal")],
+                    local={"insertion": {"success": ok_ref}})]
+    records = (changed("A000|billet|5003|normal", False, 100.0)
+               + changed("A001|billet|5004|normal", True, 120.0))
+    found = p.failure_evidence(records)
+    assert found["verdicts"] == {"avoided an ineffective action": 1,
+                                 "premature abandonment": 1}
+    assert found["rows"][0]["fallback stored_success"] == 0.2

@@ -368,3 +368,55 @@ def abstentions(records: Sequence[Record], memory: str = "memory-hybrid-v3",
             "by_choice": {k: dict(sorted(v.items()))
                           for k, v in sorted(counts.items())},
             "rows": rows}
+
+
+# --- item 43: learning from unsuccessful experience -------------------------------
+
+def failure_evidence(records: Sequence[Record], memory: str = "memory-hybrid-v3",
+                     reference: str = "memory-disabled-v3") -> dict[str, Any]:
+    """Changes memory made *away* from its fallback because the stored
+    experience of the fallback was unsuccessful (``more reliable``: the
+    alternative's lower bound beat the fallback's recorded success), judged
+    against ``reference``, which executes the fallback without memory:
+
+    - avoided an ineffective action: in the reference episode the fallback
+      did not succeed first time at that choice point, and memory's episode
+      was better or the same;
+    - premature abandonment: the fallback succeeded first time in the
+      reference episode and memory's episode was worse;
+    - otherwise: no clear consequence.
+    The stored success of the fallback and of the chosen option are kept
+    with each row."""
+    rows = []
+    for row in changed_decisions(records, memory, (reference,)):
+        if not str(row["reason"]).startswith("more reliable"):
+            continue
+        result = row[f"vs {reference}"]
+        fallback_ok = row.get(f"{reference} local_success")
+        if result == "missing":
+            verdict = "no reference"
+        elif fallback_ok is False and result in ("better", "same"):
+            verdict = "avoided an ineffective action"
+        elif fallback_ok and result == "worse":
+            verdict = "premature abandonment"
+        else:
+            verdict = "no clear consequence"
+        rows.append({**row, "verdict": verdict})
+    _attach_evidence(records, memory, rows)
+    counts = Counter(r["verdict"] for r in rows)
+    return {"memory": memory, "reference": reference, "changes": len(rows),
+            "verdicts": dict(sorted(counts.items())), "rows": rows}
+
+
+def _attach_evidence(records: Sequence[Record], memory: str,
+                     rows: list[dict[str, Any]]) -> None:
+    explanations = {(r["configuration"], e["choice"]): e for r in records
+                    if r["controller"] == memory for e in r.get("memory", [])
+                    if e.get("changed")}
+    for row in rows:
+        e = explanations.get((row["configuration"], row["choice"]), {})
+        evidence = e.get("evidence", {})
+        for side in ("fallback", "chosen"):
+            v = evidence.get(row[side], {})
+            row[f"{side} stored_success"] = v.get("success")
+            row[f"{side} stored_configurations"] = v.get("configurations")
