@@ -27,4 +27,5 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | **A** | | **Experience coverage and decision diagnostics** |
 | 01 | `ebb62e7` | experience-corpus coverage analysis |
 | 02 | `68eaef6` | action-selection opportunity analysis |
-| 03 | | abstention root-cause diagnostics (original decisions reproduced exactly) |
+| 03 | `ad6b9e8` | abstention root-cause diagnostics (original decisions reproduced exactly) |
+| 04 | | physical feature contribution analysis (population data only) |
