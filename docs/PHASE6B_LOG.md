@@ -29,4 +29,6 @@ preserved; anything revised is versioned separately (`memory/v2`,
 | 02 | `68eaef6` | action-selection opportunity analysis |
 | 03 | `ad6b9e8` | abstention root-cause diagnostics (original decisions reproduced exactly) |
 | 04 | `356ed73` | physical feature contribution analysis (population data only) |
-| 05 | | experience-quality improvement plan and declared exploration protocol |
+| 05 | `64177c5` | experience-quality improvement plan and declared exploration protocol |
+| **B** | | **Safe alternative-action exploration** |
+| 06 | | alternative-action exploration interface |
