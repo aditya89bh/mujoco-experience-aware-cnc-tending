@@ -9,9 +9,13 @@ handling parameters made choosable:
   regrasp use the validated grip;
 - **carry**: the speed and acceleration limits for every held motion
   (recovery may still lower them after a slip, never raise them);
-- **insertion**: the above-seat and door waypoints of the loading route,
-  the alignment height over the jaws and the final descent speed. They
-  apply while loading; unloading keeps the validated geometry.
+- **insertion**: the approach direction (above-seat height, door waypoint
+  depth and lateral shift), the insertion angle (final descent tilted
+  towards the open jaw side), the waypoints (alignment height over the
+  jaws, a staged descent that settles and re-measures) and the final
+  descent speed. They apply while loading; unloading keeps the validated
+  geometry. Every route is planned by the existing planner from the
+  current state, never replayed.
 
 At each choice point (start of acquisition for the grip; start of the
 carry to the machine for carrying limits and insertion, when the grip and
@@ -26,6 +30,7 @@ offered, the options rejected with reasons, and the option executed.
 
 from __future__ import annotations
 
+import math
 from typing import Any, Protocol
 
 import mujoco
@@ -33,6 +38,7 @@ import numpy as np
 
 from cnc_tending.machine.controller import MachineSettings
 from cnc_tending.manipulation.grasping import Manipulator, StageResult, tilted_down
+from cnc_tending.manipulation.planning import MotionError
 from cnc_tending.manipulation.trajectory import HELD_LIMITS, MotionLimits
 from cnc_tending.robot.kinematics import FloatArray, Pose
 from cnc_tending.strategy.monitor import CarryMonitor
@@ -52,7 +58,7 @@ from cnc_tending.strategy.parameters import (
 )
 from cnc_tending.tending.cnc import VISE_SUPPORTS, CncCell
 
-STRATEGY_VERSION = "strategy-cell/1"
+STRATEGY_VERSION = "strategy-cell/2"
 
 
 class Selector(Protocol):
@@ -286,8 +292,67 @@ class StrategyCell(CncCell):
 
     def door_via(self, rotation: FloatArray) -> Pose:
         above = self.above_seat(rotation)
-        y = self._active_insertion().door_via_y_m
-        return Pose(np.array((above.position[0], y, above.position[2])), rotation)
+        p = self._active_insertion()
+        return Pose(np.array((above.position[0] + p.entry_lateral_m, p.door_via_y_m,
+                              above.position[2])), rotation)
+
+    def insertion_waypoints(self, height: float) -> tuple[Pose, Pose]:
+        """Alignment pose and seated TCP pose for the active insertion,
+        starting from a TCP at ``height``.
+
+        The alignment pose is at the alignment height (``height`` itself
+        when none is chosen); with a descent angle it is moved towards the
+        open (movable-jaw, -y) side so the last move arrives on that slant.
+        The fixed jaw is on +y; the part stays level throughout."""
+        p = self._active_insertion()
+        tcp = self.seat_tcp()
+        if p.align_height_m > 0:
+            height = min(height, float(tcp.position[2]) + p.align_height_m)
+        rise = height - float(tcp.position[2])
+        side = rise * math.tan(math.radians(p.descent_angle_deg))
+        aligned = Pose(np.array((tcp.position[0], tcp.position[1] - side, height)),
+                       tcp.rotation)
+        return aligned, tcp
+
+    def plan_branch(self, rotation: FloatArray, held: bool) -> FloatArray:
+        """As ``CncCell.plan_branch``; with a chosen alignment waypoint or
+        descent angle the backward plan runs seat -> alignment pose -> above
+        seat -> door, the lines the forward motion will retrace."""
+        p = self._active_insertion()
+        if not (held and self.robot.held is not None
+                and (p.align_height_m > 0 or p.descent_angle_deg > 0)):
+            return super().plan_branch(rotation, held)
+        robot, planner = self.robot, self.robot.planner
+        robot.checker.set_scene(self.data.qpos)
+        above = self.above_seat(rotation)
+        aligned, seat = self.insertion_waypoints(float(above.position[2]))
+        seat_context = robot._context(VISE_SUPPORTS)
+        free_context = robot._context(())
+        attempts = planner.solver.solve_all(
+            seat, planner.solver.seeds(48, np.random.default_rng(planner.rng_seed)))
+        failures = []
+        for attempt in attempts:
+            if not attempt.success or not planner._clear(attempt.q, seat_context):
+                continue
+            try:
+                q = planner.linear_move(attempt.q, aligned, seat_context,
+                                        "seat->aligned").q[-1]
+                q = planner.linear_move(q, above, seat_context, "aligned->above").q[-1]
+                q = planner.linear_move(q, self.door_via(rotation), free_context,
+                                        "above->door").q[-1]
+            except MotionError as error:
+                failures.append(str(error))
+                continue
+            return np.asarray(q, dtype=float)
+        raise MotionError("no seat branch reaches the door: "
+                          + (failures[0] if failures else "no clear seat solution"))
+
+    def _dwell(self, seconds: float) -> None:
+        """Hold the arm still (measured position, at rest) for ``seconds``."""
+        arm = self.robot.arm
+        arm.hold()
+        for _ in range(int(round(seconds / self.model.opt.timestep))):
+            arm.step()
 
     def insert(self) -> StageResult:
         p = self._active_insertion()
@@ -296,15 +361,19 @@ class StrategyCell(CncCell):
         robot = self.robot
         robot.refresh_held()
         assert robot.held is not None
-        tcp = self.seat_tcp()
-        height = robot.tcp_pose().position[2]
-        if p.align_height_m > 0:
-            height = min(height, float(tcp.position[2]) + p.align_height_m)
-        aligned = Pose(np.array((tcp.position[0], tcp.position[1], height)),
-                       tcp.rotation)
+        aligned, tcp = self.insertion_waypoints(float(robot.tcp_pose().position[2]))
         result = robot.move_linear(aligned, "insert_align")
         if not result.ok:
             return result
+        if p.settle_s > 0:
+            # Staged: let the part settle in the hand, measure it again and
+            # re-plan the last move from the new measurement.
+            self._dwell(p.settle_s)
+            robot.refresh_held()
+            aligned, tcp = self.insertion_waypoints(float(robot.tcp_pose().position[2]))
+            result = robot.move_linear(aligned, "insert_realign")
+            if not result.ok:
+                return result
         carrying = robot.held_limits
         robot.held_limits = MotionLimits(
             max_tcp_speed_m_s=min(carrying.max_tcp_speed_m_s, p.descent_speed_m_s),

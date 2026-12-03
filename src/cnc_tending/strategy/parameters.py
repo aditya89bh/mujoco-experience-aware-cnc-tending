@@ -30,7 +30,7 @@ from cnc_tending.manipulation.grasping import GraspSettings
 from cnc_tending.manipulation.trajectory import HELD_LIMITS
 from cnc_tending.tending.cnc import APPROACH_HEIGHT_M, DOOR_VIA_Y, GRASP_TILT_DEG
 
-PARAMETERS_VERSION = "parameters/1"
+PARAMETERS_VERSION = "parameters/2"
 
 
 @dataclass(frozen=True)
@@ -108,17 +108,27 @@ class InsertionParameters(Parameters):
     door_via_y_m: float = DOOR_VIA_Y
     align_height_m: float = 0.0     # 0: align at the entry height (as today)
     descent_speed_m_s: float = HELD_LIMITS.max_tcp_speed_m_s
+    entry_lateral_m: float = 0.0    # door waypoint shifted along x (approach direction)
+    descent_angle_deg: float = 0.0  # final descent tilted from vertical
+    settle_s: float = 0.0           # staged descent: hold, re-measure, re-plan
 
     choice: ClassVar[str] = "insertion"
     # Approach height: the recovery re-entry study used 5-10 cm raises above
     # the 10 cm nominal; the roof bounds it. Door waypoint: inside the
-    # robot's reach in front of the door opening. Alignment height: 0 or
-    # 1-8 cm above the seated height. Descent no faster than carrying.
+    # robot's reach in front of the door opening, at most 6 cm either side
+    # of the seat line (the opening is 30 cm wide and the arm and part need
+    # clearance). Alignment height: 0 or 1-8 cm above the seated height.
+    # Descent no faster than carrying, and tilted at most 25 degrees so the
+    # fingers stay clear of the fixed jaw. A staged descent holds at most
+    # 0.5 s before re-measuring.
     LIMITS: ClassVar[dict[str, Limit]] = {
         "approach_height_m": Limit(0.05, 0.20, "m"),
         "door_via_y_m": Limit(-0.50, -0.36, "m"),
         "align_height_m": Limit(0.0, 0.08, "m"),
         "descent_speed_m_s": Limit(0.02, 0.25, "m/s"),
+        "entry_lateral_m": Limit(-0.06, 0.06, "m"),
+        "descent_angle_deg": Limit(0.0, 25.0, "deg"),
+        "settle_s": Limit(0.0, 0.5, "s"),
     }
 
 

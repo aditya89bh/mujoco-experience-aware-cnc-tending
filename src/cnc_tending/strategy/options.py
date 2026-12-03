@@ -32,7 +32,7 @@ from cnc_tending.strategy.parameters import (
     InsertionParameters,
 )
 
-OPTIONS_VERSION = "options/4"
+OPTIONS_VERSION = "options/5"
 MIN_BELOW_PADS_M = 0.005
 
 GRIP = GripParameters()
@@ -91,12 +91,29 @@ CARRY_VARIATIONS: tuple[tuple[str, CarryParameters], ...] = (
 # acceleration and deceleration, which load the grasp at the start and
 # end of every move; an asymmetric profile would be a new planner
 # capability and is not introduced.
+# Insertion (items 16-18): one-parameter variations of the validated
+# loading route (door waypoint -> above the seat -> vertical descent).
+# - approach direction (item 16): the door waypoint shifted 4 cm along x,
+#   so the part enters on a diagonal; or nearer the door; or higher or
+#   lower above the seat;
+# - insertion angle (item 17): the final descent tilted 10 or 20 degrees
+#   from vertical, arriving from the open (movable-jaw) side; the part
+#   itself stays level, as seating requires;
+# - waypoints (item 18): alignment 3 cm above the seat instead of at the
+#   entry height; a staged descent that stops there, lets the part settle,
+#   re-measures it in the hand and re-plans the last move; or a slower
+#   final descent.
 INSERTION_VARIATIONS: tuple[tuple[str, InsertionParameters], ...] = (
     ("nominal", INSERTION),
     ("high-entry", replace(INSERTION, approach_height_m=0.14)),
     ("low-entry", replace(INSERTION, approach_height_m=0.07)),
     ("near-door", replace(INSERTION, door_via_y_m=-0.38)),
+    ("from-left", replace(INSERTION, entry_lateral_m=-0.04)),
+    ("from-right", replace(INSERTION, entry_lateral_m=0.04)),
+    ("angled-10", replace(INSERTION, descent_angle_deg=10.0)),
+    ("angled-20", replace(INSERTION, descent_angle_deg=20.0)),
     ("low-align", replace(INSERTION, align_height_m=0.03)),
+    ("staged", replace(INSERTION, align_height_m=0.03, settle_s=0.3)),
     ("slow-descent", replace(INSERTION, descent_speed_m_s=0.05)),
 )
 

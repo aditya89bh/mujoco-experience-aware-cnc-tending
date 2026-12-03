@@ -51,7 +51,9 @@ def test_options_vary_one_parameter_at_a_time() -> None:
             changed = [k for k, v in option.parameters.as_dict().items()
                        if base[k] != v]
             assert len(changed) == (2 if choice == "carry" else 1) or (
-                choice == "carry" and option.name.endswith("gentle"))
+                choice == "carry" and option.name.endswith("gentle")) or (
+                option.name == "staged" and set(changed) == {"align_height_m",
+                                                             "settle_s"})
     base = NOMINAL["grip"].as_dict()
     for option in grip_options(BILLET)[1:]:
         changed = [k for k, v in option.parameters.as_dict().items() if base[k] != v]
