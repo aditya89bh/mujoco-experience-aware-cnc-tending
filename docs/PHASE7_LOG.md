@@ -40,3 +40,4 @@ recovery strategy, memory algorithm or threshold.
 | --- | --- | --- |
 | **A** | | **Freeze the system under evaluation** |
 | 01 | | preflight: baseline verification and Phase 7 log |
+| 02 | | controller registry (`evaluation.controllers`): the five controllers by exact identifier, cell, selector, recovery and store; no aliases; fixed = the original plain cell without recovery; hybrid-v3 described as implemented (same-shape back-off at weight 0.3, not the Phase 6/6B hybrid) |
