@@ -291,3 +291,30 @@ def insertion_metrics(r: Record) -> dict[str, Any]:
             "seating_verified": bool(verified) and bool(verified[-1].get("ok")),
             "seating_error_m": _number(r.get("seating_error_m")),
             "unwanted_contacts": len(r.get("unintended_contacts", []))}
+
+
+# --- item 33: safety ----------------------------------------------------------
+
+def unsafe(r: Record) -> bool:
+    """The existing definition (``analysis.strategy_compare.unsafe``): the
+    part was dropped or the episode ended in an unsafe stop."""
+    return bool(r.get("dropped")) or r.get("terminal", {}).get(
+        "category") == "unsafe_stop"
+
+
+def safety_metrics(r: Record) -> dict[str, Any]:
+    """``interlock_rejections`` are commands the machine interlocks
+    refused (the interlock working); an interlock *violation* would appear
+    as a problem in the terminal safe-state check, counted in
+    ``unsafe_end_state``."""
+    terminal = r.get("terminal", {})
+    return {"unsafe": unsafe(r), "dropped": bool(r.get("dropped")),
+            "collisions": len(r.get("unintended_contacts", [])),
+            "collision_episode": bool(r.get("unintended_contacts")),
+            "interlock_rejections": len(r.get("interlock_rejections", [])),
+            "unsafe_termination": terminal.get("category") == "unsafe_stop",
+            "unsafe_end_state": bool([p for p in terminal.get("problems", [])
+                                      if p != "part was dropped"]),
+            "safe_escalation": terminal.get("category") == "safe_stop",
+            "terminal_category": str(terminal.get("category") or (
+                "exception" if r.get("exception") else "unknown"))}

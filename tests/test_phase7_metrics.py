@@ -159,3 +159,22 @@ def test_insertion() -> None:
     assert found == {"insertion_option": "staged", "seated_first_attempt": False,
                      "insertion_attempts": 3, "seating_verified": True,
                      "seating_error_m": 0.0012, "unwanted_contacts": 1}
+
+
+def test_safety() -> None:
+    from cnc_tending.analysis.strategy_compare import unsafe
+
+    dropped = record(success=False, dropped=True,
+                     terminal={"category": "unsafe_stop",
+                               "problems": ["part was dropped"]})
+    found = m.safety_metrics(dropped)
+    assert found["unsafe"] and found["unsafe_termination"]
+    assert not found["unsafe_end_state"]
+    stopped = record(success=False, interlock_rejections=["clamp: interlock: door"],
+                     unintended_contacts=["a/b", "c/d"],
+                     terminal={"category": "safe_stop", "problems": []})
+    found = m.safety_metrics(stopped)
+    assert found["safe_escalation"] and not found["unsafe"]
+    assert found["collisions"] == 2 and found["interlock_rejections"] == 1
+    for r in (dropped, stopped, record()):
+        assert m.unsafe(r) == unsafe(r)      # the existing definition, unchanged
