@@ -328,3 +328,12 @@ def by_scenario(found: Sequence[Pair]) -> dict[str, Any]:
         out[scenario]["exposure"] = {e: sum(1 for p in mine if p.exposure == e)
                                      for e in ("both", "neither", "only_a", "only_b")}
     return out
+
+
+def by_severity(found: Sequence[Pair]) -> dict[str, Any]:
+    """Item 52: low, medium and high severity (Group B, 48 configurations
+    each), and each scenario at each severity (3 configurations a cell)."""
+    injected = [p for p in found if p.failure]
+    return {"severity": subgroups(injected, lambda p: p.severity),
+            "scenario_by_severity": subgroups(
+                injected, lambda p: f"{p.failure} {p.severity}")}

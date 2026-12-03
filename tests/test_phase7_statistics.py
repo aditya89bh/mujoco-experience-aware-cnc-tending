@@ -146,3 +146,19 @@ def test_subgroups_by_scenario_record_exposure() -> None:
     assert rows["F01"]["exposure"] == {"both": 1, "neither": 0, "only_a": 0,
                                        "only_b": 1}
     assert rows["F02"]["exposure"]["both"] == 1
+
+
+def test_subgroups_by_severity() -> None:
+    records = []
+    for i, severity in enumerate(["low", "high", "high"]):
+        cfg = f"B{i:03d}|billet|1|F05-{severity}"
+        records += [rec("memory-hybrid-v3", i, "B", configuration=cfg,
+                        failure_id="F05", severity=severity,
+                        success=severity == "low"),
+                    rec("tuned-v3", i, "B", configuration=cfg, failure_id="F05",
+                        severity=severity, success=False)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    rows = s.by_severity(found)
+    assert rows["severity"]["low"]["better"] == 1
+    assert rows["severity"]["high"]["same"] == 2
+    assert rows["scenario_by_severity"]["F05 high"]["pairs"] == 2
