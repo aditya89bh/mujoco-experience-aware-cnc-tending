@@ -59,6 +59,7 @@ def test_options_vary_one_parameter_at_a_time() -> None:
 
 def test_grip_positions_follow_the_part_geometry() -> None:
     assert names(BILLET) == {n for n, _ in GRIP_VARIATIONS}
+    assert "jaw gap" in grip_rejections(BILLET)["turned-90"]
     # Flat pads touch a cylinder on its tangent lines: only small offsets
     # keep that line on the 18 mm pads.
     assert {n for n in names(CYLINDER) if n.startswith("offset")} == {

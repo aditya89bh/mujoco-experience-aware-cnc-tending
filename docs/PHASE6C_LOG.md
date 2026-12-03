@@ -23,3 +23,4 @@ grip, carry and insert a part (40-item commit map, milestones A-H).
 | 05 | | strategy experience: context, exact parameters, implementation versions, measured execution, local and episode outcomes; 6C seed partitions |
 | **B** | | **Different gripping strategies** |
 | 06 | | grip positions from the part's contact geometry (flat faces, L-shaped step, cylinder tangent lines); executed offsets measured |
+| 07 | | grip orientations: wrist tilt 20-40 degrees and mirrored closing; 90-degree-turned grasp rejected (jaw gap, pad lean, opening) |

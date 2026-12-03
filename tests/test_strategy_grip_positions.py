@@ -65,3 +65,24 @@ def test_geometry_rejections_are_recorded_with_reasons() -> None:
 def test_retries_and_unloading_use_the_validated_grip() -> None:
     cell, _ = acquire("billet", "offset+16mm")
     assert cell.manipulator.grip.offset_m == 0.0  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(("grip", "closing_x", "tilt"), [
+    ("mirrored", -1.0, 30.0), ("tilt-40", 1.0, 40.0), ("centred", 1.0, 30.0)])
+def test_grip_orientation_is_physically_executed(grip: str, closing_x: float,
+                                                 tilt: float) -> None:
+    import math
+
+    cell, _ = acquire("billet", grip)
+    rotation = cell.robot.tcp_pose().rotation  # type: ignore[attr-defined]
+    # Fingers close along world +x or -x; the approach axis leans by the tilt.
+    assert rotation[0, 1] * closing_x > 0.99
+    lean = math.degrees(math.acos(-float(rotation[2, 2])))
+    assert abs(lean - tilt) < 1.0
+
+
+def test_turned_orientation_is_considered_and_rejected_with_reasons() -> None:
+    cell = strategy_cell("irregular", seed=6003)
+    cell.choose("grip")
+    reason = cell.decisions[0]["rejected"]["turned-90"][0]
+    assert "jaw gap" in reason and "80 mm across" in reason

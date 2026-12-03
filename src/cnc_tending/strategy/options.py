@@ -50,9 +50,24 @@ GRIP_VARIATIONS: tuple[tuple[str, GripParameters], ...] = (
     ("offset+16mm", replace(GRIP, offset_m=0.016)),
     ("shallow", replace(GRIP, depth_m=0.010)),
     ("deep", replace(GRIP, depth_m=0.022)),
+    ("tilt-20", replace(GRIP, tilt_deg=20.0)),
     ("tilt-25", replace(GRIP, tilt_deg=25.0)),
     ("tilt-35", replace(GRIP, tilt_deg=35.0)),
+    ("tilt-40", replace(GRIP, tilt_deg=40.0)),
+    ("mirrored", replace(GRIP, closing=-1)),
 )
+# Orientations considered and never offered in this cell, with the
+# physical reason (item 07). The vise clamps along world y, so the
+# fingers must close along x to leave the jaw faces free at seating, and
+# the wrist leans toward the door about world x, which keeps the pads
+# flat only on faces whose normal is x.
+TURNED_90_REASONS = (
+    "fingers closing along y would occupy the vise jaw gap at seating",
+    "a wrist leaning toward the door about x tilts pads closing along y off "
+    "the faces",
+)
+GRIPPER_OPEN_M = 0.08
+OPENING_MARGIN_M = 0.005
 # Carrying limits: the validated setting and two faster settings inside
 # the free-arm envelope (0.5 m/s, 2 m/s^2); a slower careful carry is a
 # recovery action, not an option, since it only costs time when nothing
@@ -95,8 +110,15 @@ def grip_options(part: PartView) -> list[ActionOption]:
 
 
 def grip_rejections(part: PartView) -> dict[str, str]:
-    """Why each generated grip position that is not offered was ruled out."""
-    out = {}
+    """Why each generated grip that is not offered was ruled out: positions
+    by contact geometry, the 90-degree-turned orientation by the cell's
+    clamping direction and the wrist lean (and, when it applies, the
+    gripper opening)."""
+    reasons = list(TURNED_90_REASONS)
+    across = float(part.dims_m[0] if part.shape == "irregular" else part.dims_m[1])
+    if part.shape != "cylinder" and across > GRIPPER_OPEN_M - OPENING_MARGIN_M:
+        reasons.append(f"part {across * 1e3:.0f} mm across the fingers")
+    out = {"turned-90": "; ".join(reasons)}
     for name, grip in GRIP_VARIATIONS:
         if grip.offset_m:
             ok, reason = _geometry(part, grip.offset_m).feasible()
