@@ -1,0 +1,13 @@
+{
+  "run": "grip-compare-1",
+  "description": "Phase 6C item 09: every grip option on the same configurations (part, development seed, sampled physical variation), other choices nominal, fault-free, reactive-v2 recovery. Declared before execution.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 0,
+  "targets": [
+    {"choice": "grip", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["centred", "offset-4mm", "offset+4mm", "offset-8mm", "offset+8mm",
+                 "offset-16mm", "offset+16mm", "shallow", "deep", "tilt-20", "tilt-25",
+                 "tilt-35", "tilt-40", "mirrored"]}
+  ]
+}

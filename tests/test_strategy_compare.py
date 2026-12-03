@@ -1,0 +1,41 @@
+"""Option comparison runner and headroom analysis (Phase 6C)."""
+
+from pathlib import Path
+
+from cnc_tending.analysis.strategy_compare import headroom, load_matrix, table
+from cnc_tending.memory.v3.provenance import PARTITIONS_6C
+
+
+def test_declared_grip_matrix_uses_development_seeds_only() -> None:
+    _, items = load_matrix(Path("experiments/strategy_grip_6c.json"))
+    seeds = {i.seed for i in items}
+    assert seeds <= set(PARTITIONS_6C["6c-development"])
+    configurations = {i.configuration for i in items}
+    assert len(configurations) == 12
+    # Every configuration is run with every option (paired comparison).
+    options = {i.option for i in items}
+    assert len(items) == len(configurations) * len(options)
+
+
+def rec(configuration: str, option: str, success: bool, time_s: float,
+        local: bool = True, dropped: bool = False) -> dict:
+    return {"configuration": configuration, "part": "billet", "variation": {},
+            "choice": "grip", "option": option, "executed": True, "success": success,
+            "cycle_time_s": time_s, "dropped": dropped, "terminal": {},
+            "local": {"grip": {"success": local}}}
+
+
+def test_headroom_counts_where_the_nominal_option_loses() -> None:
+    records = [rec("a", "centred", True, 120), rec("a", "deep", True, 119.5),
+               rec("b", "centred", False, 40), rec("b", "deep", True, 121),
+               rec("c", "centred", True, 120), rec("c", "deep", True, 110),
+               rec("d", "centred", True, 120, dropped=False),
+               rec("d", "deep", False, 30, dropped=True)]
+    result = headroom(records, "centred")
+    assert result["configurations"] == 4
+    assert result["nominal_loses"] == 2
+    assert result["nominal_loses_completion"] == 1
+    assert result["nominal_loses_time_only"] == 1
+    summary = table(records)
+    assert summary["grip:deep"]["unsafe"] == 1 and summary["grip:centred"][
+        "completed"] == 3
