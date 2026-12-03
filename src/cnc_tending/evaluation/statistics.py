@@ -227,3 +227,46 @@ def retry_comparison(found: Sequence[Pair]) -> dict[str, Any]:
                         > int(p.b.get("recovery_attempts", 0))),
             "practical": practical(saved.get("mean"), saved.get("low"),
                                    saved.get("high"), THRESHOLDS["retries"])}
+
+
+# --- item 49: safety --------------------------------------------------------------
+
+def upper_bound_zero(n: int) -> float | None:
+    """With no event in n episodes, the one-sided 95 % upper bound on the
+    rate (exact: 1 - 0.05^(1/n); about 3/n). Zero observed unsafe episodes
+    bound the rate; they do not show it is zero."""
+    return None if n == 0 else 1 - 0.05 ** (1 / n)
+
+
+def safety_comparison(found: Sequence[Pair]) -> dict[str, Any]:
+    """Unsafe episodes (protocol S4) with exact McNemar on the discordant
+    pairs, Wilson intervals and, where none occurred, the upper bound;
+    drops, collisions and interlock rejections side by side. Any
+    additional unsafe episode for a is a safety increase (protocol
+    section 2: no increase is acceptable)."""
+    from cnc_tending.evaluation.metrics import safety_metrics
+
+    sa = [safety_metrics(p.a) for p in found]
+    sb = [safety_metrics(p.b) for p in found]
+    both = list(zip(sa, sb, strict=True))
+    only_a = sum(1 for x, y in both if x["unsafe"] and not y["unsafe"])
+    only_b = sum(1 for x, y in both if y["unsafe"] and not x["unsafe"])
+    n = len(found)
+
+    def side(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        k = sum(r["unsafe"] for r in rows)
+        return {"unsafe": wilson(k, n),
+                "upper_bound_if_zero": upper_bound_zero(n) if k == 0 else None,
+                "dropped": sum(r["dropped"] for r in rows),
+                "collision_episodes": sum(r["collision_episode"] for r in rows),
+                "interlock_rejections": sum(r["interlock_rejections"] for r in rows),
+                "unsafe_end_state": sum(r["unsafe_end_state"] for r in rows),
+                "safe_escalations": sum(r["safe_escalation"] for r in rows)}
+    a, b = side(sa), side(sb)
+    return {"pairs": n, "a": a, "b": b, "only_a_unsafe": only_a,
+            "only_b_unsafe": only_b, "p_value": mcnemar_exact(only_a, only_b),
+            "test": "exact McNemar",
+            "safety_increase": a["unsafe"]["k"] > b["unsafe"]["k"]
+            or a["dropped"] > b["dropped"]
+            or a["collision_episodes"] > b["collision_episodes"]
+            or a["unsafe_end_state"] > b["unsafe_end_state"]}

@@ -99,3 +99,18 @@ def test_retry_comparison() -> None:
     assert r["attempts_saved"]["mean"] == pytest.approx(0.5)
     assert (r["a_total"], r["b_total"], r["fewer"], r["more"]) == (0, 20, 10, 0)
     assert r["practical"] == "meaningful benefit"
+
+
+def test_safety_comparison() -> None:
+    records = []
+    for i in range(100):
+        records += [rec("memory-hybrid-v3", i), rec("tuned-v3", i)]
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    safe = s.safety_comparison(found)
+    assert safe["a"]["unsafe"]["k"] == 0 and not safe["safety_increase"]
+    assert safe["a"]["upper_bound_if_zero"] == pytest.approx(0.0295, abs=1e-4)
+    records[0] = rec("memory-hybrid-v3", 0, dropped=True, success=False)
+    found, _ = s.pairs(records, "memory-hybrid-v3", "tuned-v3")
+    worse = s.safety_comparison(found)
+    assert worse["only_a_unsafe"] == 1 and worse["safety_increase"]
+    assert worse["p_value"] == 1.0 and worse["a"]["upper_bound_if_zero"] is None
