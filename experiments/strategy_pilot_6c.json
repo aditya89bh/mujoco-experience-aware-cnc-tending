@@ -1,0 +1,14 @@
+{
+  "run": "pilot-6c",
+  "description": "Phase 6C item 34: pilot on fresh 6c-pilot seeds. Five controllers on the same configurations (part and fixture varied, fault-free, reactive-v2 recovery for all): tuned-v3 (the strongest conventional controller the development data supports), reactive-v3 (the frozen conventional baseline the memory selectors fall back to), memory-structured-v3, memory-hybrid-v3 and memory-disabled-v3 (the memory selector with retrieval off). The memory selectors read the population store built from population-1 only. Declared before the population run finished and before the store existed; analysis plan in docs/PHASE6C_PILOT.md.",
+  "partition": "6c-pilot",
+  "seed": 641,
+  "offset": 0,
+  "targets": [
+    {"parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 10,
+     "vary_fixture": true,
+     "store": "results/strategy/store-population-1.sqlite",
+     "controllers": ["tuned-v3", "reactive-v3", "memory-structured-v3",
+                     "memory-hybrid-v3", "memory-disabled-v3"]}
+  ]
+}
