@@ -39,3 +39,14 @@ def test_headroom_counts_where_the_nominal_option_loses() -> None:
     summary = table(records)
     assert summary["grip:deep"]["unsafe"] == 1 and summary["grip:centred"][
         "completed"] == 3
+
+
+def test_declared_carry_matrix_is_disjoint_from_the_grip_matrix() -> None:
+    _, grip = load_matrix(Path("experiments/strategy_grip_6c.json"))
+    _, carry = load_matrix(Path("experiments/strategy_carry_6c.json"))
+    assert {i.seed for i in carry} <= set(PARTITIONS_6C["6c-development"])
+    assert not {i.seed for i in grip} & {i.seed for i in carry}
+    assert {i.choice for i in carry} == {"carry"}
+    configurations = {i.configuration for i in carry}
+    assert len(configurations) == 12
+    assert len(carry) == 12 * 6

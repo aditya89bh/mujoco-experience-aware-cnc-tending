@@ -1,0 +1,11 @@
+{
+  "run": "carry-compare-1",
+  "description": "Phase 6C item 14: every carrying option (speed and acceleration) on the same configurations (part, development seed, sampled mass, centre of mass, friction and yaw), grip and insertion nominal, fault-free, reactive-v2 recovery. Seeds drawn after the grip matrix's 12 (offset 12), so no configuration is shared. Question: does the slowest carry always win, and does the best carry depend on the hidden physical variation? Declared before execution.",
+  "partition": "6c-development",
+  "seed": 609,
+  "offset": 12,
+  "targets": [
+    {"choice": "carry", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["validated", "careful", "brisk", "fast", "brisk-gentle", "fast-gentle"]}
+  ]
+}
