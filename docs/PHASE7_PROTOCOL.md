@@ -184,3 +184,17 @@ staged expansion and no interim look.
 6 hours of wall time. 216 configurations would have saved about 1.7
 hours. 300 was chosen because it balances Group B exactly and raises
 the power for a 10 % / 3 % primary effect from 0.78 to 0.91.
+
+## 4. Evaluation seeds (item 12)
+
+The evaluation uses only the range reserved since Phase 6: 5000-5999.
+Group A draws from 5000-5499 and Group B from 5500-5999. The audit
+(`evaluation.seeds.audit`, `tests/test_phase7_seeds.py`) found the
+range unused:
+
+- No partition of any phase overlaps it. The others are development,
+  retired, population and validation from Phase 6, the four 6B
+  partitions and the three 6C partitions.
+- No experience in the evaluated store comes from it.
+- None of the 84 committed matrices and data files, nor any local result
+  file, names a seed in it.
