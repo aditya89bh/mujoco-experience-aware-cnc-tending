@@ -33,6 +33,16 @@ both occur, and are not used. Where Phase 7 substituted a part for a
 scenario (F02 and F10 on the cylinder use the irregular part), the same
 substitution applies to a pair containing it.
 
+**Timing (item 27).**
+
+- ``default``: each failure fires at its own trigger. For F02 with F07
+  both fire at the episode start (simultaneous); for the other
+  combinations, the second fires later in the cycle (sequential).
+- ``during-recovery``: the second failure fires at the first simulation
+  step after recovery begins following the first failure's activation. If
+  recovery never begins, the second failure never fires, and the record
+  says so.
+
 The ground-truth log records every failure's actual activation time and
 status.
 """
@@ -56,7 +66,7 @@ from cnc_tending.tending.cycle import Stage
 
 MULTIPLE_VERSION = "phase8-multiple-failures/1"
 SECOND_STREAM_OFFSET = 1_000_003
-TIMINGS = ("default",)
+TIMINGS = ("default", "during-recovery")
 COMBINATIONS: dict[str, tuple[str, str, str]] = {
     "orientation+friction": ("F02", "F07",
                              "part turned on the tray, slippery surfaces"),

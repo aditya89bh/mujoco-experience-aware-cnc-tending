@@ -40,3 +40,34 @@ def test_combinations_are_distinct_implemented_failures() -> None:
     for first, second, _ in COMBINATIONS.values():
         assert first != second
         assert FailureId(first) in SCENARIOS and FailureId(second) in SCENARIOS
+
+
+def test_during_recovery_waits_for_recovery_to_begin() -> None:
+    c = _config(("F07", "medium", "default"), ("F14", "medium", "during-recovery"))
+    plan = injector(c)
+    assert isinstance(plan, MultipleFailureInjector) and plan.waiting == {1}
+    cell, handler = build_cell(c, "tuned-v3")
+    wrapped = plan.wrap_handler(handler)
+    assert wrapped is not handler and wrapped.events() == handler.events()
+    plan.attach(cell, c.part, c.seed)
+    assert plan.plans[1].lifecycle.state is LifecycleState.ARMED
+    plan._poll()
+    assert plan.plans[1].lifecycle.state is LifecycleState.ARMED   # no recovery yet
+    plan.recovery_began()
+    plan._poll()
+    assert plan.plans[1].lifecycle.state is not LifecycleState.ARMED
+    log = plan.finish()
+    assert log.injections[1].activation_time_s == plan.recovery_started_s
+
+
+def test_a_waiting_failure_that_never_fires_is_recorded() -> None:
+    import pytest
+
+    with pytest.raises(ValueError):
+        injector(_config(("F07", "medium", "during-recovery")))
+    c = _config(("F07", "medium", "default"), ("F14", "medium", "during-recovery"))
+    plan = injector(c)
+    cell, _ = build_cell(c, "tuned-v3")
+    plan.attach(cell, c.part, c.seed)
+    log = plan.finish()
+    assert log.injections[1].status == LifecycleState.NOT_TRIGGERED.value
