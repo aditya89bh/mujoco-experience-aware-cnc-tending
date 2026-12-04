@@ -28,3 +28,17 @@ def test_worn_pads_grip_less() -> None:
     g = degradation.pad_geoms(worn)[0]
     assert worn.geom_friction[g][0] == pytest.approx(0.8 * 0.45)
     assert worn.geom_priority[g] > worn.geom_priority[worn.geom("workpiece").id]
+
+
+def test_equipment_wear_stays_in_validated_ranges() -> None:
+    from cnc_tending.phase8.runner import workcell
+
+    for step in degradation.schedule("equipment-wear"):
+        c = Configuration("t", "dev", 0, "billet", 7031, PhysicalVariation.none(),
+                          wear=tuple(sorted(step.items())))
+        config = workcell(c)                 # validation raises if out of range
+        assert config.gripper.force_n == pytest.approx(20.0 * step["gripper_force"])
+        assert config.fixture.clamp_force_n == pytest.approx(
+            200.0 * step["clamp_force"])
+    last = degradation.schedule("equipment-wear")[-1]
+    assert last == {"gripper_force": 0.75, "clamp_force": 0.5, "fixture_drift_m": 0.006}
