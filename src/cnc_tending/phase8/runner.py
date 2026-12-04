@@ -128,7 +128,18 @@ CONFIG_HOOKS: dict[str, Callable[[WorkcellConfig, Configuration], WorkcellConfig
 MODEL_HOOKS: dict[str, Callable[[mujoco.MjModel, Configuration], None]] = {}
 
 
+def _conditions(c: Configuration) -> None:
+    """Import the module that registers a condition's hooks on first use."""
+    import importlib
+
+    if c.wear and "wear" not in CONFIG_HOOKS:
+        importlib.import_module("cnc_tending.phase8.degradation")
+    if c.layout != "standard" and "layout" not in CONFIG_HOOKS:
+        importlib.import_module("cnc_tending.phase8.workcell")
+
+
 def workcell(c: Configuration) -> WorkcellConfig:
+    _conditions(c)
     config = replace(load_config(part_path(c.part)), seed=c.seed)
     for hook in CONFIG_HOOKS.values():
         config = hook(config, c)
