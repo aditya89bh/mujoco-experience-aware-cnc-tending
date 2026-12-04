@@ -1,0 +1,13 @@
+{
+  "run": "parts-1",
+  "description": "Phase 8 item 17: unfamiliar workpieces. 50 configurations (10 per new design: p8-billet-flat, p8-billet-tall, p8-cylinder-short, p8-cylinder-slim, p8-irregular-compact; part and fixture varied, no injected failure, accurate observation) from the parts evaluation block, run by the four core controllers. All five designs kept as planned despite low development feasibility (item 14). Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "partition": "8-evaluation",
+  "block": "parts",
+  "seed": 8171,
+  "parts": ["p8-billet-flat", "p8-billet-tall", "p8-cylinder-short", "p8-cylinder-slim", "p8-irregular-compact"],
+  "units_per_part": 10,
+  "vary_part": true,
+  "vary_fixture": true,
+  "conditions": [{"observation": "accurate"}],
+  "controllers": ["tuned-v3", "memory-structured-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+}

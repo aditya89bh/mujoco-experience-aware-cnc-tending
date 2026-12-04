@@ -73,6 +73,38 @@ tests, Holm-adjusted across the levels.
 - If memory's decisions change more with the error level than tuned's,
   inaccurate measurements make retrieval less reliable.
 
+## C. Unfamiliar workpieces (item 17)
+
+**Matrix:** `experiments/phase8_parts.json`.
+- 50 configurations: 10 of each new design (`docs/PHASE8_PARTS.md`), part
+  and fixture varied, no injected failure, accurate observation.
+- Seeds come from the parts block (8150-8299).
+- Run by `tuned-v3`, `memory-structured-v3`, `memory-hybrid-v3` and
+  `memory-disabled-v3`: 200 episodes.
+
+**Primary:** hybrid against tuned over the 50 configurations (ordered
+paired outcome, exact sign test).
+
+**Secondary:** hybrid against `memory-disabled-v3` (the effect of the
+stored experience on the same code path) and structured against
+`memory-disabled-v3`; per design, descriptively.
+
+**Descriptive:** completion, safety, stop stage and reason per design and
+controller; memory decisions changed and their reasons; whether every
+structured-memory decision abstained, as item 16 predicts.
+
+**Interpretation, fixed in advance:**
+- Development feasibility was 1 / 10 (item 14): many configurations are
+  expected to fail for every controller, and ties carry no information.
+  The test has little power, and the result is labelled preliminary
+  whatever it shows.
+- Memory generalises to new designs only if hybrid's paired outcome is
+  better than both tuned and memory-disabled. Changes made through
+  same-shape back-off that lead to worse outcomes are reported as
+  negative transfer.
+- If structured memory changes any decision on a new design, item 16's
+  reading of the code is wrong, and that is reported.
+
 ## F. Degradation (item 35)
 
 **Calibration (8-calibration seeds, `tuned-v3`, not part of any
