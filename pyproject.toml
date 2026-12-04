@@ -32,6 +32,7 @@ cnc-memory = "cnc_tending.memory.cli:main"
 cnc-phase6b = "cnc_tending.analysis.phase6b_cli:main"
 cnc-phase6c = "cnc_tending.analysis.phase6c_cli:main"
 cnc-phase7 = "cnc_tending.evaluation.cli:main"
+cnc-phase8 = "cnc_tending.phase8.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/cnc_tending"]
