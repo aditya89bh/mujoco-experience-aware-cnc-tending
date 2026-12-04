@@ -127,8 +127,10 @@ package. An adapter and its integration tests are planned for Phase 6.
    [Phase 8 findings](docs/PHASE8_FINDINGS.md),
    [results](docs/PHASE8_RESULTS.md), [protocols](docs/PHASE8_PROTOCOLS.md)
    and [log](docs/PHASE8_LOG.md)).
-9. Research release and video presentation (next; see the
+9. Research release and video presentation (in progress; see the
    [Phase 9 readiness](docs/PHASE9_READINESS.md)).
+10. ROS 2 bridge: the cell driven and watched from ROS 2 Jazzy
+    ([ROS 2 bridge](docs/ROS2.md), [plan](docs/PHASE10_PLAN.md)).
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
@@ -363,6 +365,25 @@ cycles), and a second workcell.
 
 See the [findings](docs/PHASE8_FINDINGS.md) and
 [reproduction](docs/PHASE8_REPRODUCE.md) (`cnc-phase8`).
+
+## ROS 2
+
+The cell can be driven from ROS 2 Jazzy without changing the research
+code ([ROS 2 bridge](docs/ROS2.md)): a `/tend_cycle` action tends one
+part (by recorded episode, or by part, seed and controller) with stage
+feedback; `/clock`, `/joint_states`, `/tf`, machine state, stage events
+and RViz scene markers are published in simulated time; and a
+`/select_strategy` service asks the experience memory for its choice and
+reasons. Tests check that an episode run through ROS reproduces the same
+episode.
+
+```bash
+ros2 launch cnc_tending_ros cell.launch.py repo:=$PWD
+```
+
+```bash
+ros2 run cnc_tending_ros tend_client --part cylinder --seed 7 --controller memory-hybrid-v3
+```
 
 ## License
 
