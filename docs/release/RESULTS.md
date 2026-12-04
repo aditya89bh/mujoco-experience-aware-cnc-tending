@@ -42,3 +42,11 @@ Repeated reproduction episodes and development/calibration runs are excluded
 from these headline totals. All Phase 8 declared comparisons were inconclusive;
 no significant advantage and no equivalence claim. Deferred arms include the
 online conventional controller and target-store transfer.
+
+Declared independent units reconstructed from committed matrices, without
+simulation: observation 12 unique part/seeds (three observation conditions),
+parts 15, multiple failures 8 (single and combined conditions share seeds),
+memory 12, degradation 4 sequences, transfer 9 declared part/seeds with 8
+analysable units (one layout configuration could not build). These are not
+additional episodes. See final_comparative_results.json for controller arms
+and configuration-variant counts.

@@ -1,5 +1,35 @@
 # Technical architecture
 
+## Current system overview
+
+```mermaid
+flowchart LR
+  C[Configuration and reserved seed] --> P[MuJoCo plant]
+  P --> O[Controller-visible observations]
+  O --> T[Tending and recovery state machines]
+  T --> S[Conventional or memory selector]
+  M[Read-only compatible evidence] --> S
+  S --> V[Eligibility, budgets and collision validation]
+  V --> A[Shared actuator-driven primitives]
+  A --> P
+  P --> E[Ground-truth evaluator]
+  E --> R[Episode records and paired analysis]
+  B[ROS2 action and observer bridge] --> T
+  P --> B
+```
+
+Execution code is frozen for the research comparisons. ROS2 wrappers, analysis
+and release documentation evolve separately. The bridge temporarily wraps
+runner functions and supports one execution per process. Memory selects offered
+parameters; it cannot override physical verification or safety guards.
+
+Current evidence: [research report](RESEARCH_REPORT.md),
+[result inventory](release/RESULTS.md), [audit](release/AUDIT.md).
+The source map is environment/robot/manipulation/machine/tending for nominal
+execution, failures for injection and evaluation, recovery for bounded actions,
+strategy and memory/v3 for selection, evaluation and phase8 for experiments.
+The versioned memory/v2 and recovery/v2 packages retain prior research behavior.
+
 ## Research contract
 
 The independent variable is controller memory policy. Fixed, reactive,
@@ -25,7 +55,9 @@ Experiment configuration + seed
                                                               execution verifier
 ```
 
-## Implemented foundation (Phase 2 and Phase 3.0)
+## Historical foundation (Phase 2 and Phase 3.0)
+
+The following subsection records that phase, not the current implementation.
 
 `environment.configuration` defines validated immutable workpiece, fixture,
 gripper, solver, and workcell settings. `environment.io` loads explicit JSON examples;
@@ -71,7 +103,9 @@ has 18 physical stages plus episode recording ([CNC tending](CNC_TENDING.md)). M
   causes. Reports include denominators, confidence intervals, per-scenario
   breakdowns, and paired seed comparisons. No performance claim precedes data.
 
-## Experience-memory integration
+## Original experience-memory integration plan
+
+The proposal below is historical; the as-built sections describe deviations.
 
 The existing [robot-experience-memory](https://github.com/aditya89bh/robot-experience-memory)
 repository is MIT-licensed, Python 3.11+, version 0.2.0 in its project metadata,

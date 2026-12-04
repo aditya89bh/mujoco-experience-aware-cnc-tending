@@ -74,7 +74,14 @@
         "not_applicable": 0,
         "exceptions": 0,
         "harness_errors": 0,
-        "status": "complete"
+        "status": "complete",
+        "declared_configuration_variants": 36,
+        "unique_part_seeds": 12,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-hybrid-v3",
+          "memory-disabled-v3"
+        ]
       },
       "experiments/phase8_population.json": {
         "item": "19",
@@ -104,7 +111,13 @@
         "not_applicable": 0,
         "exceptions": 0,
         "harness_errors": 0,
-        "status": "complete"
+        "status": "complete",
+        "independent_sequences": 4,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-hybrid-v3",
+          "memory-hybrid-updating-p8"
+        ]
       },
       "experiments/phase8_population_grip.json": {
         "item": "19b",
@@ -140,7 +153,14 @@
         "not_applicable": 0,
         "exceptions": 0,
         "harness_errors": 0,
-        "status": "complete"
+        "status": "complete",
+        "declared_configuration_variants": 15,
+        "unique_part_seeds": 15,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-hybrid-v3",
+          "memory-disabled-v3"
+        ]
       },
       "experiments/phase8_multiple.json": {
         "item": "29",
@@ -155,7 +175,14 @@
         "not_applicable": 0,
         "exceptions": 0,
         "harness_errors": 0,
-        "status": "complete"
+        "status": "complete",
+        "declared_configuration_variants": 24,
+        "unique_part_seeds": 8,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-hybrid-v3",
+          "memory-disabled-v3"
+        ]
       },
       "experiments/phase8_memory.json": {
         "item": "24",
@@ -170,7 +197,16 @@
         "not_applicable": 0,
         "exceptions": 0,
         "harness_errors": 0,
-        "status": "complete"
+        "status": "complete",
+        "declared_configuration_variants": 12,
+        "unique_part_seeds": 12,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-disabled-v3",
+          "memory-hybrid-v3",
+          "memory-hybrid-p8-x100",
+          "memory-hybrid-p8-div450"
+        ]
       },
       "experiments/phase8_transfer.json": {
         "item": "38",
@@ -185,7 +221,14 @@
         "not_applicable": 0,
         "exceptions": 3,
         "harness_errors": 3,
-        "status": "complete"
+        "status": "complete",
+        "declared_configuration_variants": 9,
+        "unique_part_seeds": 9,
+        "declared_controllers": [
+          "tuned-v3",
+          "memory-disabled-v3",
+          "memory-hybrid-v3"
+        ]
       }
     }
   }
