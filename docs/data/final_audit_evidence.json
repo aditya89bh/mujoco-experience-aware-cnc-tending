@@ -15,72 +15,192 @@
       "matrix_ok": true
     }
   ],
-  "phase8": [
-    {
-      "matrix": "experiments/phase8_observation.json",
-      "declared_records": 108,
-      "raw_path": "results/phase8/observation.jsonl",
-      "present": false,
-      "recorded_sha256": "a5304b9e7fdc91f36f5a5ae71e69be910a44d50815876deb2d243ac26fa55fc1",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_population.json",
-      "declared_records": 195,
-      "raw_path": "results/phase8/population.jsonl",
-      "present": false,
-      "recorded_sha256": "29e7e01294df8fe6c38f3d70f7d93a67478af45bdabf2e0721356e4e9aa4755a",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_degradation.json",
-      "declared_records": 96,
-      "raw_path": "results/phase8/degradation",
-      "present": false,
-      "recorded_sha256": "860451e79d70fb2af088f9bf49bc624ce948fc81933d8c7e4d216be75168b4be",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_population_grip.json",
-      "declared_records": 63,
-      "raw_path": "results/phase8/population_grip.jsonl",
-      "present": false,
-      "recorded_sha256": "6aae1598cd26d19b3ffa96bf07e6371af66ef42f86202b3b2ada5fe2f143e33d",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_parts.json",
-      "declared_records": 45,
-      "raw_path": "results/phase8/parts.jsonl",
-      "present": false,
-      "recorded_sha256": "673b04ad203fe6460b189598dd4cca6595353b3f191eee908ec91a9bc2ae008d",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_multiple.json",
-      "declared_records": 72,
-      "raw_path": "results/phase8/multiple.jsonl",
-      "present": false,
-      "recorded_sha256": "d2a5630e66663e9da6edeb9b7be5e06372dcd5c58dd6afd7e40562d54aeebc9d",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_memory.json",
-      "declared_records": 60,
-      "raw_path": "results/phase8/memory.jsonl",
-      "present": false,
-      "recorded_sha256": "02db39bb50b67be251ecaf399cb2d1cefa0d4e72f9482aacafe03f2d064a61d5",
-      "historical_status": "complete"
-    },
-    {
-      "matrix": "experiments/phase8_transfer.json",
-      "declared_records": 27,
-      "raw_path": "results/phase8/transfer.jsonl",
-      "present": false,
-      "recorded_sha256": "67f627521646add729bb1405b8f31b663f357731a006385013316158a9a7e500",
-      "historical_status": "complete"
-    }
-  ],
+  "phase8": {
+    "files": [
+      {
+        "file": "observation.jsonl",
+        "records": 108,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "population.jsonl",
+        "records": 195,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-updating-p8.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s00_billet__tuned-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_equipment-wear_s01_cylinder__tuned-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-updating-p8.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s00_billet__tuned-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "degradation/degradation-1_grip-wear_s01_cylinder__tuned-v3.jsonl",
+        "records": 8,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "population_grip.jsonl",
+        "records": 63,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "parts.jsonl",
+        "records": 45,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "multiple.jsonl",
+        "records": 72,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "memory.jsonl",
+        "records": 60,
+        "compressed_ok": true,
+        "raw_ok": true
+      },
+      {
+        "file": "transfer.jsonl",
+        "records": 27,
+        "compressed_ok": true,
+        "raw_ok": true
+      }
+    ],
+    "execution_digests": [
+      {
+        "results": "results/phase8/observation.jsonl",
+        "records": 108,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/population.jsonl",
+        "records": 195,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/degradation",
+        "records": 96,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/population_grip.jsonl",
+        "records": 63,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/parts.jsonl",
+        "records": 45,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/multiple.jsonl",
+        "records": 72,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/memory.jsonl",
+        "records": 60,
+        "digest_ok": true
+      },
+      {
+        "results": "results/phase8/transfer.jsonl",
+        "records": 27,
+        "digest_ok": true
+      }
+    ],
+    "regenerated_analyses": [
+      {
+        "experiment": "observation",
+        "identical": true
+      },
+      {
+        "experiment": "parts",
+        "identical": true
+      },
+      {
+        "experiment": "memory",
+        "identical": true
+      },
+      {
+        "experiment": "multiple",
+        "identical": true
+      },
+      {
+        "experiment": "degradation",
+        "identical": true
+      },
+      {
+        "experiment": "transfer",
+        "identical": true
+      }
+    ]
+  },
   "assets": {
     "files": 71,
     "mismatches": []
@@ -108,7 +228,6 @@
       "sha256": "6601fa50362334a6da1f4d65bc46422bb9e4a834361138c2de241a09a0118040",
       "metadata": {
         "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -128,7 +247,6 @@
       "sha256": "cf0aec51c3ec11b340059ec19aa1e2eb720b96f6518cb707f617e73ef104c612",
       "metadata": {
         "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -148,7 +266,6 @@
       "sha256": "2367e5e6c5c3b0de172cbe0e1510f3562f6425f0d476eacc9e39cf1d4db63c85",
       "metadata": {
         "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -168,7 +285,6 @@
       "sha256": "f6c4fb18d40f638ab6a4b7dfbd46b536bf9e2df4f7cab2d66aed3d4d79bbf26c",
       "metadata": {
         "programs": [],
-        "stream_groups": [],
         "streams": [
           {
             "codec_name": "h264",
@@ -182,6 +298,5 @@
         }
       }
     }
-  ],
-  "raw_search_scope": "repository checkout; ignored results/phase8 absent"
+  ]
 }

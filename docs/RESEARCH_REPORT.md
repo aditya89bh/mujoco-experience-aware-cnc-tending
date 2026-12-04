@@ -66,11 +66,12 @@ exploratory mechanisms, not demonstrated adaptation.
 
 ## Integrity and limitations
 
-The final audit regenerates Phase 7 analysis and tables from original archives
-and checks frozen sources/stores. Phase 8 raw episode files are absent from
-the release checkout: summaries are retained as historical reported evidence,
-not independently regenerated findings. The [audit](release/AUDIT.md) identifies
-the gap and engineering corrections outside frozen experiment code.
+The final audit regenerates the Phase 7 analysis and tables, and all six Phase 8
+analyses, from the original episode records archived in the repository: each
+Phase 8 record set matches the digest recorded when it was executed, and each
+regenerated analysis is byte-identical to the committed one. It also checks
+frozen sources and stores. The [audit](release/AUDIT.md) lists the engineering
+corrections, all outside frozen experiment code.
 
 Physics is simulated, initial observation is exact-state, new-part feasibility
 is limited, the memory compatibility metric is narrow, and experimental
@@ -81,7 +82,7 @@ bridge for simulation, not hardware deployment or safety certification.
 
 Persistent memory has no clearly measurable advantage over tuned conventional
 control in this tested workcell. General benefits or failures of robot memory
-cannot be inferred. Recover original Phase 8 evidence, then consider larger
+cannot be inferred. Larger
 pre-registered comparisons, stronger geometry compatibility, adaptive
 conventional baselines and measured hardware validation as separate future
 projects. Preserve these frozen comparisons when developing successors.

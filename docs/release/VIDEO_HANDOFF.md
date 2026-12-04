@@ -18,8 +18,11 @@ in ARCHITECTURE.md; results are in release/RESULTS.md. Keep outcome footage and
 captions consistent; do not hide drops, splice successful trajectories into
 failed episodes or convert simulated timing into factory savings.
 
-Phase 8 comparisons are small and inconclusive. Original raw records are not
-in this checkout; historical video-to-record validation is documented, not
-newly repeated by this audit. Do not claim camera perception, positive transfer,
+Phase 8 comparisons are small and inconclusive. Every filmed episode is in
+the archived original records (docs/data/phase8_records), and its recorded
+outcome matches the clip's labels and captions (clip 1: completed in 104.1 s;
+clip 2: completed after recovery; clip 3: tuned safe stop, hybrid completed;
+clip 4: hybrid safe stop, memory-disabled completed; no drops). Each film was
+checked against its record when rendered. Do not claim camera perception, positive transfer,
 wear recognition, production readiness or hardware testing. Do not claim memory
 is universally better or universally ineffective.

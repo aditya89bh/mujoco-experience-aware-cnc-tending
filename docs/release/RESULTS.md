@@ -14,7 +14,7 @@ The primary composite paired endpoint is 9 better / 271 same / 20 worse for
 hybrid versus tuned (p=0.0614); this is distinct from completion counts.
 No clearly measurable memory advantage over tuned control is established.
 
-## Phase 8 inventory (historically reported; raw files unavailable)
+## Phase 8 inventory (original records archived in docs/data/phase8_records)
 
 | Matrix | Episode records | Role | Status |
 |---|---:|---|---|

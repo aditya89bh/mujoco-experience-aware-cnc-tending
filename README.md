@@ -61,9 +61,10 @@ provides sequence and claim guidance; no new media is required.
 Research release candidate, not production-ready automation. No real hardware,
 cutting physics or camera perception is demonstrated. Early phases use exact
 simulator observations. Novel-part feasibility is limited. Phase 8 samples are
-small and several declared comparisons are deferred. Its original raw episode
-files are missing from this checkout, preventing independent regeneration of
-those summaries; Phase 7 original archives remain reproducible.
+small and several declared comparisons are deferred. The original Phase 7 and
+Phase 8 episode records are archived with checksums, and every reported
+analysis regenerates identically from them
+(`python tools/release/check_evidence.py`).
 
 ROS2 supports simulated whole cycles, not ros2_control, MoveIt 2 or hardware
 control. Cancellation is rejected. ROS action SUCCEEDED means a recorded

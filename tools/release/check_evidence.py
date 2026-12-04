@@ -1,4 +1,7 @@
-"""Read-only evidence checks; never run simulations or alter source records."""
+"""Read-only evidence checks; never run simulations or alter source records.
+
+Run from the repository root: python tools/release/check_evidence.py
+"""
 from __future__ import annotations
 
 import gzip
@@ -14,6 +17,51 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def phase8_archive() -> dict[str, object]:
+    """Check the archived Phase 8 records and regenerate their analyses.
+
+    Each archived file is decompressed to a temporary directory; its bytes
+    must match the manifest, each run's files must reproduce the digest
+    recorded at execution time, and the reported analysis of each
+    experiment must be regenerated identically from them.
+    """
+    import tempfile
+
+    from cnc_tending.evaluation.runner import read_records
+    from cnc_tending.phase8 import report, sequences
+    from cnc_tending.phase8.execution import digest
+
+    manifest = json.loads(Path('docs/data/phase8_records/MANIFEST.json').read_text())
+    runs = json.loads(Path('docs/data/phase8_execution.json').read_text())['runs']
+    files = []
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name, spec in manifest['files'].items():
+            packed = Path(spec['compressed']).read_bytes()
+            raw = gzip.decompress(packed)
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_bytes(raw)
+            files.append({'file': name, 'records': len(raw.splitlines()),
+                          'compressed_ok': hashlib.sha256(packed).hexdigest()
+                          == spec['compressed_sha256'],
+                          'raw_ok': hashlib.sha256(raw).hexdigest() == spec['sha256']})
+        execution = [{'results': spec['results'], 'records': spec['records'],
+                      'digest_ok': digest(root / Path(spec['results']).relative_to(
+                          'results/phase8')) == spec['sha256']}
+                     for spec in runs.values() if 'results' in spec]
+        analyses = []
+        for name in report.EXPERIMENTS:
+            source = root / (name if name == 'degradation' else f'{name}.jsonl')
+            records = (sequences.records(source) if source.is_dir()
+                       else read_records(source))
+            found = report.EXPERIMENTS[name](records)
+            text = json.dumps(found, indent=1, default=str) + '\n'
+            committed = Path(f'docs/data/phase8_results_{name}.json').read_text()
+            analyses.append({'experiment': name, 'identical': text == committed})
+    return {'files': files, 'execution_digests': execution,
+            'regenerated_analyses': analyses}
+
+
 def main() -> None:
     evidence: dict[str, object] = {}
     manifest = json.loads(Path('docs/data/phase7_results_manifest.json').read_text())
@@ -26,12 +74,7 @@ def main() -> None:
                        'raw_ok': hashlib.sha256(raw).hexdigest() == spec['sha256'],
                        'matrix_ok': sha(Path(spec['matrix'])) == spec['matrix_sha256']})
     evidence['phase7'] = phase7
-    runs = json.loads(Path('docs/data/phase8_execution.json').read_text())['runs']
-    evidence['phase8'] = [
-        {'matrix': matrix, 'declared_records': spec.get('records'),
-         'raw_path': spec['results'], 'present': Path(spec['results']).exists(),
-         'recorded_sha256': spec.get('sha256'), 'historical_status': spec['status']}
-        for matrix, spec in runs.items() if 'results' in spec]
+    evidence['phase8'] = phase8_archive()
     assets = Path('src/cnc_tending/models/franka')
     asset_manifest = json.loads((assets / 'ASSET_MANIFEST.json').read_text())
     evidence['assets'] = {'files': len(asset_manifest['files']), 'mismatches': [
@@ -56,7 +99,6 @@ def main() -> None:
             item['metadata'] = json.loads(result.stdout)
         media.append(item)
     evidence['media'] = media
-    evidence['raw_search_scope'] = 'repository checkout; ignored results/phase8 absent'
     print(json.dumps(evidence, indent=2))
 
 

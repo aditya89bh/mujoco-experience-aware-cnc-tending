@@ -1,0 +1,158 @@
+{
+ "version": "phase8-records/1",
+ "note": "original Phase 8 evaluation records exactly as written by the runner, verified against the execution digests in phase8_execution.json before archiving; gzip -9, mtime 0; frozen: never rewritten, analyses read them only",
+ "files": {
+  "observation.jsonl": {
+   "matrix": "experiments/phase8_observation.json",
+   "records": 108,
+   "bytes": 1604376,
+   "sha256": "d9a074fcd839eb4908fdee0ae1dd6ce192d44b5cae313a3cf314f83df2c15845",
+   "compressed": "docs/data/phase8_records/observation.jsonl.gz",
+   "compressed_sha256": "15a58ca923612e01a88e11138f211329d3ba530889d45f551739d7eff8fc6851"
+  },
+  "population.jsonl": {
+   "matrix": "experiments/phase8_population.json",
+   "records": 195,
+   "bytes": 3245846,
+   "sha256": "bc01ba3029ca26eefe74863f0ff0017694f444f2a7f2b4df931c2fd8e1ebff5c",
+   "compressed": "docs/data/phase8_records/population.jsonl.gz",
+   "compressed_sha256": "254d7eb806ddeb4da27d630318f07de49352fcbe0ed61f22d074e3516aa4402d"
+  },
+  "degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-updating-p8.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 203762,
+   "sha256": "b822cdf9267c1dc2cb224841891e35b789d11453f947667d7500456e9f391d30",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-updating-p8.jsonl.gz",
+   "compressed_sha256": "28e2e05fa0974fcca6c2d5c2ac928f542b37cd443543af36a80719980743bd20"
+  },
+  "degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 203137,
+   "sha256": "64e36950763810ddec07c653e13af8d9b88a5a9f6c420b684d3a2920123da9d3",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s00_billet__memory-hybrid-v3.jsonl.gz",
+   "compressed_sha256": "79399b71c364c05b94a8d323cba76f96168e2ddfe5b281e7b0416f5c9d383cd1"
+  },
+  "degradation/degradation-1_equipment-wear_s00_billet__tuned-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 149165,
+   "sha256": "a2276fa29b185e6bb290503979d7c879cd4814d16e6d65cf2408a9d5eaa52524",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s00_billet__tuned-v3.jsonl.gz",
+   "compressed_sha256": "e3ffc5b8aa622934b1e17f97cb332d458f5a11c4dd442b91c7d3f0e39131f0c3"
+  },
+  "degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 209188,
+   "sha256": "226594d3edc55f944c17d17cec036eeb82979fee430707205c5cc7a51c33eb3d",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl.gz",
+   "compressed_sha256": "e7f51a464bd30d1e111364fa311ff2cfcf773af8aa656a95a2b7a33c0861295c"
+  },
+  "degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 210092,
+   "sha256": "8b2950c81855238be8866b06e3fe21918420c07e9e935d205f6a81ee6dcc5eb4",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s01_cylinder__memory-hybrid-v3.jsonl.gz",
+   "compressed_sha256": "3ba6bd2beb4f0ffd486433c9d5bba4749aa7c252906a71c3ab32acfbf319173e"
+  },
+  "degradation/degradation-1_equipment-wear_s01_cylinder__tuned-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 156656,
+   "sha256": "e0da9d1ffcde226e6e7fcf8b107688cb4fd0f494553e4b4cf3fb6c38e4572f53",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_equipment-wear_s01_cylinder__tuned-v3.jsonl.gz",
+   "compressed_sha256": "c92e6f05132886bf2e59d732359dd6b71270adeb8c8283cba603d40aaab1f498"
+  },
+  "degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-updating-p8.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 188266,
+   "sha256": "810b1fdb356a42d9a4fd9bed33ed782be9453d85b8daa1156d630e8bb234af8f",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-updating-p8.jsonl.gz",
+   "compressed_sha256": "74eaef0c35cb2a141493b2910a79925198b699d1a3863a5dc7060c038a3e6fef"
+  },
+  "degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 188161,
+   "sha256": "024b246fdfe9b794641ca93d3706b508444c6eb4357905c0ef0857287cbbf3a0",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s00_billet__memory-hybrid-v3.jsonl.gz",
+   "compressed_sha256": "51a4c63fd8c87a45f61c76fc2e14fd96c826386eaf569b5cd71d0f8a5e4cc58b"
+  },
+  "degradation/degradation-1_grip-wear_s00_billet__tuned-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 134340,
+   "sha256": "c19607c725f1310108a657fe9741cc01181a213467bcd7d8e4ef7b0495265e83",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s00_billet__tuned-v3.jsonl.gz",
+   "compressed_sha256": "9ad84eb3d6631dad69bddcba8c1c26435fbe011e83c40cb268bc2afd7959478e"
+  },
+  "degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 189092,
+   "sha256": "ac8fbcb4f5af31aadb788e2e88a203ce04049d71d40506a41f70ec304f616869",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-updating-p8.jsonl.gz",
+   "compressed_sha256": "dc79512585ae83199759b9b021ad8abee9c03b4caa0634ca102c97d132b3da5f"
+  },
+  "degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 188559,
+   "sha256": "2e88e4e962e87484a20280612cafa9e57f2e2a3a6d3b0b34e8491da030f895e0",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s01_cylinder__memory-hybrid-v3.jsonl.gz",
+   "compressed_sha256": "6c06680a69c460da0577973166e3df33ba885ebbb1af53a034fcab4ffcc1e28d"
+  },
+  "degradation/degradation-1_grip-wear_s01_cylinder__tuned-v3.jsonl": {
+   "matrix": "experiments/phase8_degradation.json",
+   "records": 8,
+   "bytes": 139342,
+   "sha256": "9b92285bc99e61dbeb9eaf3ca999b219b909b1a8136eb20ca4628ed82b53f71c",
+   "compressed": "docs/data/phase8_records/degradation/degradation-1_grip-wear_s01_cylinder__tuned-v3.jsonl.gz",
+   "compressed_sha256": "8c88f474d8f86e69c94cfd368023700a5135e69f1e67fa9ea990c9d695ba6013"
+  },
+  "population_grip.jsonl": {
+   "matrix": "experiments/phase8_population_grip.json",
+   "records": 63,
+   "bytes": 978010,
+   "sha256": "03f7fff135a6f3a2850db4a44abdb06369b50eb8f703c7268b7e3c82dd8aa3e4",
+   "compressed": "docs/data/phase8_records/population_grip.jsonl.gz",
+   "compressed_sha256": "befc0a06ccf8ff69f79ee742517746ff7672e8de800fc29ada56c56c4279ed37"
+  },
+  "parts.jsonl": {
+   "matrix": "experiments/phase8_parts.json",
+   "records": 45,
+   "bytes": 571367,
+   "sha256": "823786fb37debb99d88ce73b2e1e0544a0ad3808c3329f83cb1c8a356cdac2a1",
+   "compressed": "docs/data/phase8_records/parts.jsonl.gz",
+   "compressed_sha256": "77945744e290240f7eae677aa33e768198433c99151153addcdbbc30fdde29c4"
+  },
+  "multiple.jsonl": {
+   "matrix": "experiments/phase8_multiple.json",
+   "records": 72,
+   "bytes": 1263872,
+   "sha256": "47f36f45e4964dfbcd36518a5bb906b7ee96d8e62270821fb5ff525af380100d",
+   "compressed": "docs/data/phase8_records/multiple.jsonl.gz",
+   "compressed_sha256": "93315981e8a65197b74f91da43103a515957ba8f6f8349779514164a220288ff"
+  },
+  "memory.jsonl": {
+   "matrix": "experiments/phase8_memory.json",
+   "records": 60,
+   "bytes": 1011818,
+   "sha256": "5010a49e7bd8fae8408b93fdd684b2b15df50bd807f23feea05a460c29c7004b",
+   "compressed": "docs/data/phase8_records/memory.jsonl.gz",
+   "compressed_sha256": "bca199055ad44c534b96ef92c1dabab6af4f8650b023430d36320ee4c5972f26"
+  },
+  "transfer.jsonl": {
+   "matrix": "experiments/phase8_transfer.json",
+   "records": 27,
+   "bytes": 356043,
+   "sha256": "3a6baca1d6a92e0f9ff7c44e0b919c00e1fa4c4d76cf9a6fb642bf63e2879a6d",
+   "compressed": "docs/data/phase8_records/transfer.jsonl.gz",
+   "compressed_sha256": "b642166af15ace183130db45c8127642cff37a744dfdc2f7f74c9ae310c7a029"
+  }
+ }
+}

@@ -53,9 +53,13 @@ weights or retrospective improvements to frozen controllers.
 
 Phase 7: 780 + 720 archived records; compressed and uncompressed checksums,
 matrix hashes, schema, completeness, controller fingerprints and regenerated
-analysis/tables pass. Phase 8: freeze checks pass, but original records are
-absent from this checkout. Its summaries cannot be independently regenerated
-here. The historical execution manifest lists digests and 408 evaluation
+analysis/tables pass. Phase 8: the original records were found in the
+execution environment's ignored results/phase8 directory. All 8 record sets
+match the digests recorded at execution (phase8.execution.digest: file names
+and bytes), and are now archived unchanged (gzip, 19 files, 760 KB) in
+docs/data/phase8_records with a manifest. From the archive alone, all six
+reported analyses regenerate byte-identically
+(tools/release/check_evidence.py). The historical execution manifest lists 408 evaluation
 episodes, plus 258 collection episodes; do not count those as independent
 configurations or add the Phase 7 reruns to original episode counts.
 
@@ -68,8 +72,6 @@ alone is not a self-contained research dataset.
 
 ## Remaining limits and release blockers
 
-- Restore original Phase 8 records and verify their recorded digests before
-  claiming complete Phase 8 analysis reproduction. Do not regenerate substitutes.
 - ROS2 transport integration requires Ubuntu/Jazzy; unavailable on this macOS host.
 - Cancellation is rejected; shutdown is not an interruptible recovery architecture.
 - One observing run per process: bridge.observe temporarily wraps runner functions.
