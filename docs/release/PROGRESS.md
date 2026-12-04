@@ -27,4 +27,15 @@ count was not a target. No benchmark or experiment was rerun.
 | 26 Presentation assets | Consolidated | existing stills, diagrams and tables linked from README |
 | 27-28 Integrity and software validation | Done | 1170 tests, 91 % coverage, ruff, mypy, wheel, clean install, ROS 2 (see RELEASE_NOTES) |
 | 29 Release preparation | Done | version 0.2.0, CHANGELOG, CITATION, RELEASE_NOTES |
-| 30 Closure | Done | tag `v0.2.0` and a draft GitHub release; publishing left to the owner |
+| 30 Closure | Blocked | commits pushed; creating a GitHub release is refused for the audit session (HTTP 403), so tag `v0.2.0` and the release are left to the owner (see below) |
+
+## Publishing v0.2.0 (owner)
+
+The release commit is `795f072` ("Prepare the 0.2.0 research preview
+release"). Once its CI is green:
+
+```bash
+git tag -a v0.2.0 795f072 -m "v0.2.0: research preview"
+git push origin v0.2.0
+gh release create v0.2.0 --title "v0.2.0: research preview" --notes-file docs/release/RELEASE_NOTES.md
+```
