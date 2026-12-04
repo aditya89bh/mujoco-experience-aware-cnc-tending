@@ -1,0 +1,117 @@
+{
+ "controllers": {
+  "controllers": {
+   "fixed": true,
+   "memory-disabled-v3": true,
+   "memory-hybrid-v3": true,
+   "memory-structured-v3": true,
+   "tuned-v3": true
+  },
+  "ok": true,
+  "packages": {
+   "environment": true,
+   "failures": true,
+   "fixtures": true,
+   "machine": true,
+   "manipulation": true,
+   "memory/v3": true,
+   "models": true,
+   "recovery": true,
+   "robot": true,
+   "strategy": true,
+   "tending": true
+  }
+ },
+ "history": {
+  "commits_to_phase7_head": 377,
+  "ok": true,
+  "phase7_head": "944387a5dfb8f76b5741aa44f43e63680bab2442",
+  "phase7_head_is_ancestor": true
+ },
+ "ok": true,
+ "partitions": {
+  "ok": true,
+  "overlapping_evaluation": [],
+  "partitions": {
+   "6b-calibration": [
+    3500,
+    3700
+   ],
+   "6b-development": [
+    3000,
+    3100
+   ],
+   "6b-pilot": [
+    3700,
+    3900
+   ],
+   "6b-population": [
+    3100,
+    3500
+   ],
+   "6c-development": [
+    6000,
+    6200
+   ],
+   "6c-pilot": [
+    6600,
+    6800
+   ],
+   "6c-population": [
+    6200,
+    6600
+   ],
+   "development": [
+    0,
+    100
+   ],
+   "evaluation": [
+    5000,
+    6000
+   ],
+   "population": [
+    1000,
+    2000
+   ],
+   "retired": [
+    100,
+    400
+   ],
+   "validation": [
+    2000,
+    3000
+   ]
+  }
+ },
+ "results": {
+  "ok": true,
+  "records": {
+   "group_a.jsonl": true,
+   "group_b.jsonl": true
+  },
+  "related": {
+   "docs/data/phase7_conditions.json": true,
+   "docs/data/phase7_execution.json": true,
+   "docs/data/phase7_launch_manifest.json": true,
+   "docs/data/phase7_reproduction.json": true
+  }
+ },
+ "store": {
+  "by_partition": {
+   "6c-population": 450
+  },
+  "entries": 450,
+  "file_sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+  "fingerprint": "f1e01a1e2c7cf05635151e61947f5fb561fd465915cea0f96a4ba6583743bf9d",
+  "path": "docs/data/phase6c_store_population_1.sqlite",
+  "version": "strategy-store/1"
+ },
+ "workpieces": {
+  "ok": true,
+  "parts": {
+   "billet": true,
+   "cylinder": true,
+   "irregular": true
+  }
+ }
+}
