@@ -25,6 +25,9 @@
   "experiments/phase8_transfer.json": "70ea2e09d4e518de0f7c00562045c29e9f67eba439aa176415e76e1e159898b3",
   "experiments/phase8_transfer_population.json": "d4a3f4c0431a1209a86c99dfcdc10f17fa1e6fd967e8bcae886390063ce84ca9"
  },
- "stores": {},
+ "stores": {
+  "phase8_store_expanded.sqlite": "fb5a7334c3bd0d53413984f358d6c630b8f60778f647565f4952dfacfc211fb8",
+  "phase8_store_variants.json": "ca1cb74448f067527983a81825eb8db60b8d0b80b5cb4c11f6828621d4872cb8"
+ },
  "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built. Matrices updated by the declared reduction before any final run."
 }
