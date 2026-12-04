@@ -14,7 +14,8 @@ or chosen because it looked good.
 | [3-worn-equipment.mp4](media/3-worn-equipment.mp4) | 41 s | equipment-wear sequence s01, cylinder, cycle 7 of 8: tuned vs hybrid memory |
 | [4-memory-mistake.mp4](media/4-memory-mistake.mp4) | 40 s | parts006, tall billet: hybrid memory vs memory disabled |
 
-All clips play at 3x simulated time and carry a title card and a caption.
+Each clip has a still taken from it (`docs/media/*.jpg`), shown below;
+click one to open its video. All clips play at 3x simulated time and carry a title card and a caption.
 The pairs (3 and 4) show two controllers on the same part, seed and
 conditions side by side.
 
@@ -37,15 +38,21 @@ it.
 
 ## What each clip shows, and what it does not
 
+[![1. One tending cycle](media/1-tending-cycle.jpg)](media/1-tending-cycle.mp4)
+
 **1. One tending cycle.** Pick from the input tray, open the door, seat
 and clamp the part, simulated machining, unload to the output tray: 104 s
 of simulated time. *It does not show* a real machine, a real cycle time or
 factory throughput.
 
+[![2. A failed grasp, then recovery](media/2-failure-and-recovery.jpg)](media/2-failure-and-recovery.mp4)
+
 **2. A failed grasp, then recovery.** The grasp check fails (finger width
 69.4 mm, expected 74.6 mm); the part is still on the tray, so recovery
 grasps again at its observed pose and the cycle completes. *It does not
 show* anything about memory: every controller shares this recovery.
+
+[![3. Worn equipment](media/3-worn-equipment.jpg)](media/3-worn-equipment.mp4)
 
 **3. Worn equipment.** With clamp force at 57 %, gripper force at 79 % and
 the vise drifted 5.1 mm, tuned control's fixed staged insertion does not
@@ -55,6 +62,8 @@ had no evidence about wear, so this was its default, not a recognition of
 the wear. It happened in 3 of 32 equipment-wear cycles (4 units in all of
 Phase 8) and is not statistically significant. *It does not show* that
 memory is better in general.
+
+[![4. Memory's risk](media/4-memory-mistake.jpg)](media/4-memory-mistake.mp4)
 
 **4. Memory's risk.** On a taller billet it had never seen, memory reused
 the smaller billet's evidence (brisk carry, staged insertion); the part

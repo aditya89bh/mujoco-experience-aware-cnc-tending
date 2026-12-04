@@ -7,6 +7,11 @@ recovery controllers, evaluated in Phase 7. The cell contains the Menagerie Pand
 and parallel gripper, a table, input and output trays, a CNC enclosure, sliding
 door, vise with moving jaw, and one configurable free workpiece.
 
+[![The simulated tending cell loading a part into the CNC machine](docs/media/1-tending-cycle.jpg)](docs/media/1-tending-cycle.mp4)
+
+*One recorded tending cycle; click for the video. More in
+[Demo videos](#demo-videos).*
+
 ## Research goal
 
 **Question:** Can persistent experience memory improve reliability, recovery,
@@ -372,11 +377,15 @@ See the [findings](docs/PHASE8_FINDINGS.md) and
 ## Demo videos
 
 Four short clips of recorded Phase 8 episodes, re-run and filmed
-([how they were chosen and what they show](docs/PHASE9_VIDEOS.md)):
-[one tending cycle](docs/media/1-tending-cycle.mp4),
-[a failed grasp and recovery](docs/media/2-failure-and-recovery.mp4),
-[worn equipment: tuned vs memory](docs/media/3-worn-equipment.mp4) and
-[memory's risk on an unseen part](docs/media/4-memory-mistake.mp4).
+([how they were chosen and what they show](docs/PHASE9_VIDEOS.md)).
+Click a picture to open its video.
+
+| | |
+|---|---|
+| [![One tending cycle](docs/media/1-tending-cycle.jpg)](docs/media/1-tending-cycle.mp4) | [![A failed grasp and recovery](docs/media/2-failure-and-recovery.jpg)](docs/media/2-failure-and-recovery.mp4) |
+| **1. One tending cycle**: pick, load, clamp, machine, unload | **2. A failed grasp, then recovery**: the part is grasped again and loaded |
+| [![Worn equipment: tuned control vs hybrid memory](docs/media/3-worn-equipment.jpg)](docs/media/3-worn-equipment.mp4) | [![Memory applied to an unseen part](docs/media/4-memory-mistake.jpg)](docs/media/4-memory-mistake.mp4) |
+| **3. Worn equipment**: tuned control stops, hybrid memory completes | **4. Memory's risk**: on an unseen taller billet, memory's choice ends in a safe stop |
 
 ## ROS 2
 
