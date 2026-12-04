@@ -27,6 +27,7 @@ a few minutes of computation).
 from __future__ import annotations
 
 import json
+import math
 import os
 import threading
 import time
@@ -78,13 +79,16 @@ class CellNode(Node):
 
     # --- action ------------------------------------------------------------
     def on_goal(self, goal: TendCycle.Goal) -> GoalResponse:
-        if self.busy.locked():
+        if not self.busy.acquire(blocking=False):
             self.get_logger().warning("refused: a cycle is already running")
             return GoalResponse.REJECT
         try:
+            if not math.isfinite(goal.real_time_factor) or goal.real_time_factor < 0:
+                raise ValueError("real_time_factor must be finite and nonnegative")
             goals.episode_for(goal.record_key, goal.part or "billet", goal.seed,
                               goal.controller)
-        except (KeyError, ValueError) as error:
+        except Exception as error:
+            self.busy.release()
             self.get_logger().warning(f"refused: {error}")
             return GoalResponse.REJECT
         return GoalResponse.ACCEPT
@@ -94,7 +98,7 @@ class CellNode(Node):
 
     def execute(self, handle: Any) -> TendCycle.Result:
         goal = handle.request
-        with self.busy:
+        try:
             episode = goals.episode_for(goal.record_key, goal.part or "billet",
                                         goal.seed, goal.controller)
             self.get_logger().info(f"cycle: {episode.key}")
@@ -126,9 +130,21 @@ class CellNode(Node):
 
             record = observe.run(episode, on_snapshot, on_stage, self.rate_hz,
                                  on_model)
-            self.offset_s += last["t"]
-        handle.succeed()
-        return result_of(record)
+            result = result_of(record)
+            # SUCCEEDED describes completion of the requested experiment. The
+            # manufacturing verdict remains in result.success/terminal_category.
+            handle.succeed()
+            return result
+        except Exception as error:
+            self.get_logger().error(f"cycle execution failed: {error}")
+            handle.abort()
+            return TendCycle.Result(success=False, reason=str(error),
+                                    terminal_category="execution_error")
+        finally:
+            # Preserve monotonic published time even if execution raises after
+            # producing snapshots. Do not retain admission after an exception.
+            self.offset_s += last["t"] if "last" in locals() else 0.0
+            self.busy.release()
 
     # --- publishing ----------------------------------------------------------
     def publish_snapshot(self, snap: Snapshot) -> None:

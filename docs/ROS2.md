@@ -38,6 +38,19 @@ episode record as JSON. One cycle runs at a time; a second goal is
 refused while one runs. Cancelling is refused: the cycle has no
 interruption point other than its own safe stop.
 
+**Action status contract.** ROS action `SUCCEEDED` means the requested
+experiment finished and returned a record. It does not mean manufacturing
+completed: clients must inspect `result.success` and `terminal_category`.
+A safe or unsafe stop is a completed experiment with `success=false`.
+Infrastructure exceptions abort the ROS action with `execution_error`.
+Admission is reserved atomically before accepting a goal, and released after
+execution or validation failure. Cancellation is rejected. Shutdown cannot
+interrupt a frozen synchronous cycle safely; allow active work to finish
+before stopping the process. The observer temporarily wraps module functions,
+so run one cell node per process; parallel observation in one process is
+unsupported. This bridge provides neither hardware control nor MoveIt 2,
+ros2_control or a URDF-based robot description.
+
 **Topics** (published while a cycle runs, stamped with simulated time):
 
 | Topic | Type | Content |
