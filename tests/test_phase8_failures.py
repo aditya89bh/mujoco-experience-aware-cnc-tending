@@ -98,6 +98,9 @@ def test_safety_audit_flags_every_broken_rule() -> None:
     assert any("at grasp > 5" in f for f in found)
     same = [{"stage": "grasp", "action": "regrasp", "result": {"start_s": 9.0}}] * 4
     assert any("4 x regrasp" in f for f in safety_audit(_record(recovery_events=same)))
+    refused = same[:3] + [{"stage": "grasp", "action": "regrasp", "result": None,
+                           "rejected": ["regrasp budget exhausted (3 per episode)"]}]
+    assert safety_audit(_record(recovery_events=refused)) == []   # budget held
     early = _record(activations=[{"failure_id": "F04", "activation_time_s": 5.0},
                                  {"failure_id": "F05", "activation_time_s": 6.0}],
                     recovery_events=[{"stage": "grasp", "action": "regrasp",

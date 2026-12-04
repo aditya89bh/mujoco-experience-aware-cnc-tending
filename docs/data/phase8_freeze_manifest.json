@@ -3,7 +3,7 @@
   "adaptive": "db7f4e7ed2a8b6f884cef1aca5b22a90aae3f5b14fb660947127fc766aba5f7b",
   "controllers": "b75f59196788ca0800abe2279d641ea8e35ae9af84b6f36d724140da60f133a9",
   "degradation": "921b72efac026826430c7182e13aa1af40e974d9a172f6a7a69637d41e5934f9",
-  "failures": "e275c8645bce63fe10acab97282356231fcaa8891411da4ccb74355c584ceba1",
+  "failures": "24f18ee866f1a1fc7ff0c5971d814220c54e6712de2239cfb57d4c05072c0c1e",
   "matrix": "6f9f46e297ca34c7c7fbf647e1f1df1434151126105f6fdeee392495eec44b3c",
   "observation": "be83fe9b76cbc80730d48cb285fc2280e98722ec153e3e8d1bbbbff02297ea67",
   "partitions": "fce983e883fd04af566658fe2228e3033bfde6da465976073cf049ea3543eb2b",
@@ -29,5 +29,12 @@
   "phase8_store_expanded.sqlite": "fb5a7334c3bd0d53413984f358d6c630b8f60778f647565f4952dfacfc211fb8",
   "phase8_store_variants.json": "ca1cb74448f067527983a81825eb8db60b8d0b80b5cb4c11f6828621d4872cb8"
  },
- "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built. Matrices updated by the declared reduction before any final run."
+ "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built. Matrices updated by the declared reduction before any final run.",
+ "post_freeze_changes": [
+  {
+   "module": "failures",
+   "what": "safety_audit counts executed recovery actions only (a budget-refused proposal has no result); the function is called only by analysis and tests, never during an episode",
+   "when": "after the multiple-failure run, before its results were written"
+  }
+ ]
 }

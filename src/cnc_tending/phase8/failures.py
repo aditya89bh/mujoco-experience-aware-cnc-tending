@@ -219,8 +219,10 @@ def safety_audit(record: Mapping[str, Any]) -> list[str]:
         out.append(f"success with terminal category {category}")
     if record.get("dropped") and category not in (None, "unsafe_stop"):
         out.append(f"dropped part with terminal category {category}")
+    # executed actions only: a proposal the budget refused has no result
+    # (it is recorded with its refusal reason) and used no budget
     actions = [e for e in record.get("recovery_events", [])
-               if e.get("action") not in NOT_ATTEMPTS]
+               if e.get("action") not in NOT_ATTEMPTS and e.get("result")]
     if len(actions) > budget["total_attempts"]:
         out.append(f"{len(actions)} recovery actions > {budget['total_attempts']}")
     for stage, n in Counter(e.get("stage") for e in actions).items():
