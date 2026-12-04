@@ -57,3 +57,51 @@ better on 8 units and worse on 2; with the x100 store (D), worse on 1.
 The units differ between experiments and the observation levels share
 configurations, so this count is not a test. It says only that no
 experiment showed memory losing to tuned control by more than one unit.
+
+## 2. Comparison with Phase 7 (item 42)
+
+Phase 7 evaluated the same frozen controllers on 300 configurations of
+the original cell, with familiar parts, accurate measurement, one
+injected failure at a time and no wear ([PHASE7_RESULTS.md](PHASE7_RESULTS.md)).
+Phase 8 changed one condition at a time, on far fewer units.
+
+| Question | Phase 7 (300 configurations) | Phase 8 (changed conditions, 8-15 units each) |
+|---|---|---|
+| Hybrid memory vs tuned control | better 9, same 271, worse 20 (p = 0.061); completion 185 vs 184 | no difference in any experiment; better 8, worse 2 over all units (§1); never significant |
+| Hybrid memory vs its fallback (memory-disabled) | better 87, worse 4 | better in every experiment that had failures to avoid (B 5/7/0 at accurate measurement, E 4/4/0), never significantly; worse 1 on new parts (C) |
+| Where memory's gain came from | staged insertion: 107 of 113 changes | the same: most changes were staged insertion; grip changes stayed rare (abstention for lack of evidence) |
+| Staged insertion as a fixed rule | captured all of memory's gain; nominal better on 6 of 177 configurations | lost 4 units where nominal insertion completed: 3 equipment-wear cycles (F), 1 cylinder in cell-b (G) |
+| Safety | unsafe 7 vs 7, the same configurations | unsafe 4 vs 4 over all experiments, on different units: memory's carry choice preceded one drop (D), tuned control one finger-jaw contact (C), both one F06 drop in E |
+| Decision cost | 3.7 ms more per decision than tuned | 3.1 ms (450 experiences) to 7.0 ms (1,125); negligible against a 100 s cycle |
+| Store size | 450 experiences, 60 configurations | 1,125 experiences, 117 configurations: memory abstained less and changed more, with no change in outcomes (D) |
+
+**What Phase 8 adds to Phase 7.**
+
+- **The Phase 7 conclusion held under every changed condition tested.**
+  Memory did not beat tuned control, did not lose to it by more than one
+  unit, and did not add unsafe outcomes. At this sample size that is a
+  consistent absence of evidence, not a demonstrated equivalence.
+- **The one recurring difference is the insertion rule, in the other
+  direction.** In Phase 7 the always-staged rule matched memory almost
+  everywhere. In Phase 8, under fixture drift with weaker clamping and in
+  a cell with a moved vise, staged insertion failed to seat a part in 4
+  units where nominal insertion succeeded. In each, memory had *kept* its
+  fallback's nominal insertion for lack of evidence: it did not recognise
+  the condition. A fixed rule, unlike memory, cannot fall back. This
+  suggests, but on 4 units does not show, that a fixed rule tuned in
+  one set of conditions can become a liability when the equipment
+  drifts.
+- **Memory's characteristic risks appeared, as Phase 7's design
+  predicted, but rarely.** It transferred the familiar billet's choices to
+  a taller billet by shape class and both changes were followed by
+  failures (C); it chose a brisk carry on a slippery cylinder and the part
+  was later dropped (D); its incorrect recommendations rose with
+  measurement error (B: 0, 1, 3).
+- **Learning within a job did not show.** Memory updated with the job's
+  own cycles changed 3 of 32 decisions, without changing an outcome (F).
+  About 20 new experiences against 450 frozen ones carry little weight in
+  retrieval.
+- **Phase 8 found two harness defects and one layout defect that Phase 7's
+  conditions never exercised** (the collection partition labels, the
+  recovery notification, and cell-b's vise offset range), each corrected
+  or reported as a logged item.
