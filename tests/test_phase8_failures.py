@@ -29,3 +29,14 @@ def test_two_failures_activate_with_their_own_streams() -> None:
     log = plan.finish()
     assert [r.failure_id for r in log.injections] == ["F02", "F07"]
     assert all(r.activation_time_s is not None for r in log.injections)
+
+
+def test_combinations_are_distinct_implemented_failures() -> None:
+    from cnc_tending.failures.scenarios import SCENARIOS
+    from cnc_tending.failures.taxonomy import FailureId
+    from cnc_tending.phase8.failures import COMBINATIONS
+
+    assert len(COMBINATIONS) == 4
+    for first, second, _ in COMBINATIONS.values():
+        assert first != second
+        assert FailureId(first) in SCENARIOS and FailureId(second) in SCENARIOS

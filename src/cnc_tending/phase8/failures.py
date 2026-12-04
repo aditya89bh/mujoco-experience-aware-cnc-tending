@@ -14,6 +14,25 @@ interacting failures need:
 Nothing about the plan reaches a controller: injections act on the
 simulator only, through the frozen scenario code.
 
+**Combinations (item 26).** ``COMBINATIONS`` pairs failures that can occur
+together in this workflow, each named by the two physical conditions:
+
+- *orientation + friction* (F02 + F07): a part placed turned on the tray
+  whose surfaces are also oily; both are set-up conditions;
+- *fixture + grasp* (F04 + F05): a displaced vise, and the part knocked
+  as the gripper closes on it;
+- *disturbance + seating* (F14 + F10): a push on the part while it is
+  carried, then a twist as it is seated;
+- *obstacle + slip* (F08 + F06): an obstruction near the approach, and a
+  pull on the part while it is carried.
+
+Each failure of a pair acts on a different stage or a different body, so
+both can physically happen in one cycle. Pairs such as a missing part with
+anything else, or a door that never opens with a seating fault, cannot
+both occur, and are not used. Where Phase 7 substituted a part for a
+scenario (F02 and F10 on the cylinder use the irregular part), the same
+substitution applies to a pair containing it.
+
 The ground-truth log records every failure's actual activation time and
 status.
 """
@@ -38,6 +57,13 @@ from cnc_tending.tending.cycle import Stage
 MULTIPLE_VERSION = "phase8-multiple-failures/1"
 SECOND_STREAM_OFFSET = 1_000_003
 TIMINGS = ("default",)
+COMBINATIONS: dict[str, tuple[str, str, str]] = {
+    "orientation+friction": ("F02", "F07",
+                             "part turned on the tray, slippery surfaces"),
+    "fixture+grasp": ("F04", "F05", "vise displaced, grasp knocked while closing"),
+    "disturbance+seating": ("F14", "F10", "push while carrying, twist while seating"),
+    "obstacle+slip": ("F08", "F06", "approach obstructed, pull while carrying"),
+}
 
 
 class MultipleFailureInjector(FailureInjector):
