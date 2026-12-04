@@ -49,3 +49,18 @@ def test_an_observed_episode_is_the_same_episode() -> None:
     assert stages[0][1] == 0.0 and [s for s, _ in stages] == sorted(
         {s for s, _ in stages}, key=[s for s, _ in stages].index)
     assert runner.build_cell.__module__ == "cnc_tending.phase8.runner"
+
+
+def test_goals_resolve_records_and_ad_hoc_requests() -> None:
+    import pytest
+
+    from cnc_tending.bridge.goals import episode_for
+
+    assert episode_for(record_key=KEY).key == KEY
+    ad_hoc = episode_for(part="cylinder", seed=3)
+    assert ad_hoc.controller == "tuned-v3" and ad_hoc.configuration.part == "cylinder"
+    assert episode_for(part="cylinder", seed=3).key == ad_hoc.key
+    with pytest.raises(ValueError):
+        episode_for(part="sphere")
+    with pytest.raises(ValueError):
+        episode_for(controller="no-such-controller")

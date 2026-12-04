@@ -24,6 +24,7 @@ from cnc_tending.phase8.runner import Configuration, Episode
 
 SnapshotCallback = Callable[[Snapshot], None]
 StageCallback = Callable[[str, float], None]
+ModelCallback = Callable[[Any], None]
 
 
 class Sampler:
@@ -66,13 +67,16 @@ class _StageHooks:
 
 @contextlib.contextmanager
 def observing(on_snapshot: SnapshotCallback | None, on_stage: StageCallback | None,
-              rate_hz: float = 50.0) -> Iterator[list[Sampler]]:
+              rate_hz: float = 50.0, on_model: ModelCallback | None = None
+              ) -> Iterator[list[Sampler]]:
     samplers: list[Sampler] = []
     original_cell = runner.build_cell
     original_injector = runner.injector
 
     def build_cell(c: Configuration, name: str, selector: Any = None) -> Any:
         cell, handler = original_cell(c, name, selector)
+        if on_model is not None:      # the episode's model, before its first step
+            on_model(cell.model)
         if on_snapshot is not None:
             sampler = Sampler(cell, on_snapshot, rate_hz)
             cell.robot.arm.step_hooks.append(sampler)
@@ -93,9 +97,9 @@ def observing(on_snapshot: SnapshotCallback | None, on_stage: StageCallback | No
 
 
 def run(episode: Episode, on_snapshot: SnapshotCallback | None = None,
-        on_stage: StageCallback | None = None, rate_hz: float = 50.0
-        ) -> dict[str, Any]:
+        on_stage: StageCallback | None = None, rate_hz: float = 50.0,
+        on_model: ModelCallback | None = None) -> dict[str, Any]:
     """Execute ``episode`` with the frozen runner, observed; its record."""
-    with observing(on_snapshot, on_stage, rate_hz):
+    with observing(on_snapshot, on_stage, rate_hz, on_model):
         record, _ = runner.execute(episode)
     return record
