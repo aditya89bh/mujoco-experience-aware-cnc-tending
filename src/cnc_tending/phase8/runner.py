@@ -179,7 +179,7 @@ def injector(c: Configuration) -> FailureInjector:
                                                                         {})))
         return FailureInjector([plan(config, c.part)])
     if "multiple" not in INJECTORS:
-        raise ValueError(f"{c.id}: no injector for {c.failures}")
+        import cnc_tending.phase8.failures  # noqa: F401  (registers it)
     return INJECTORS["multiple"](c)
 
 
@@ -235,6 +235,9 @@ def execute(episode: Episode, selector: Selector | None = None,
         timed = TimedSelector(cell.selector)
         cell.selector = timed
     plan = injector(c)
+    wrap = getattr(plan, "wrap_handler", None)
+    if wrap is not None:
+        handler = wrap(handler)
     try:
         found, log = run_injected_cycle(cell, c.part, c.seed, plan, handler)
     except Exception as error:          # a controller or simulation error is a result
@@ -272,11 +275,19 @@ def execute(episode: Episode, selector: Selector | None = None,
         "selector_calls_s": timed.calls_s if timed else [],
         "injection": injection,
         "activation": exposure({"injection": injection}),
+        "activations": [{"failure_id": i.get("failure_id"), "status": i.get("status"),
+                         "activation_time_s": i.get("activation_time_s")}
+                        for i in _injections(injection)],
         "failure": evaluate(found, log, terminal).to_dict() if c.failures else None,
         "wall_time_s": time.perf_counter() - start})
     if finish is not None:
         finish(record, found, cell, terminal)
     return record, cell
+
+
+def _injections(injection: Mapping[str, Any]) -> list[dict[str, Any]]:
+    found = injection.get("injections", [])
+    return [dict(i) for i in found] if isinstance(found, list) else []
 
 
 def unsafe(record: Mapping[str, Any]) -> bool:

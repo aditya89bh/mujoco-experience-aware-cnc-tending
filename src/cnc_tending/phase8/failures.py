@@ -1,0 +1,151 @@
+"""Items 25-27: two planned failures in one episode.
+
+**Injection (item 25).** ``MultipleFailureInjector`` extends the frozen
+``FailureInjector`` (which already accepts several plans) with what two
+interacting failures need:
+
+- each failure draws its random values from its own streams: the first
+  from the episode seed exactly as a single failure does, the second from
+  the seed offset by ``SECOND_STREAM_OFFSET``. A failure's draws never
+  depend on whether, or when, the other one fired;
+- the single-failure path is not changed: a configuration with one
+  failure at its default timing is planned exactly as in Phase 7.
+
+Nothing about the plan reaches a controller: injections act on the
+simulator only, through the frozen scenario code.
+
+The ground-truth log records every failure's actual activation time and
+status.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+from cnc_tending.failures.configuration import FailureScenarioConfig
+from cnc_tending.failures.engine import FailureInjector, PlannedInjection
+from cnc_tending.failures.injector import InjectionContext
+from cnc_tending.failures.lifecycle import LifecycleState
+from cnc_tending.failures.scenarios import plan
+from cnc_tending.failures.severity import Severity
+from cnc_tending.failures.streams import RandomStreams
+from cnc_tending.failures.taxonomy import FailureId
+from cnc_tending.phase8.runner import FAILURE_OPTIONS, INJECTORS, Configuration
+from cnc_tending.tending.cnc import CncCell
+from cnc_tending.tending.cycle import Stage
+
+MULTIPLE_VERSION = "phase8-multiple-failures/1"
+SECOND_STREAM_OFFSET = 1_000_003
+TIMINGS = ("default",)
+
+
+class MultipleFailureInjector(FailureInjector):
+    def __init__(self, plans: list[PlannedInjection], seed: int,
+                 waiting: set[int] | None = None) -> None:
+        super().__init__(plans)
+        self.seed = seed
+        self.waiting = set(waiting or ())       # plan indices held for recovery
+        self.contexts: list[InjectionContext] = []
+        self.recovery_started_s: float | None = None
+
+    def attach(self, cell: CncCell, part: str, seed: int) -> tuple[
+            Callable[[Stage, CncCell], None], ...]:
+        hooks = super().attach(cell, part, seed)
+        assert self.ctx is not None
+        physics = self.ctx.physics
+        self.contexts = [
+            InjectionContext(cell, physics, RandomStreams(
+                seed + i * SECOND_STREAM_OFFSET), part)
+            for i in range(len(self.plans))]
+        self.contexts[0] = self.ctx
+        return hooks
+
+    def _poll(self) -> None:
+        assert self.ctx is not None and self._detector is not None
+        now = self.ctx.physics.time_s
+        for i, p in enumerate(self.plans):
+            ctx = self.contexts[i] if self.contexts else self.ctx
+            state = p.lifecycle.state
+            if state is LifecycleState.ARMED:
+                if i in self.waiting:
+                    if self.recovery_started_s is not None:
+                        self.waiting.discard(i)
+                        self._activate_in(p, ctx, now)
+                    continue
+                trigger = p.schedule.trigger
+                if trigger.event is not None and p.schedule.due_s is None:
+                    p.schedule.notify_event(self._detector.occurred(trigger.event), now)
+                if p.schedule.poll(now):
+                    self._activate_in(p, ctx, now)
+            elif state is LifecycleState.ACTIVE and p.injection.step(ctx):
+                p.injection.restore(ctx)
+                p.lifecycle.move(LifecycleState.COMPLETED, ctx.physics.time_s,
+                                 "finished")
+                p.injection.record.status = LifecycleState.COMPLETED.value
+                p.injection.record.completion_time_s = ctx.physics.time_s
+
+    def _activate_in(self, p: PlannedInjection, ctx: InjectionContext,
+                     now: float) -> None:
+        p.lifecycle.move(LifecycleState.ACTIVE, now)
+        p.injection.record.status = LifecycleState.ACTIVE.value
+        p.injection.record.activate(now)
+        p.injection.activate(ctx)
+
+    def finish(self, outcome: str = "") -> Any:
+        if self.contexts and self.ctx is not None:
+            now = self.ctx.physics.time_s
+            for i, p in enumerate(self.plans):
+                if p.lifecycle.state is LifecycleState.ACTIVE:
+                    p.injection.restore(self.contexts[i])
+                    p.lifecycle.move(LifecycleState.COMPLETED, now, "episode ended")
+                    p.injection.record.status = LifecycleState.COMPLETED.value
+                    p.injection.record.completion_time_s = now
+        return super().finish(outcome)
+
+    # --- recovery notification (timing "during-recovery") -----------------------
+    def recovery_began(self) -> None:
+        first = self.plans[0].lifecycle.state
+        if self.recovery_started_s is None and first in (
+                LifecycleState.ACTIVE, LifecycleState.COMPLETED):
+            assert self.ctx is not None
+            self.recovery_started_s = self.ctx.physics.time_s
+
+    def wrap_handler(self, handler: Any) -> Any:
+        return handler if handler is None or not self.waiting \
+            else NotifyingHandler(handler, self)
+
+
+class NotifyingHandler:
+    """Passes every call to the shared recovery handler unchanged; tells
+    the injector when recovery begins."""
+
+    def __init__(self, inner: Any, injector: MultipleFailureInjector) -> None:
+        self.inner, self.injector = inner, injector
+
+    def handle(self, *args: Any, **kwargs: Any) -> Any:
+        self.injector.recovery_began()
+        return self.inner.handle(*args, **kwargs)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
+
+def planned_injector(c: Configuration) -> MultipleFailureInjector:
+    plans = []
+    waiting = set()
+    for i, (failure_id, severity, timing) in enumerate(c.failures):
+        if timing not in TIMINGS:
+            raise ValueError(f"unknown timing {timing!r}")
+        config = FailureScenarioConfig(FailureId(failure_id), Severity(severity),
+                                       options=dict(FAILURE_OPTIONS.get(failure_id,
+                                                                        {})))
+        plans.append(plan(config, c.part))
+        if timing == "during-recovery":
+            if i == 0:
+                raise ValueError("the first failure cannot wait for recovery")
+            waiting.add(i)
+    return MultipleFailureInjector(plans, c.seed, waiting)
+
+
+INJECTORS["multiple"] = planned_injector

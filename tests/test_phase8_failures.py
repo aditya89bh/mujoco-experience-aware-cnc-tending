@@ -1,0 +1,31 @@
+from cnc_tending.failures.engine import FailureInjector
+from cnc_tending.failures.lifecycle import LifecycleState
+from cnc_tending.phase8.failures import MultipleFailureInjector
+from cnc_tending.phase8.runner import Configuration, build_cell, injector
+from cnc_tending.strategy.variations import PhysicalVariation
+
+
+def _config(*failures: tuple[str, str, str]) -> Configuration:
+    return Configuration("t", "dev", 0, "billet", 7021, PhysicalVariation.none(),
+                         failures=failures)
+
+
+def test_single_failure_path_is_unchanged() -> None:
+    found = injector(_config(("F07", "medium", "default")))
+    assert type(found) is FailureInjector and len(found.plans) == 1
+    assert injector(_config()).enabled is False
+
+
+def test_two_failures_activate_with_their_own_streams() -> None:
+    c = _config(("F02", "medium", "default"), ("F07", "medium", "default"))
+    plan = injector(c)
+    assert isinstance(plan, MultipleFailureInjector) and len(plan.plans) == 2
+    cell, _ = build_cell(c, "tuned-v3")
+    plan.attach(cell, c.part, c.seed)        # both trigger at the episode start
+    states = [p.lifecycle.state for p in plan.plans]
+    assert all(s in (LifecycleState.ACTIVE, LifecycleState.COMPLETED) for s in states)
+    seeds = [ctx.streams.episode_seed for ctx in plan.contexts]
+    assert seeds[0] == c.seed and seeds[1] != c.seed
+    log = plan.finish()
+    assert [r.failure_id for r in log.injections] == ["F02", "F07"]
+    assert all(r.activation_time_s is not None for r in log.injections)
