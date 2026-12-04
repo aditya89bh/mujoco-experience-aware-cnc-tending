@@ -4,6 +4,7 @@
     cnc-phase8 collect MATRIX OUT [--workers N] run an experience collection
     cnc-phase8 sequences MATRIX DIR [--workers N]  run degradation sequences
     cnc-phase8 plan MATRIX                      list its configurations
+    cnc-phase8 analyse EXPERIMENT RESULTS OUT   the declared analysis (item 41)
 """
 
 from __future__ import annotations
@@ -30,6 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     seq.add_argument("matrix", type=Path)
     seq.add_argument("out", type=Path)
     seq.add_argument("--workers", type=int, default=4)
+    analyse = sub.add_parser("analyse")
+    analyse.add_argument("experiment")
+    analyse.add_argument("results", type=Path)
+    analyse.add_argument("out", type=Path)
     plan = sub.add_parser("plan")
     plan.add_argument("matrix", type=Path)
     args = parser.parse_args(argv)
@@ -40,6 +45,16 @@ def main(argv: list[str] | None = None) -> int:
         result = runner.run(todo, args.out, args.workers,
                             population.run_collection_episode)
         print(json.dumps(result, default=str)[:2000])
+        return 0
+    if args.command == "analyse":
+        from cnc_tending.evaluation.runner import read_records
+        from cnc_tending.phase8 import report, sequences
+
+        records = (sequences.records(args.results) if args.results.is_dir()
+                   else read_records(args.results))
+        found = report.EXPERIMENTS[args.experiment](records)
+        args.out.write_text(json.dumps(found, indent=1, default=str) + "\n")
+        print(json.dumps(found["check"]))
         return 0
     if args.command == "sequences":
         from cnc_tending.phase8 import adaptive, sequences  # noqa: F401  (registers)
