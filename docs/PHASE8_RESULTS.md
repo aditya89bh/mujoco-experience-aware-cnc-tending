@@ -85,3 +85,49 @@ generalise to these designs (hybrid beat neither tuned nor disabled). The
 two tall-billet changes, transferred from a smaller billet by shape
 class alone, are a small instance of negative transfer: too few to test,
 but in the direction the item 16 analysis warned of.
+
+## D. Memory size and diversity (item 24)
+
+60 episodes (12 configurations, half with one medium injected failure ×
+tuned, memory-disabled, hybrid on the original store, on `x100` (1,125
+experiences) and on `div450` (450, evenly diverse)), all recorded, none
+raised.
+
+**Completion was identical:** 7 / 12 for every controller and store.
+
+| comparison | better / same / worse | p (family Holm) | completed |
+|---|---|---|---|
+| primary: x100 vs original | 1 / 10 / 1 | 1.0 | 7 vs 7 |
+| x100 vs tuned | 0 / 11 / 1 | 1.0 (1.0) | 7 vs 7 |
+| div450 vs original | 1 / 8 / 3 | 0.63 (1.0) | 7 vs 7 |
+
+All inconclusive. More experience, or more diverse experience, did not
+change outcomes here.
+
+**What the larger stores changed:** memory abstained less (12 → 8 of 34
+decisions) and changed more decisions (original 8, div450 10, x100 11);
+incorrect recommendations: original 1, div450 0, x100 0. Against
+memory-disabled (reactive-v3), every store's changes were mostly
+followed by better outcomes (original 7 better / 1 worse, x100 7 / 1,
+div450 5 / 1), through fewer recovery attempts (26 for memory-disabled,
+12-17 for the memory controllers), as in Phase 7. Tuned control matched
+them (12 attempts).
+
+**One unsafe episode** (original store, cylinder, F07 slippery surfaces):
+memory changed the carry from validated to brisk ("faster at no loss",
+evidence from normal cylinders); the part was then not seated, and it was
+dropped during the clamp recovery. Every other controller, including
+hybrid on `x100` (which holds the Phase 8 failure experience), stopped
+safely on the same configuration. One case; it shows the mechanism by
+which failure experience can matter, not that it does reliably.
+
+**Cost of a larger store:** a decision took 3.1 ms on average with the
+original store (450), 3.0 ms with div450 (450) and 7.0 ms with x100
+(1,125; at most 14.7 ms), against 0.3-0.4 ms for the conventional
+selectors: negligible against a 100 s cycle. The stores take 3.3 MB and
+9.4 MB.
+
+**Against the interpretation fixed in advance:** "more experience
+helps" is not supported (x100 did not beat the original); "diversity
+matters more than size" is not supported (div450 did not beat the
+original).
