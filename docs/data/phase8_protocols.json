@@ -22,5 +22,11 @@
   "sha256": "a5da3ca929bbfcc2663c0099422873d6af7b816c24e73306b429aa737fc3fcf1",
   "episodes": 63,
   "protocol": "phase8.population (collection plan)"
+ },
+ "experiments/phase8_transfer_population.json": {
+  "item": "37",
+  "sha256": "d4a3f4c0431a1209a86c99dfcdc10f17fa1e6fd967e8bcae886390063ce84ca9",
+  "episodes": 120,
+  "protocol": "phase8.population (collection plan)"
  }
 }

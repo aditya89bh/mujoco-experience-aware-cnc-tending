@@ -1,0 +1,19 @@
+{
+  "run": "transfer-population-1",
+  "description": "Phase 8 item 37: experience collected in the second workcell (cell-b, phase8.workcell) on 8-transfer-population seeds, for the target store of the transfer experiment. Per part (billet, cylinder, irregular): the two grips (4 seeds each), four carry levels (3 seeds each) and four insertions (3 seeds each), one named option per episode with every other choice nominal, plus 4 seeds run by tuned-v3 and reactive-v3 (memory-disabled-v3). Part and fixture varied. 120 episodes. Declared before execution.",
+  "partition": "8-transfer-population",
+  "seed": 8737,
+  "layout": "cell-b",
+  "vary_part": true,
+  "vary_fixture": true,
+  "targets": [
+    {"choice": "grip", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["centred", "yaw-aligned"]},
+    {"choice": "carry", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 3,
+     "options": ["validated", "brisk", "careful", "fast"]},
+    {"choice": "insertion", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 3,
+     "options": ["nominal", "staged", "slow-descent", "high-entry"]},
+    {"parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "controllers": ["tuned-v3", "memory-disabled-v3"]}
+  ]
+}

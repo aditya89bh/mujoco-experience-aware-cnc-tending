@@ -142,6 +142,7 @@ def load(path: Path) -> tuple[dict[str, Any], list[Episode]]:
     # "skip": continue an earlier collection's seed sequence (same shuffle
     # seed) past the seeds it used, so no configuration repeats
     draw = iter(pool[matrix.get("skip", 0):])
+    layout = matrix.get("layout", "standard")
     episodes: list[Episode] = []
     index = 0
     for target in matrix["targets"]:
@@ -155,7 +156,8 @@ def load(path: Path) -> tuple[dict[str, Any], list[Episode]]:
                     failures = ((str(scenario), str(target["severity"]), "default"),) \
                         if scenario else ()
                     c = Configuration(matrix["run"], partition, index, used, seed,
-                                      variation(used, seed, matrix), failures=failures)
+                                      variation(used, seed, matrix), failures=failures,
+                                      layout=layout)
                     index += 1
                     for option in target.get("options", []):
                         episodes.append(Episode(c, collector(target["choice"], option)))

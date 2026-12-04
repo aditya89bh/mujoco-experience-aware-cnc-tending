@@ -43,7 +43,9 @@ def test_phase8_experiences_serialise_like_the_frozen_entries() -> None:
         assert store.from_payload(population.payload_of(e)) == e
 
 
-def test_supplementary_grip_collection() -> None:
+def test_supplementary_and_transfer_collections() -> None:
+    from cnc_tending.phase8.partitions import PARTITIONS_8
+
     _, first = population.load(MATRIX)
     grip_path = Path("experiments/phase8_population_grip.json")
     protocols.check(grip_path)
@@ -53,3 +55,10 @@ def test_supplementary_grip_collection() -> None:
     assert not used & {e.configuration.seed for e in grip}       # no repeat
     assert all(e.configuration.variation.yaw_deg == 0.0 for e in grip)
     assert any(e.configuration.variation.mass_kg is not None for e in grip)
+    transfer_path = Path("experiments/phase8_transfer_population.json")
+    protocols.check(transfer_path)
+    _, transfer = population.load(transfer_path)
+    assert len(transfer) == 120
+    assert {e.configuration.layout for e in transfer} == {"cell-b"}
+    assert {e.configuration.seed for e in transfer} <= set(
+        PARTITIONS_8["8-transfer-population"])
