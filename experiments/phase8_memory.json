@@ -1,0 +1,18 @@
+{
+  "run": "memory-1",
+  "description": "Phase 8 item 24: memory size, diversity and components. 39 configurations from the memory evaluation block (13 each of billet, cylinder, irregular; part and fixture varied); one in two units carries a single medium injected failure (F05, F07, F14 in turn; Phase 7 path and substitutions). Run by tuned-v3, memory-disabled-v3, memory-hybrid-v3 (original store) and the hybrid selector on store variants x25a, x25b, x50a, x100, div450 and nofail, and on x100 restricted to grip, carry or insertion: 468 episodes. The variants are defined by phase8.stores before the expanded store is built. Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "partition": "8-evaluation",
+  "block": "memory",
+  "seed": 8311,
+  "parts": ["billet", "cylinder", "irregular"],
+  "units_per_part": 13,
+  "vary_part": true,
+  "vary_fixture": true,
+  "failure_sets": [[], [["F05", "medium", "default"]], [], [["F07", "medium", "default"]], [], [["F14", "medium", "default"]]],
+  "conditions": [{}],
+  "controllers": ["tuned-v3", "memory-disabled-v3", "memory-hybrid-v3",
+                  "memory-hybrid-p8-x25a", "memory-hybrid-p8-x25b", "memory-hybrid-p8-x50a",
+                  "memory-hybrid-p8-x100", "memory-hybrid-p8-div450", "memory-hybrid-p8-nofail",
+                  "memory-hybrid-p8-x100-grip", "memory-hybrid-p8-x100-carry",
+                  "memory-hybrid-p8-x100-insertion"]
+}

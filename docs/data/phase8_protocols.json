@@ -40,5 +40,11 @@
   "sha256": "aa5e695ae53e0eb7fa5afe9e8bb5ffafeb98a03dc6d9c77777d0843a0d2228b0",
   "episodes": 216,
   "protocol": "docs/PHASE8_PROTOCOLS.md#e-multiple-failures-item-29"
+ },
+ "experiments/phase8_memory.json": {
+  "item": "24",
+  "sha256": "0563f9b90e3e068583ee7b55baf6f5acc80e1bc7db77b8389cd53a065f445666",
+  "episodes": 468,
+  "protocol": "docs/PHASE8_PROTOCOLS.md#d-memory-size-and-diversity-item-24"
  }
 }

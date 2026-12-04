@@ -105,6 +105,58 @@ structured-memory decision abstained, as item 16 predicts.
 - If structured memory changes any decision on a new design, item 16's
   reading of the code is wrong, and that is reported.
 
+## D. Memory size and diversity (item 24)
+
+**Stores (items 20-22, `phase8.stores`).** The expanded store is the
+frozen 450 experiences plus everything collected by population-8 and
+population-8b (8-population seeds). The variants are fixed by seeded rules
+in code, declared before the store is built:
+- `x25a`, `x25b`, `x50a`: 25 %, 25 % (another seed) and 50 % of the
+  expanded store's configurations;
+- `x100`: all of it;
+- `div450`: as many experiences as the original store, drawn evenly across
+  choice/shape/option cells;
+- `nofail`: the expanded store without the injected-failure episodes.
+
+The variants' sizes and coverage are recorded with the store
+(`docs/data/phase8_store_variants.json`) before the final run.
+
+**Matrix:** `experiments/phase8_memory.json`.
+- 39 configurations from the memory block (8300-8449): 13 each of billet,
+  cylinder and irregular. One unit in two has a single medium injected
+  failure (F05, F07, F14 in turn), so stored failure experience can
+  matter.
+- 12 controllers: `tuned-v3`, `memory-disabled-v3`, `memory-hybrid-v3`
+  (original store), hybrid on `x25a`, `x25b`, `x50a`, `x100`, `div450`
+  and `nofail`, and hybrid on `x100` consulting memory only at grip, only
+  at carry or only at insertion: 468 episodes (the plan said 40 units and
+  480; 39 keeps the parts balanced).
+
+**Primary:** hybrid on `x100` against hybrid on the original store
+(does more, targeted experience change outcomes?), ordered paired outcome
+and exact sign test over 39 units.
+
+**Secondary (Holm-adjusted together):**
+- `x100` against `tuned-v3`;
+- `div450` against the original (same size, more diversity);
+- `nofail` against `x100` (the failure experience);
+- each restricted controller against `memory-disabled-v3`.
+
+**Descriptive:** completion by store size (x25a, x25b, x50a, x100) as a
+curve with per-point bootstrap intervals, without a trend test; the two
+25 % draws show how much the selection alone matters; decisions changed,
+abstained and their reasons by store; retrieval time per decision
+(`selector_calls_s`) and store size on disk.
+
+**Interpretation, fixed in advance:**
+- "More experience helps" requires `x100` to beat the original store, and
+  the size curve to rise. A rise in changed decisions without a rise in
+  outcomes is not a benefit.
+- "Diversity matters more than size" requires `div450` to beat the
+  original store at equal size.
+- A choice point contributes only if its restricted controller beats
+  `memory-disabled-v3`.
+
 ## E. Multiple failures (item 29)
 
 **Preliminary (development, `experiments/phase8_multiple_dev.json`).**
