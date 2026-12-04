@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mujoco-experience-aware-cnc-tending"
-version = "0.1.0"
-description = "Research workcell foundation for experience-aware CNC tending"
+version = "0.2.0rc1"
+description = "Simulated CNC tending, recovery and comparative experience-memory research"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
