@@ -8,4 +8,3 @@ source "$_ws/install/setup.bash"
 source "$_venv/bin/activate"
 # Run ROS tools with the bridge's Python 3.12, e.g. `ros2 topic list`.
 ros2() { python /opt/ros/jazzy/bin/ros2 "$@"; }
-export MUJOCO_GL="${MUJOCO_GL:-egl}"

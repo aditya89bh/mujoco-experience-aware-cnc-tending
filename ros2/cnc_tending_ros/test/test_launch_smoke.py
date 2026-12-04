@@ -9,17 +9,19 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[3]
 ROS2 = "/opt/ros/jazzy/bin/ros2"
+# A domain of its own: nodes from the in-process tests of the same pytest
+# run (also named cnc_cell, also serving /tend_cycle) must not be found.
+ENV = dict(os.environ, CNC_TENDING_REPO=str(REPO), ROS_DOMAIN_ID="73")
 
 
 def ros2(*args: str, timeout: float = 600) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, ROS2, *args], capture_output=True,
-                          text=True, timeout=timeout, cwd=REPO)
+                          text=True, timeout=timeout, cwd=REPO, env=ENV)
 
 
 def test_launch_and_tend_one_cycle() -> None:
-    env = dict(os.environ, CNC_TENDING_REPO=str(REPO))
     launch = subprocess.Popen([sys.executable, ROS2, "launch", "cnc_tending_ros",
-                               "cell.launch.py", f"repo:={REPO}"], env=env,
+                               "cell.launch.py", f"repo:={REPO}"], env=ENV,
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True, start_new_session=True)
     try:
