@@ -117,3 +117,30 @@ recovery strategy, memory algorithm or threshold.
 | 68 | | Phase 8 readiness (`docs/PHASE8_READINESS.md`): what Phase 7 settled, the questions it leaves open (decisions without a known rule, corpus coverage, imperfect observation, conditions beyond those tested), and recommended experiments on imperfect observations, gradual degradation, compound failures, unfamiliar workpieces, memory ablation and experience transfer, with a priority order; none implemented |
 | 69 | | documentation: README (research answer, roadmap item 7 complete and 8 next, Phase 7 status), phase plan, controller versions evaluated in Phase 7 with fingerprints and the evaluation seed partition (`docs/MEMORY.md`), benchmark documentation (`docs/RECOVERY_BENCHMARK.md`), reproduction instructions (item 67) and this log |
 | fix | | test correction, not a result correction: CI on Python 3.11 failed the analysis regeneration test because Python 3.12 made `sum` of floats compensated, so 3.11 differs in the last digit of some means and sums (e.g. 0.08513960090920769 against ...762). The committed analysis (generated on 3.13) is unchanged; the test now compares floats to a relative 1e-9 and passes on 3.11 and 3.13; the old test was confirmed to fail on 3.11 |
+| 70 | | release validation, below |
+
+## Release validation (item 70)
+
+Run on 2026-12-04, Python 3.13.18, MuJoCo 4.0.1, NumPy 2.5.5, at
+`8234ed4` plus the float-tolerance test correction (`4efb7a9`, checked
+separately on Python 3.11 and 3.13).
+
+| Check | Result |
+| --- | --- |
+| Complete pytest suite (4 workers, with coverage) | 1,095 passed, 1 skipped (a rendering test that needs an EGL or OSMesa display), 0 failed; 24 min |
+| Coverage of `cnc_tending` | 92 % of 13,090 statements |
+| Ruff | all checks passed |
+| mypy `src` | no issues in 192 source files |
+| Package build | wheel built (`pip wheel --no-deps .`, as in CI); `cnc-phase7` entry point present |
+| Installed CLI | `cnc-phase7 --help`, `check` on Group A (780 of 780, none missing, duplicated or undeclared) and `run --dry-run` (780 episodes declared) |
+| Controller fingerprints | `tests/test_phase7_frozen.py` and every record checked against the launch manifest |
+| Data integrity | records, matrices and related records match `phase7_results_manifest.json`; the analysis and tables regenerate from the compressed records |
+| Memory store | unchanged: file and content fingerprints identical before and after both groups |
+| Git attribution | all 376 commits authored and committed by Aditya only; no co-author trailers or other attribution; local identity only, no global configuration changed; no history rewritten or force-pushed |
+
+**Continuation point.** The evaluation is complete and must not be run
+again in full. Results: `docs/data/phase7_records/` (checksums in
+`docs/data/phase7_results_manifest.json`). Analysis:
+`docs/data/phase7_analysis.json`. Report: `docs/PHASE7_RESULTS.md`.
+The next work is Phase 8 (`docs/PHASE8_READINESS.md`), which is not
+started.
