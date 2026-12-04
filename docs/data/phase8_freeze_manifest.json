@@ -15,16 +15,16 @@
   "workcell": "809e05864bab0c9fa8ae29b397f966d12427d4564e9f536d064133d5058eb5c7"
  },
  "matrices": {
-  "experiments/phase8_degradation.json": "ae6e14d328e5046bbb83ebe15cc0ac7a51636ea1fa68f2122de9a4749b89c7ed",
-  "experiments/phase8_memory.json": "0563f9b90e3e068583ee7b55baf6f5acc80e1bc7db77b8389cd53a065f445666",
-  "experiments/phase8_multiple.json": "aa5e695ae53e0eb7fa5afe9e8bb5ffafeb98a03dc6d9c77777d0843a0d2228b0",
-  "experiments/phase8_observation.json": "edaa658a15710a0a82207c23311768266fcb5a0e81c4df2462bc9c2b064cb56c",
-  "experiments/phase8_parts.json": "1eedd707a8d1089bd4255658e535a1ab03f53b9180c2b47bff615db0af4f8008",
+  "experiments/phase8_degradation.json": "ed2c7fab89d3a6dfc5ae4723690e921b977cb2415717469078f8d27bd6c6c874",
+  "experiments/phase8_memory.json": "72f40fc54f0c74d1c5d9f46354c53f6238066d6a0a70d43f4a1cb6d378fe6b5d",
+  "experiments/phase8_multiple.json": "f650f9e2b347a951a7ce5e443a54e33b059e00c48c64a504fc7be713042d9650",
+  "experiments/phase8_observation.json": "10746b2caa6eaec3e60ddd0b76f1ce56d8e0fc7b2d4a33d97d9ddd63bf0f805f",
+  "experiments/phase8_parts.json": "0ef1d8560581376da2a2fe9631aaef31545b67c1f5efc5b5320156dde3db54ba",
   "experiments/phase8_population.json": "16d6e06331f0e683c24c7d195a6df7c6170f2a68cb2e29f0d274fa699ae3267e",
   "experiments/phase8_population_grip.json": "a5da3ca929bbfcc2663c0099422873d6af7b816c24e73306b429aa737fc3fcf1",
-  "experiments/phase8_transfer.json": "4bdfe50796f000a617130aa5fa17abeee7fd90fbae41d06f7cc1cb4ca41b29bb",
+  "experiments/phase8_transfer.json": "70ea2e09d4e518de0f7c00562045c29e9f67eba439aa176415e76e1e159898b3",
   "experiments/phase8_transfer_population.json": "d4a3f4c0431a1209a86c99dfcdc10f17fa1e6fd967e8bcae886390063ce84ca9"
  },
  "stores": {},
- "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built."
+ "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built. Matrices updated by the declared reduction before any final run."
 }

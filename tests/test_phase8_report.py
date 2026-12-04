@@ -31,10 +31,9 @@ def test_sequence_sign_counts_sequences_not_cycles() -> None:
 
 def test_degradation_report_runs_on_sequences() -> None:
     rows = [_cycle("s1", c, k, True) for c in (
-        "tuned-v3", "conventional-online-p8", "memory-hybrid-v3",
-        "memory-hybrid-updating-p8") for k in range(8)]
+        "tuned-v3", "memory-hybrid-v3", "memory-hybrid-updating-p8")
+        for k in range(8)]
     found = report.degradation(rows)
     assert found["primary_hybrid_vs_tuned"]["same"] == 1
-    assert set(found["secondary"]) == {"updating vs frozen", "online vs tuned",
-                                       "updating vs online"}
-    assert found["check"]["episodes"] == 32
+    assert set(found["secondary"]) == {"updating vs frozen", "updating vs tuned"}
+    assert found["check"]["episodes"] == 24

@@ -4,7 +4,8 @@ Each function takes an experiment's records and returns the comparisons
 its protocol (``docs/PHASE8_PROTOCOLS.md``) declared, computed with the
 Phase 7 statistics (``phase8.analysis``), plus the declared descriptive
 tables. Nothing here chooses a comparison after seeing results: the
-pairs, families and Holm groups are written below exactly as declared.
+pairs, families and Holm groups are written below exactly as declared,
+in the reduced design declared before any final run.
 Records that raised are kept and count as not completed.
 """
 
@@ -61,14 +62,13 @@ def observation(records: Sequence[Record]) -> dict[str, Any]:
     raw = {lv: v["p_value"] for lv, v in primary.items() if v.get("pairs")}
     for lv, p in statistics.holm(raw).items():
         primary[lv]["p_holm_levels"] = round(p, 4)
-    secondary = {lv: {f"{m} vs {ref}": analysis.brief(analysis.compare(at[lv], m, ref))
-                      for m in (HYBRID, STRUCTURED) for ref in (TUNED, DISABLED)}
-                 for lv in LEVELS}
+    secondary = {lv: {f"{HYBRID} vs {DISABLED}": analysis.brief(
+        analysis.compare(at[lv], HYBRID, DISABLED))} for lv in LEVELS}
     within = {c: {lv: analysis.degradation(records, c, "observation", lv, "accurate")
                   for lv in ("mild", "large")}
               for c in sorted({str(r["controller"]) for r in records})}
-    changed = {lv: {m: analysis.changed_against(at[lv], m, DISABLED)
-                    for m in (HYBRID, STRUCTURED)} for lv in LEVELS}
+    changed = {lv: analysis.changed_against(at[lv], HYBRID, DISABLED)
+               for lv in LEVELS}
     return {"check": _check(records), "primary_hybrid_vs_tuned": primary,
             "secondary": secondary, "large_vs_accurate_within": within,
             "stability": analysis.stability(records),
@@ -79,9 +79,6 @@ def observation(records: Sequence[Record]) -> dict[str, Any]:
 # --- C. unfamiliar workpieces -------------------------------------------------------
 
 def parts(records: Sequence[Record]) -> dict[str, Any]:
-    structured_changed = sum(
-        1 for r in records if r["controller"] == STRUCTURED
-        for e in r.get("memory", []) if e.get("changed"))
     reasons: dict[str, int] = defaultdict(int)
     for r in records:
         if r["controller"] == HYBRID:
@@ -94,10 +91,8 @@ def parts(records: Sequence[Record]) -> dict[str, Any]:
     return {"check": _check(records),
             "primary_hybrid_vs_tuned": analysis.brief(
                 analysis.compare(records, HYBRID, TUNED)),
-            "secondary": _family(records, {
-                "hybrid vs disabled": (HYBRID, DISABLED),
-                "structured vs disabled": (STRUCTURED, DISABLED)}),
-            "structured_changed_decisions": structured_changed,
+            "secondary_hybrid_vs_disabled": analysis.brief(
+                analysis.compare(records, HYBRID, DISABLED)),
             "hybrid_reasons": dict(sorted(reasons.items())),
             "hybrid_changed_vs_disabled": analysis.changed_against(
                 records, HYBRID, DISABLED),
@@ -108,17 +103,13 @@ def parts(records: Sequence[Record]) -> dict[str, Any]:
 # --- D. memory size and diversity ---------------------------------------------------
 
 P8 = "memory-hybrid-p8-"
-SIZES = ("x25a", "x25b", "x50a", "x100")
 
 
 def memory(records: Sequence[Record]) -> dict[str, Any]:
     secondary = {"x100 vs tuned": (P8 + "x100", TUNED),
-                 "div450 vs original": (P8 + "div450", HYBRID),
-                 "nofail vs x100": (P8 + "nofail", P8 + "x100")}
-    for c in ("grip", "carry", "insertion"):
-        secondary[f"x100-{c} vs disabled"] = (f"{P8}x100-{c}", DISABLED)
+                 "div450 vs original": (P8 + "div450", HYBRID)}
     curve: dict[str, Any] = {}
-    for name in (HYBRID, *(P8 + s for s in SIZES)):
+    for name in (HYBRID, P8 + "div450", P8 + "x100"):
         rows = [r for r in records if r["controller"] == name]
         curve[name] = {"completion": statistics.bootstrap_mean(
             [float(bool(r.get("success"))) for r in rows]), "episodes": len(rows)}
@@ -130,7 +121,7 @@ def memory(records: Sequence[Record]) -> dict[str, Any]:
             "primary_x100_vs_original": analysis.brief(
                 analysis.compare(records, P8 + "x100", HYBRID)),
             "secondary": _family(records, secondary),
-            "size_curve": curve, "selector_time_s": timing,
+            "completion_by_store": curve, "selector_time_s": timing,
             "changed_vs_disabled": {
                 name: analysis.changed_against(records, name, DISABLED)
                 for name in sorted({str(r["controller"]) for r in records})
@@ -215,16 +206,15 @@ def sequence_sign(records: Sequence[Record], a: str, b: str,
 
 
 def degradation(records: Sequence[Record]) -> dict[str, Any]:
-    online, updating = "conventional-online-p8", "memory-hybrid-updating-p8"
+    updating = "memory-hybrid-updating-p8"
     secondary = {"updating vs frozen": sequence_sign(records, updating, HYBRID),
-                 "online vs tuned": sequence_sign(records, online, TUNED),
-                 "updating vs online": sequence_sign(records, updating, online)}
+                 "updating vs tuned": sequence_sign(records, updating, TUNED)}
     for k, p in statistics.holm({k: v["p_value"] for k, v in secondary.items()}
                                 ).items():
         secondary[k]["p_holm_family"] = round(p, 4)
     late = {name: sequence_sign(records, a, b, LATE) for name, (a, b) in {
-        "hybrid vs tuned": (HYBRID, TUNED), "updating vs frozen": (updating, HYBRID),
-        "online vs tuned": (online, TUNED)}.items()}
+        "hybrid vs tuned": (HYBRID, TUNED),
+        "updating vs frozen": (updating, HYBRID)}.items()}
     by_cycle = {k: analysis.summary(v) for k, v in analysis.by(
         records, lambda r: f"{r['controller']}|{r['condition']}|c{int(r['cycle'])}"
     ).items()}
@@ -265,16 +255,12 @@ def degradation(records: Sequence[Record]) -> dict[str, Any]:
 # --- G. experience transfer ---------------------------------------------------------
 
 def transfer(records: Sequence[Record]) -> dict[str, Any]:
-    target = "memory-hybrid-p8-target"
     return {"check": _check(records),
             "primary_source_vs_none": analysis.brief(
                 analysis.compare(records, HYBRID, DISABLED)),
-            "secondary": _family(records, {
-                "target vs none": (target, DISABLED),
-                "target vs source": (target, HYBRID),
-                "source vs tuned": (HYBRID, TUNED)}),
-            "changed_vs_disabled": {m: analysis.changed_against(records, m, DISABLED)
-                                    for m in (HYBRID, target)},
+            "secondary_source_vs_tuned": analysis.brief(
+                analysis.compare(records, HYBRID, TUNED)),
+            "changed_vs_disabled": analysis.changed_against(records, HYBRID, DISABLED),
             "summary": _summaries(records, "part")}
 
 

@@ -9,9 +9,9 @@ OBSERVATION = Path("experiments/phase8_observation.json")
 def test_observation_matrix_is_the_declared_protocol() -> None:
     protocols.check(OBSERVATION)
     spec, configs, episodes = matrix.load(OBSERVATION)
-    assert len(configs) == 144 and len(episodes) == 576
+    assert len(configs) == 36 and len(episodes) == 108
     units = {c.unit for c in configs}
-    assert len(units) == 48
+    assert len(units) == 12
     assert all(c.seed in EVALUATION_BLOCKS["observation"] for c in configs)
     by_unit: dict[str, list] = {}
     for c in configs:
@@ -71,7 +71,7 @@ def test_multiple_failure_matrix_conditions() -> None:
     path = Path("experiments/phase8_multiple.json")
     protocols.check(path)
     _, configs, episodes = matrix.load(path)
-    assert len(episodes) == 216 and len({c.unit for c in configs}) == 24
+    assert len(episodes) == 72 and len({c.unit for c in configs}) == 8
     assert all(c.seed in EVALUATION_BLOCKS["multiple"] for c in configs)
     by_unit: dict[str, list] = {}
     for c in configs:
@@ -84,3 +84,18 @@ def test_multiple_failure_matrix_conditions() -> None:
         ids = {f[0] for f in combined.failures}
         if ids & {"F02", "F10"}:
             assert combined.part != "cylinder"
+
+
+def test_reduced_designs_are_prefixes_of_the_declared_full_designs() -> None:
+    """The declared reduction keeps the first units of each full design
+    (same seeds, same variations), so no unit was chosen."""
+    import json
+
+    full_units = {"observation": 16, "parts": 10, "memory": 13, "transfer": 10}
+    for name, n in full_units.items():
+        path = Path(f"experiments/phase8_{name}.json")
+        reduced = json.loads(path.read_text())
+        full = {**reduced, "units_per_part": n}
+        small = matrix.configurations(reduced)
+        big = matrix.configurations(full)
+        assert small == big[:len(small)], name

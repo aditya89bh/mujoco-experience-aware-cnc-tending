@@ -1,13 +1,23 @@
 {
   "run": "degradation-1",
-  "description": "Phase 8 item 35: gradual equipment degradation. Two conditions (grip-wear, equipment-wear; phase8.degradation wear/1, schedule unchanged after calibration), 6 sequences each (billet, cylinder, irregular, twice), 8 cycles per sequence, each cycle a new part from the degradation evaluation block, run by tuned-v3, conventional-online-p8, memory-hybrid-v3 (frozen memory) and memory-hybrid-updating-p8. Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "description": "Phase 8 item 35: gradual equipment degradation. Two conditions (grip-wear, equipment-wear; phase8.degradation wear/1, schedule unchanged after calibration), 6 sequences each (billet, cylinder, irregular, twice), 8 cycles per sequence, each cycle a new part from the degradation evaluation block, run by tuned-v3, conventional-online-p8, memory-hybrid-v3 (frozen memory) and memory-hybrid-updating-p8. Declared before execution (docs/PHASE8_PROTOCOLS.md). Reduced on 2026-12-04, before any final run, to the minimal design chosen for a conceptual study (docs/PHASE8_PROTOCOLS.md, 'Declared reduction').",
   "partition": "8-evaluation",
   "block": "degradation",
   "seed": 8635,
-  "parts": ["billet", "cylinder", "irregular"],
-  "sequences_per_condition": 6,
+  "parts": [
+    "billet",
+    "cylinder"
+  ],
+  "sequences_per_condition": 2,
   "vary_part": true,
   "vary_fixture": true,
-  "conditions": ["grip-wear", "equipment-wear"],
-  "controllers": ["tuned-v3", "conventional-online-p8", "memory-hybrid-v3", "memory-hybrid-updating-p8"]
+  "conditions": [
+    "grip-wear",
+    "equipment-wear"
+  ],
+  "controllers": [
+    "tuned-v3",
+    "memory-hybrid-v3",
+    "memory-hybrid-updating-p8"
+  ]
 }

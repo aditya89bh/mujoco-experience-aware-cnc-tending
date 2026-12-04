@@ -1,23 +1,127 @@
 {
   "run": "multiple-1",
-  "description": "Phase 8 item 29: two interacting failures. 24 units from the multiple evaluation block (8 failure sets x billet, cylinder, irregular; Phase 7 substitutions apply, so F02 on the cylinder uses the irregular part): orientation+friction at default timing (two sets), and fixture+grasp, disturbance+seating, obstacle+slip each at default and during-recovery timing. Each unit runs combined and with each failure alone (default timing), by tuned-v3, memory-hybrid-v3 and memory-disabled-v3: 216 episodes. Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "description": "Phase 8 item 29: two interacting failures. 24 units from the multiple evaluation block (8 failure sets x billet, cylinder, irregular; Phase 7 substitutions apply, so F02 on the cylinder uses the irregular part): orientation+friction at default timing (two sets), and fixture+grasp, disturbance+seating, obstacle+slip each at default and during-recovery timing. Each unit runs combined and with each failure alone (default timing), by tuned-v3, memory-hybrid-v3 and memory-disabled-v3: 216 episodes. Declared before execution (docs/PHASE8_PROTOCOLS.md). Reduced on 2026-12-04, before any final run, to the minimal design chosen for a conceptual study (docs/PHASE8_PROTOCOLS.md, 'Declared reduction').",
   "partition": "8-evaluation",
   "block": "multiple",
   "seed": 8461,
-  "parts": ["billet", "cylinder", "irregular"],
+  "parts": [
+    "billet"
+  ],
   "units_per_part": 8,
   "vary_part": true,
   "vary_fixture": true,
   "failure_sets": [
-    [["F02", "medium", "default"], ["F07", "medium", "default"]],
-    [["F04", "medium", "default"], ["F05", "medium", "default"]],
-    [["F04", "medium", "default"], ["F05", "medium", "during-recovery"]],
-    [["F14", "medium", "default"], ["F10", "medium", "default"]],
-    [["F14", "medium", "default"], ["F10", "medium", "during-recovery"]],
-    [["F08", "medium", "default"], ["F06", "medium", "default"]],
-    [["F08", "medium", "default"], ["F06", "medium", "during-recovery"]],
-    [["F02", "medium", "default"], ["F07", "medium", "default"]]
+    [
+      [
+        "F02",
+        "medium",
+        "default"
+      ],
+      [
+        "F07",
+        "medium",
+        "default"
+      ]
+    ],
+    [
+      [
+        "F04",
+        "medium",
+        "default"
+      ],
+      [
+        "F05",
+        "medium",
+        "default"
+      ]
+    ],
+    [
+      [
+        "F04",
+        "medium",
+        "default"
+      ],
+      [
+        "F05",
+        "medium",
+        "during-recovery"
+      ]
+    ],
+    [
+      [
+        "F14",
+        "medium",
+        "default"
+      ],
+      [
+        "F10",
+        "medium",
+        "default"
+      ]
+    ],
+    [
+      [
+        "F14",
+        "medium",
+        "default"
+      ],
+      [
+        "F10",
+        "medium",
+        "during-recovery"
+      ]
+    ],
+    [
+      [
+        "F08",
+        "medium",
+        "default"
+      ],
+      [
+        "F06",
+        "medium",
+        "default"
+      ]
+    ],
+    [
+      [
+        "F08",
+        "medium",
+        "default"
+      ],
+      [
+        "F06",
+        "medium",
+        "during-recovery"
+      ]
+    ],
+    [
+      [
+        "F02",
+        "medium",
+        "default"
+      ],
+      [
+        "F07",
+        "medium",
+        "default"
+      ]
+    ]
   ],
-  "conditions": [{"from_set": "all"}, {"from_set": 0}, {"from_set": 1}],
-  "controllers": ["tuned-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+  "conditions": [
+    {
+      "from_set": "all"
+    },
+    {
+      "from_set": 0
+    },
+    {
+      "from_set": 1
+    }
+  ],
+  "controllers": [
+    "tuned-v3",
+    "memory-hybrid-v3",
+    "memory-disabled-v3"
+  ]
 }

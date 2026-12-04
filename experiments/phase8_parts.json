@@ -1,13 +1,27 @@
 {
   "run": "parts-1",
-  "description": "Phase 8 item 17: unfamiliar workpieces. 50 configurations (10 per new design: p8-billet-flat, p8-billet-tall, p8-cylinder-short, p8-cylinder-slim, p8-irregular-compact; part and fixture varied, no injected failure, accurate observation) from the parts evaluation block, run by the four core controllers. All five designs kept as planned despite low development feasibility (item 14). Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "description": "Phase 8 item 17: unfamiliar workpieces. 50 configurations (10 per new design: p8-billet-flat, p8-billet-tall, p8-cylinder-short, p8-cylinder-slim, p8-irregular-compact; part and fixture varied, no injected failure, accurate observation) from the parts evaluation block, run by the four core controllers. All five designs kept as planned despite low development feasibility (item 14). Declared before execution (docs/PHASE8_PROTOCOLS.md). Reduced on 2026-12-04, before any final run, to the minimal design chosen for a conceptual study (docs/PHASE8_PROTOCOLS.md, 'Declared reduction').",
   "partition": "8-evaluation",
   "block": "parts",
   "seed": 8171,
-  "parts": ["p8-billet-flat", "p8-billet-tall", "p8-cylinder-short", "p8-cylinder-slim", "p8-irregular-compact"],
-  "units_per_part": 10,
+  "parts": [
+    "p8-billet-flat",
+    "p8-billet-tall",
+    "p8-cylinder-short",
+    "p8-cylinder-slim",
+    "p8-irregular-compact"
+  ],
+  "units_per_part": 3,
   "vary_part": true,
   "vary_fixture": true,
-  "conditions": [{"observation": "accurate"}],
-  "controllers": ["tuned-v3", "memory-structured-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+  "conditions": [
+    {
+      "observation": "accurate"
+    }
+  ],
+  "controllers": [
+    "tuned-v3",
+    "memory-hybrid-v3",
+    "memory-disabled-v3"
+  ]
 }

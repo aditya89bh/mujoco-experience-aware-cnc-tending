@@ -22,6 +22,51 @@ rules are in `phase8.rules`, and the analysis is in `phase8.analysis`
 - Stores are read-only. No threshold, weight or policy is changed after a
   run.
 
+## Declared reduction (2026-12-04, before any final run)
+
+Phase 8 is a conceptual study of how the frozen controllers behave under
+changed conditions; Phase 7 already answered the main question with 300
+configurations. To keep its cost proportionate, the final designs below
+were reduced to a minimal design **before any final episode was run**
+(only development, calibration and collection episodes existed). The
+reduction was chosen on cost alone: the 7-8 hours of the full plan
+against about 1.7 hours.
+
+| experiment | declared | reduced | how |
+|---|---|---|---|
+| observation | 48 units × 3 levels × 4 controllers = 576 | 12 × 3 × 3 = 108 | first 4 units per part; structured memory dropped |
+| parts | 50 units × 4 = 200 | 15 × 3 = 45 | first 3 units per design; structured memory dropped (item 16: it cannot act on new designs) |
+| memory | 39 units × 12 = 468 | 12 × 5 = 60 | first 4 units per part; tuned, disabled, original, x100, div450 |
+| multiple | 24 units × 3 × 3 = 216 | 8 × 3 × 3 = 72 | all eight failure sets on the billet only |
+| degradation | 12 sequences × 8 × 4 = 384 | 4 × 8 × 3 = 96 | billet and cylinder per condition; tuned, frozen hybrid, updating hybrid |
+| transfer | 30 units × 4 = 120 | 9 × 3 = 27 | first 3 units per part; tuned, no store, source store |
+| total | 1,964 | 408 | |
+
+- For observation, parts, memory and transfer the reduced units are the
+  first units of the declared design: the same seeds and variations
+  (`tests/test_phase8_matrix.py` checks the prefix). Multiple and
+  degradation keep their seed rules on fewer parts and sequences.
+- **Deferred, not run:** the target-cell store arm of the transfer
+  experiment and its 120-episode collection
+  (`experiments/phase8_transfer_population.json`). Memory acts only with
+  at least 3 independent configurations per option and shape; a
+  collection small enough for the reduced budget could never reach that,
+  so the arm could not test anything. Also deferred: structured memory in
+  observation and parts, the 25 % and 50 % stores, `nofail`, the three
+  single-choice-point memory controllers, and the online conventional
+  controller in degradation (`conventional-online-p8`, implemented and
+  tested, item 33, but not evaluated).
+- Every comparison that involved a dropped controller is removed from its
+  family; the remaining primary comparisons are unchanged. The analyses
+  (`phase8.report`) implement the reduced families.
+- **Every Phase 8 result is exploratory.** With 8-15 units (4 sequences
+  for degradation), only large, consistent differences could reach
+  significance. A null result means "no large effect seen", never "no
+  effect" or equivalence.
+
+The sections below describe the designs as first declared; where they
+differ, this table governs.
+
 ## B. Imperfect measurements (item 12)
 
 **Matrix:** `experiments/phase8_observation.json`.
