@@ -87,3 +87,27 @@ def static_checks(part: str, seed: int = 7100) -> dict[str, Any]:
             "width_m": width, "settled_m": round(settled, 6),
             "grip_rejections": reasons, "checks": checks,
             "ok": all(checks.values())}
+
+
+# --- shared geometry handling (item 15) --------------------------------------------
+# A new design reaches every controller through the same channel as an
+# evaluated part: the shape family, the measured extents and pose
+# (``StrategyCell.context``) and the part view used for option generation.
+# The design's name, its CAD file and its configured mass, friction and
+# centre of mass are never in what a controller observes, so memory cannot
+# key on "this is a new design" and gets no geometry conventional control
+# lacks. Grip options are generated and validated from the observed
+# geometry by the shared code, so an option the new geometry rules out is
+# offered to no controller. No geometry handling had to change for the
+# five designs, so there is no new geometry version.
+HIDDEN = ("mass_kg", "friction", "com_offset_m", "jaw_friction", "design",
+          "part_name", "material")
+
+
+def observed_keys(part: str, seed: int = 7100) -> set[str]:
+    from cnc_tending.strategy.variations import PhysicalVariation
+
+    c = Configuration("geometry", "8-development", 0, part, seed,
+                      PhysicalVariation.none())
+    cell, _ = build_cell(c, "memory-hybrid-v3")
+    return set(cell.context())  # type: ignore[attr-defined]

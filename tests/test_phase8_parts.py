@@ -18,3 +18,11 @@ def test_new_designs_differ_from_every_evaluated_part() -> None:
         raw = json.loads(path.read_text())["workpiece"]
         z = raw["initial_position_m"][2]
         assert abs(z - (0.44 + w.dimensions_m[2] / 2)) < 1e-6   # resting on the tray
+
+
+def test_new_designs_reach_controllers_through_the_same_channel() -> None:
+    reference = parts.observed_keys("billet")
+    for name in parts.DESIGNS:
+        keys = parts.observed_keys(name)
+        assert keys == reference
+        assert not keys & set(parts.HIDDEN)
