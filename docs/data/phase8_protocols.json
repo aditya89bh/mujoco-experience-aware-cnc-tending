@@ -1,0 +1,8 @@
+{
+ "experiments/phase8_observation.json": {
+  "item": "12",
+  "sha256": "edaa658a15710a0a82207c23311768266fcb5a0e81c4df2462bc9c2b064cb56c",
+  "episodes": 576,
+  "protocol": "docs/PHASE8_PROTOCOLS.md#b-imperfect-measurements-item-12"
+ }
+}

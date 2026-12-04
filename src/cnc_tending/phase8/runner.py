@@ -206,6 +206,8 @@ def run_episode(episode: Episode, selector: Selector | None = None) -> dict[str,
     record: dict[str, Any] = {
         "runner": RUNNER_VERSION, "key": episode.key, "unit": c.unit,
         "configuration": c.id, **c.to_dict(), "controller": episode.controller,
+        "group": c.block, "failure_id": "+".join(f for f, _, _ in c.failures),
+        "severity": "+".join(s for _, s, _ in c.failures),
         "base": spec.base, "store": spec.store, "memory_choices": list(spec.choices)}
     start = time.perf_counter()
     cell, handler = build_cell(c, episode.controller, selector)

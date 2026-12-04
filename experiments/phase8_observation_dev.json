@@ -1,0 +1,12 @@
+{
+  "run": "observation-dev",
+  "description": "Phase 8 item 12, preliminary: feasibility of the observation experiment on development seeds. Not an evaluation; never used to set the final design.",
+  "partition": "8-development",
+  "seed": 8120,
+  "parts": ["billet", "cylinder", "irregular"],
+  "units_per_part": 2,
+  "vary_part": true,
+  "vary_fixture": true,
+  "conditions": [{"observation": "accurate"}, {"observation": "mild"}, {"observation": "large"}],
+  "controllers": ["tuned-v3", "memory-hybrid-v3"]
+}

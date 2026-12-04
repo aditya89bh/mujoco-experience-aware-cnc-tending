@@ -1,0 +1,13 @@
+{
+  "run": "observation-1",
+  "description": "Phase 8 item 12: imperfect measurements. 48 configurations (16 per evaluated workpiece, part and fixture varied, no injected failure) from the observation evaluation block, each run under accurate, mild and large measurement errors by the four core controllers. Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "partition": "8-evaluation",
+  "block": "observation",
+  "seed": 8121,
+  "parts": ["billet", "cylinder", "irregular"],
+  "units_per_part": 16,
+  "vary_part": true,
+  "vary_fixture": true,
+  "conditions": [{"observation": "accurate"}, {"observation": "mild"}, {"observation": "large"}],
+  "controllers": ["tuned-v3", "memory-structured-v3", "memory-hybrid-v3", "memory-disabled-v3"]
+}
