@@ -289,11 +289,27 @@ def execute(episode: Episode, selector: Selector | None = None,
         "activations": [{"failure_id": i.get("failure_id"), "status": i.get("status"),
                          "activation_time_s": i.get("activation_time_s")}
                         for i in _injections(injection)],
-        "failure": evaluate(found, log, terminal).to_dict() if c.failures else None,
+        "failure": failure_evaluation(found, log, terminal, c),
         "wall_time_s": time.perf_counter() - start})
     if finish is not None:
         finish(record, found, cell, terminal)
     return record, cell
+
+
+def failure_evaluation(found: Any, log: Any, terminal: Any,
+                       c: Configuration) -> dict[str, Any] | None:
+    """The frozen Phase 7 failure scoring. It scores one injection per
+    episode; with two (item 25) each is scored alone against the shared
+    episode (``per_failure``). A symptom after both activations is then
+    credited to each, so per-failure detection is an upper bound."""
+    if not c.failures:
+        return None
+    if len(log.injections) == 1:
+        return dict(evaluate(found, log, terminal).to_dict())
+    return {"per_failure": [evaluate(found, replace(log, injections=[i]),
+                                     terminal).to_dict()
+                            for i in log.injections],
+            "scoring": "each failure alone against the shared episode"}
 
 
 def _injections(injection: Mapping[str, Any]) -> list[dict[str, Any]]:

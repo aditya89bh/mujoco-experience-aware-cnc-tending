@@ -71,3 +71,59 @@ def test_a_waiting_failure_that_never_fires_is_recorded() -> None:
     plan.attach(cell, c.part, c.seed)
     log = plan.finish()
     assert log.injections[1].status == LifecycleState.NOT_TRIGGERED.value
+
+
+def _record(**kw: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "exception": "", "success": True, "dropped": False,
+        "terminal": {"category": "completed"}, "recovery_events": [],
+        "failures": [["F04", "medium", "default"],
+                     ["F05", "medium", "during-recovery"]],
+        "activations": [{"failure_id": "F04", "activation_time_s": 5.0},
+                        {"failure_id": "F05", "activation_time_s": None}]}
+    base.update(kw)
+    return base
+
+
+def test_safety_audit_flags_every_broken_rule() -> None:
+    from cnc_tending.phase8.failures import safety_audit
+
+    assert safety_audit(_record()) == []
+    assert safety_audit(_record(exception="LookupError")) == []
+    assert "dropped part counted as success" in safety_audit(_record(dropped=True))
+    many = [{"stage": "grasp", "action": f"a{i}", "result": {"start_s": 9.0}}
+            for i in range(9)]
+    found = safety_audit(_record(recovery_events=many))
+    assert any("9 recovery actions >" in f for f in found)
+    assert any("at grasp > 5" in f for f in found)
+    same = [{"stage": "grasp", "action": "regrasp", "result": {"start_s": 9.0}}] * 4
+    assert any("4 x regrasp" in f for f in safety_audit(_record(recovery_events=same)))
+    early = _record(activations=[{"failure_id": "F04", "activation_time_s": 5.0},
+                                 {"failure_id": "F05", "activation_time_s": 6.0}],
+                    recovery_events=[{"stage": "grasp", "action": "regrasp",
+                                      "result": {"start_s": 8.0}}])
+    assert any("before recovery began" in f for f in safety_audit(early))
+    missing = _record(activations=[{"failure_id": "F04", "activation_time_s": 5.0}])
+    assert any("ground truth" in f for f in safety_audit(missing))
+
+
+def test_two_failure_episode_keeps_every_rule() -> None:
+    """A physical two-failure episode, the second held for recovery: it
+    fires once recovery of the first begins, the shared rules hold and
+    the ground truth logs and scores both failures."""
+    from cnc_tending.phase8 import runner
+    from cnc_tending.phase8.failures import safety_audit
+    from cnc_tending.phase8.runner import Episode
+
+    c = _config(("F05", "medium", "default"), ("F14", "medium", "during-recovery"))
+    record, _ = runner.execute(Episode(c, "tuned-v3"))
+    assert record["exception"] == ""
+    assert safety_audit(record) == []
+    first, second = record["activations"]
+    assert (first["failure_id"], second["failure_id"]) == ("F05", "F14")
+    began = min(e["result"]["start_s"] for e in record["recovery_events"]
+                if e.get("result"))
+    assert second["activation_time_s"] >= began > first["activation_time_s"]
+    assert not (record["success"] and record["dropped"])
+    scored = record["failure"]["per_failure"]
+    assert len(scored) == 2 and all("verdict" in f for f in scored)

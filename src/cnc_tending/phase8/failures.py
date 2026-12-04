@@ -45,11 +45,21 @@ substitution applies to a pair containing it.
 
 The ground-truth log records every failure's actual activation time and
 status.
+
+**Safety (item 28).** Two failures in one cycle change nothing about how
+the cycle is judged or bounded. ``safety_audit`` checks every
+multiple-failure record against the shared rules (``phase8.rules``): a
+dropped part is never a success, the terminal verdict agrees with the
+outcome, the recovery budget (actions in all, per stage, per action type)
+was respected, every planned failure appears in the ground-truth log, and
+a failure held for recovery never fired before recovery began. A record
+that fails the audit is reported, never repaired or excluded.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from cnc_tending.failures.configuration import FailureScenarioConfig
@@ -159,9 +169,11 @@ class NotifyingHandler:
     def __init__(self, inner: Any, injector: MultipleFailureInjector) -> None:
         self.inner, self.injector = inner, injector
 
-    def handle(self, *args: Any, **kwargs: Any) -> Any:
+    def on_failure(self, cell: CncCell, record: Any) -> str | None:
+        # the cycle's only call into recovery (tending.cycle.RecoveryHandler)
         self.injector.recovery_began()
-        return self.inner.handle(*args, **kwargs)
+        resume: str | None = self.inner.on_failure(cell, record)
+        return resume
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.inner, name)
@@ -185,3 +197,51 @@ def planned_injector(c: Configuration) -> MultipleFailureInjector:
 
 
 INJECTORS["multiple"] = planned_injector
+
+
+# --- item 28: safety audit of a record -------------------------------------------
+
+NOT_ATTEMPTS = (None, "escalate", "safe_stop")
+
+
+def safety_audit(record: Mapping[str, Any]) -> list[str]:
+    """Every way ``record`` breaks a shared rule; empty when it breaks none."""
+    from cnc_tending.phase8 import rules
+
+    budget = rules.values()["recovery_budget"]
+    out: list[str] = []
+    if record.get("exception"):
+        return out                         # not executed: nothing to audit
+    category = (record.get("terminal") or {}).get("category")
+    if record.get("success") and record.get("dropped"):
+        out.append("dropped part counted as success")
+    if record.get("success") and category not in (None, "completed"):
+        out.append(f"success with terminal category {category}")
+    if record.get("dropped") and category not in (None, "unsafe_stop"):
+        out.append(f"dropped part with terminal category {category}")
+    actions = [e for e in record.get("recovery_events", [])
+               if e.get("action") not in NOT_ATTEMPTS]
+    if len(actions) > budget["total_attempts"]:
+        out.append(f"{len(actions)} recovery actions > {budget['total_attempts']}")
+    for stage, n in Counter(e.get("stage") for e in actions).items():
+        if n > budget["stage_attempts"]:
+            out.append(f"{n} recovery actions at {stage} > {budget['stage_attempts']}")
+    for (stage, action), n in Counter((e.get("stage"), e.get("action"))
+                                      for e in actions).items():
+        if n > budget["action_attempts"]:
+            out.append(f"{n} x {action} at {stage} > {budget['action_attempts']}")
+    planned = [f[0] for f in record.get("failures", [])]
+    logged = [a.get("failure_id") for a in record.get("activations", [])]
+    if sorted(planned) != sorted(str(x) for x in logged):
+        out.append(f"planned {planned}, ground truth logged {logged}")
+    starts = [(e.get("result") or {}).get("start_s")
+              for e in record.get("recovery_events", [])]
+    first_recovery = min((s for s in starts if s is not None), default=None)
+    fired = {str(a.get("failure_id")): a.get("activation_time_s")
+             for a in record.get("activations", [])}
+    for fid, _, timing in record.get("failures", []):
+        t = fired.get(fid)
+        if timing == "during-recovery" and t is not None and (
+                first_recovery is None or t < first_recovery - 1e-9):
+            out.append(f"{fid} fired at {t} before recovery began")
+    return out
