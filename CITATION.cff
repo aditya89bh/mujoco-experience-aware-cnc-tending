@@ -3,7 +3,8 @@ message: "Please cite this research software and the exact commit used."
 title: "Experience-memory-driven CNC tending in MuJoCo"
 authors:
   - name: "Aditya"
-version: "0.2.0rc1"
+version: "0.2.0"
+date-released: "2026-12-04"
 license: MIT
 repository-code: "https://github.com/aditya89bh/mujoco-experience-aware-cnc-tending"
 type: software

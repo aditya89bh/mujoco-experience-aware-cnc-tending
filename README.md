@@ -58,7 +58,7 @@ provides sequence and claim guidance; no new media is required.
 
 ## Limitations and release status
 
-Research release candidate, not production-ready automation. No real hardware,
+Research preview release (0.2.0), not production-ready automation. No real hardware,
 cutting physics or camera perception is demonstrated. Early phases use exact
 simulator observations. Novel-part feasibility is limited. Phase 8 samples are
 small and several declared comparisons are deferred. The original Phase 7 and

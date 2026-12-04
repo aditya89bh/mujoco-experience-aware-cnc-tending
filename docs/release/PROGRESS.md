@@ -25,5 +25,6 @@ count was not a target. No benchmark or experiment was rerun.
 | 22-23 Report, case study | Done | `8620525` |
 | 24-25 Media verification, video handoff | Done | `8620525`, `a4847d8` (clips checked against archived records) |
 | 26 Presentation assets | Consolidated | existing stills, diagrams and tables linked from README |
-| 27-28 Integrity and software validation | See CHANGELOG | final run recorded in the release notes |
-| 29-30 Release preparation and closure | See RELEASE_NOTES | tag and GitHub release: see blockers there |
+| 27-28 Integrity and software validation | Done | 1170 tests, 91 % coverage, ruff, mypy, wheel, clean install, ROS 2 (see RELEASE_NOTES) |
+| 29 Release preparation | Done | version 0.2.0, CHANGELOG, CITATION, RELEASE_NOTES |
+| 30 Closure | Done | tag `v0.2.0` and a draft GitHub release; publishing left to the owner |
