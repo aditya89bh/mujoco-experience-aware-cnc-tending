@@ -336,3 +336,22 @@ def _force(context: dict[str, Any], view: dict[str, Any], draw: Draw,
     slip = float(context.get("lift_slip_m", float("nan")))
     if not math.isnan(slip):
         context["lift_slip_m"] = max(0.0, slip + m.slip_m * float(z[1]))
+
+
+# --- the levels used by the Phase 8 experiments (item 12) -------------------------
+# Chosen as plausible for a camera-and-force-sensor cell before any run:
+# mild about a well-calibrated stereo camera (2 mm, 1 degree) and a 5 %
+# force sensor; larger about a poorly calibrated one (5 mm, 3 degrees), a
+# 15 % force sensor reading 10 % low, and 0.1 s of latency. They are
+# simulated levels, not measurements of real sensors.
+MILD = ObservationModel(
+    "mild", part_position_m=0.002, fixture_position_m=0.002, tcp_position_m=0.001,
+    extent_m=0.001, orientation_rad=math.radians(1.0),
+    in_hand_orientation_rad=math.radians(1.0), force_fraction=0.05,
+    slip_m=0.0003)
+LARGE = ObservationModel(
+    "large", part_position_m=0.005, fixture_position_m=0.005, tcp_position_m=0.003,
+    extent_m=0.002, orientation_rad=math.radians(3.0),
+    in_hand_orientation_rad=math.radians(3.0), force_fraction=0.15,
+    force_bias=-0.10, slip_m=0.001, delay_s=0.1)
+LEVELS: dict[str, ObservationModel] = {m.name: m for m in (ACCURATE, MILD, LARGE)}
