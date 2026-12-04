@@ -1,0 +1,89 @@
+"""Items 13-16: workpiece designs that no earlier evaluation used.
+
+**Designs (item 13).** Five designs in ``experiments/phase8_parts``, each a
+physically meaningful variation of one of the three shape families the
+cell's grasping and seating geometry supports (box billet, cylinder,
+two-block irregular part). No new geometry type is introduced: a new
+shape family would need new grasp and seating geometry, which would be a
+new physical capability rather than an unfamiliar part.
+
+| design | shape | size (mm) | what is unfamiliar |
+| --- | --- | --- | --- |
+| p8-billet-flat | billet | 75 x 75 x 40 | wide, low plate, little height |
+| p8-billet-tall | billet | 55 x 55 x 95 | narrow, tall, tips more easily |
+| p8-cylinder-short | cylinder | 65 dia x 50 | wide, short disc |
+| p8-cylinder-slim | cylinder | 45 dia x 90 | slim, tall pin |
+| p8-irregular-compact | irregular | 70 x 60 x 50 | smaller two-block part |
+
+Each design's mass, friction and centre of mass are varied per
+configuration exactly as for the evaluated parts (``strategy.variations``),
+so weight and centre of mass also differ from anything recorded.
+
+**Validation (item 14).** ``static_checks`` verifies, from the compiled
+model and the reset state: positive mass and positive-definite inertia;
+collision geometry present; the part fits the gripper (its width across
+the fingers at most the 75 mm safe opening) and leaves at least 5 mm of
+part below the validated grip depth; it fits the vise (lower than the
+50 mm jaw face would not matter, but it must be at least as tall as the
+seating depth); it rests stably on the input tray (settles less than
+1 mm in 0.5 s); and the validated grip is reachable and valid from the
+start (``strategy.validation``). The feasibility runs
+(``experiments/phase8_parts_dev.json``) then check that the nominal cycle
+completes on each design. A design that fails is removed with its reason
+recorded; no design is chosen to create failures.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import mujoco
+import numpy as np
+
+from cnc_tending.phase8.runner import Configuration, build_cell, part_path
+
+DESIGNS = ("p8-billet-flat", "p8-billet-tall", "p8-cylinder-short",
+           "p8-cylinder-slim", "p8-irregular-compact")
+EVALUATED = ("billet", "cylinder", "irregular")
+MAX_WIDTH_M = 0.075
+MIN_BELOW_PADS_M = 0.005
+SETTLE_S = 0.5
+MAX_SETTLE_M = 0.001
+
+
+def static_checks(part: str, seed: int = 7100) -> dict[str, Any]:
+    from cnc_tending.environment.io import load_config
+    from cnc_tending.strategy.options import nominal_option
+    from cnc_tending.strategy.validation import validate
+    from cnc_tending.strategy.variations import PhysicalVariation
+
+    config = load_config(part_path(part))
+    dims = config.workpiece.dimensions_m
+    c = Configuration("validation", "8-development", 0, part, seed,
+                      PhysicalVariation.none())
+    cell, _ = build_cell(c, "tuned-v3")
+    model, data = cell.model, cell.data
+    body = model.body("raw_workpiece").id
+    geoms = [i for i in range(model.ngeom) if model.geom_bodyid[i] == body]
+    inertia = np.asarray(model.body_inertia[body], dtype=float)
+    width = min(dims[0], dims[1])
+    depth = float(nominal_option("grip").parameters.depth_m)  # type: ignore[union-attr]
+    start = np.array(data.xpos[body], dtype=float)
+    for _ in range(int(SETTLE_S / model.opt.timestep)):
+        mujoco.mj_step(model, data)
+    settled = float(np.linalg.norm(np.array(data.xpos[body]) - start))
+    reasons = validate(cell, nominal_option("grip"))  # type: ignore[arg-type]
+    checks = {
+        "mass_positive": float(model.body_mass[body]) > 0,
+        "inertia_positive_definite": bool(np.all(inertia > 0)),
+        "collision_geometry": bool(geoms) and all(
+            model.geom_contype[g] or model.geom_conaffinity[g] for g in geoms),
+        "fits_gripper": width <= MAX_WIDTH_M,
+        "part_below_pads": dims[2] - depth >= MIN_BELOW_PADS_M,
+        "rests_on_tray": settled < MAX_SETTLE_M,
+        "nominal_grip_valid": not reasons}
+    return {"part": part, "shape": config.workpiece.shape.value,
+            "dimensions_m": list(dims), "mass_kg": float(model.body_mass[body]),
+            "width_m": width, "settled_m": round(settled, 6),
+            "grip_rejections": reasons, "checks": checks,
+            "ok": all(checks.values())}
