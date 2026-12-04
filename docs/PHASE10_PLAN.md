@@ -65,9 +65,11 @@ or ros2_control (listed as options at the end). No real hardware.
    every visible geom as a box, cylinder, sphere or mesh marker.
 6. `cell_node`: `/clock`, `/joint_states`, `/tf`, machine state and stage
    events while a cycle runs.
-7. `TendCycle` action server with feedback, result and cancel (a
-   cancelled cycle is stopped at the next stage boundary, through the
-   cell's own safe stop).
+7. `TendCycle` action server with feedback and result. *As built:*
+   cancel is refused. Stopping at a stage boundary would need a new
+   interruption point inside the frozen cycle, which the bridge must not
+   add; the cycle's only stop is its own safe stop. A second goal is
+   refused while a cycle runs.
 8. Equivalence test: cycles through ROS reproduce stored Phase 8 records
    (one per experiment type).
 9. `memory_node` and `SelectStrategy`, with a test against the
@@ -81,6 +83,20 @@ or ros2_control (listed as options at the end). No real hardware.
 13. Documentation: `docs/ROS2.md` (architecture, topics, how to run,
     limits), README section.
 14. Validation and release notes.
+
+## As built
+
+- Goals either name a Phase 8 record key (re-executed exactly) or give a
+  part, seed and controller (default `tuned-v3`); the latter run as a
+  new configuration with the part's standard variation for that seed,
+  not as a Phase 8 episode.
+- The state extraction lives in `cnc_tending.bridge` (`state`, `observe`,
+  `markers`, `goals`, `advice`), with no ROS import.
+- `StageEvent` carries the stage name, its index and its start time;
+  stage outcomes are in the action result and record. `MachineState`
+  carries the machine controller state, fault, machined time and the
+  door and jaw positions.
+- Every named MuJoCo body is published as a `/tf` frame.
 
 ## Risks
 

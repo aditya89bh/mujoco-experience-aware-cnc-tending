@@ -131,7 +131,9 @@ package. An adapter and its integration tests are planned for Phase 6.
    the [demo videos](docs/PHASE9_VIDEOS.md) and
    [Phase 9 readiness](docs/PHASE9_READINESS.md)).
 10. ROS 2 bridge: the cell driven and watched from ROS 2 Jazzy
-    ([ROS 2 bridge](docs/ROS2.md), [plan](docs/PHASE10_PLAN.md)).
+    (complete; see the [ROS 2 bridge](docs/ROS2.md),
+    [release notes](docs/PHASE10_RELEASE.md) and
+    [plan](docs/PHASE10_PLAN.md)).
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
