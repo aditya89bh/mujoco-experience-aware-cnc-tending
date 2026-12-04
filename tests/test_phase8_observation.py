@@ -77,3 +77,22 @@ def test_orientation_errors_give_valid_rotations_and_angles() -> None:
         math.degrees(turn), abs=1e-9)
     assert seen["part_tilt_rad"] >= 0.0
     assert seen["part_tilt_rad"] != true["part_tilt_rad"]
+
+
+def test_force_errors_apply_only_to_held_readings() -> None:
+    from cnc_tending.phase8.observation import Draw, ObservationModel, _force
+
+    model = ObservationModel("f", force_fraction=0.1, force_bias=-0.05, slip_m=0.0005)
+    draw = Draw(7001, "carry")
+    z = draw["force"]
+    held = {"held": True, "finger_force_n": 40.0, "lift_slip_m": 0.001}
+    _force(held, {}, draw, model)
+    assert held["finger_force_n"] == pytest.approx(40.0 * (0.95 + 0.1 * z[0]))
+    assert held["lift_slip_m"] == pytest.approx(max(0.0, 0.001 + 0.0005 * z[1]))
+    free = {"held": False}
+    _force(free, {}, draw, model)
+    assert free == {"held": False}
+    unmeasured = {"held": True, "finger_force_n": 0.0, "lift_slip_m": float("nan")}
+    _force(unmeasured, {}, draw, model)
+    assert unmeasured["finger_force_n"] == 0.0
+    assert unmeasured["lift_slip_m"] != unmeasured["lift_slip_m"]

@@ -64,6 +64,10 @@ class ObservationModel:
     # Orientation (item 08), radians per axis.
     orientation_rad: float = 0.0          # the part's pose (yaw and tilt)
     in_hand_orientation_rad: float = 0.0  # the held part relative to the hand
+    # Force and contact (item 09).
+    force_fraction: float = 0.0       # random error, fraction of the reading
+    force_bias: float = 0.0           # systematic error, fraction of the reading
+    slip_m: float = 0.0               # slip estimate measured during the lift
 
     def to_dict(self) -> dict[str, Any]:
         return {**asdict(self), "version": OBSERVATION_VERSION}
@@ -265,3 +269,27 @@ def _orientation(context: dict[str, Any], view: dict[str, Any], draw: Draw,
                          [0.0, math.sin(tilt), math.cos(tilt)]])
         seen_hand = rotation(m.in_hand_orientation_rad * z[3:]) @ hand
         context["in_hand_tilt_rad"] = math.acos(min(1.0, abs(float(seen_hand[2, 2]))))
+
+
+# --- force and contact errors (item 09) ------------------------------------------
+
+@channel("force", 2)
+def _force(context: dict[str, Any], view: dict[str, Any], draw: Draw,
+           m: ObservationModel) -> None:
+    """The summed finger contact force (gain error: bias plus random
+    fraction) and the slip estimated during the lift (additive). Readings
+    stay non-negative; an unmeasured slip stays unmeasured.
+
+    In this cell no controller reads a clamping-force or a contact flag at
+    a choice point: the part is clamped after the last choice, and the
+    grasp flag and closure count are discrete states. Those measurements
+    belong to stage verification and the safety checks, which keep their
+    own exact measurements, independent of what controllers observe."""
+    if not context.get("held"):
+        return
+    z = draw["force"]
+    gain = 1.0 + m.force_bias + m.force_fraction * float(z[0])
+    context["finger_force_n"] = max(0.0, float(context["finger_force_n"]) * gain)
+    slip = float(context.get("lift_slip_m", float("nan")))
+    if not math.isnan(slip):
+        context["lift_slip_m"] = max(0.0, slip + m.slip_m * float(z[1]))
