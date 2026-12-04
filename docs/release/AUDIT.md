@@ -72,7 +72,9 @@ alone is not a self-contained research dataset.
 
 ## Remaining limits and release blockers
 
-- ROS2 transport integration requires Ubuntu/Jazzy; unavailable on this macOS host.
+- ROS2 transport integration was verified on Ubuntu with ROS 2 Jazzy: all
+  bridge, action, memory-service, launch and admission tests pass (12 tests),
+  locally and in the ros:jazzy-ros-base CI job.
 - Cancellation is rejected; shutdown is not an interruptible recovery architecture.
 - One observing run per process: bridge.observe temporarily wraps runner functions.
 - Exact state observations in early phases; no camera perception or hardware proof.

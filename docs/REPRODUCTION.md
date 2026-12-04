@@ -17,9 +17,11 @@ The memory-enabled example calls the v3 bridge core directly; legacy
 cnc-failures controller names are a different interface. The committed
 Phase 6C store is used by the v3 registry; legacy memory controllers use their
 own versioned store. Do not mix incompatible stores or seed partitions.
-The final audit validates installed CLI help and the lightweight workcell
-smoke; full example episodes above are documented entry points, not newly
-executed research runs.
+All four commands were run in the final audit (Python 3.13, MuJoCo 4.0.1,
+CPU): the workcell smoke test; a billet cycle that completes in 119.6 s
+simulated (about 45 s wall); an F02 tracking failure recovered by the reactive
+controller; and a hybrid-memory billet cycle that completes in 108.1 s
+simulated. Wall times depend on the computer.
 
 ## Regenerate evidence without simulation
 
@@ -31,9 +33,14 @@ executed research runs.
 The Phase 7 analysis test decompresses the committed records and checks the
 regenerated analysis and Markdown tables. For explicit commands and exact
 historical checkout see [Phase 7 reproduction](PHASE7_REPRODUCE.md).
-[Phase 8 reproduction](PHASE8_REPRODUCE.md) documents analysis commands,
-but original results/phase8 records are absent from this checkout. Recover
-original files and compare digests before regenerating; the final audit does
+The original Phase 8 records are archived in `docs/data/phase8_records`
+(manifest with checksums). `check_evidence.py` decompresses them to a
+temporary directory, checks each record set against the digest recorded at
+execution, and regenerates all six Phase 8 analyses, each identical to the
+committed `docs/data/phase8_results_*.json`. To use the analysis command
+directly, decompress the archive into `results/phase8/` first (for example
+`gunzip -c docs/data/phase8_records/parts.jsonl.gz > results/phase8/parts.jsonl`),
+then follow [Phase 8 reproduction](PHASE8_REPRODUCE.md). The final audit does
 not rerun the experiments.
 
 ## ROS2 Jazzy on Ubuntu 24.04

@@ -1,34 +1,29 @@
 # Final engineering audit progress
 
-Starting baseline: `c77a3a8`, 453 commits, main synchronized with origin.
-Local identity: Aditya <aditya89bh@gmail.com> (author and committer).
+Starting baseline: `c77a3a8`, 453 commits. Two sessions contributed: the first
+(no ROS 2, no Phase 8 records available) made commits `5cfc4fa`-`eeac30b`; the
+second, run where ROS 2 Jazzy and the original Phase 8 records were
+available, continued from `eeac30b`. Identity throughout: Aditya
+<aditya89bh@gmail.com> (author and committer).
 
-## Plan and gates
-
-A. Targeted architecture, safety, memory, ROS2 and packaging review.
-B. Verify existing evidence and regenerate analysis without simulations.
-C. Consolidate navigation, installation and research documentation.
-D. Research report, case study and existing-media handoff.
-E. One final complete test/coverage run, lint, typing, wheel and CLI checks;
-then publish validated milestones and prepare release material.
-
-Frozen code, models, stores and historical records must remain unchanged.
-Each task's evidence and eventual commit are recorded here. Commit count is
-not a target. Never rerun completed benchmarks.
+Frozen code, models, stores and historical records were not changed. Commit
+count was not a target. No benchmark or experiment was rerun.
 
 ## Task ledger
 
-| Tasks | Status | Evidence / continuation |
+| Tasks | Status | Evidence |
 |---|---|---|
-| 01 | In progress | Baseline fetched and fast-forwarded; CI pending |
-| 02–04 | Pending | Architecture, safety and memory targeted review |
-| 05–07 | In progress | Confirmed goal-admission race: lock acquired only in execute; result/error handling review |
-| 08 | In progress | Existing venv missing current dependencies; installing declared package and coverage tool |
-| 09–14 | Pending | Phase 7 archives committed; Phase 8 raw records referenced under ignored results/ |
-| 15–26 | Pending | Existing docs/media retained; stale README and architecture statements identified |
-| 27–30 | Pending | Final validation and release gates |
-
-## Corrections must be versioned
-
-Changes to ROS2 wrappers do not change the frozen experiment implementations.
-Any change affecting research execution requires an explicit impact statement.
+| 01 Baseline | Done | `5cfc4fa`; HEAD, history, identity and CI verified |
+| 02-04 Architecture, safety, memory review | Done | `5cfc4fa`, [AUDIT](AUDIT.md); no further confirmed defect |
+| 05-07 ROS 2 semantics, admission race, errors | Done | `e6ce68a` fix; verified on Jazzy (12 tests pass) |
+| 08 Dependencies and packaging | Done | [AUDIT](AUDIT.md); wheel and CLI checked at final validation |
+| 09 Phase 7 data integrity | Done | archives, checksums, fingerprints, regenerated tables |
+| 10 Phase 8 raw data | Done | `a4847d8`: records found, digests match, archived |
+| 11 Phase 8 analysis | Done | `a4847d8`: all six analyses regenerate identically |
+| 12-14 Inventory, results, limitations | Done | `8620525`, [RESULTS](RESULTS.md), report |
+| 15-21 Documentation | Done | `8620525`; reproduction commands executed in this audit |
+| 22-23 Report, case study | Done | `8620525` |
+| 24-25 Media verification, video handoff | Done | `8620525`, `a4847d8` (clips checked against archived records) |
+| 26 Presentation assets | Consolidated | existing stills, diagrams and tables linked from README |
+| 27-28 Integrity and software validation | See CHANGELOG | final run recorded in the release notes |
+| 29-30 Release preparation and closure | See RELEASE_NOTES | tag and GitHub release: see blockers there |
