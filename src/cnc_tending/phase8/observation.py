@@ -55,6 +55,11 @@ class ObservationModel:
     """Standard deviations of the simulated measurement errors."""
 
     name: str = "accurate"
+    # Position (item 07), metres.
+    part_position_m: float = 0.0      # workpiece x, y on the tray
+    fixture_position_m: float = 0.0   # vise centre x and fixed-jaw face y
+    tcp_position_m: float = 0.0       # end effector: the in-hand offsets
+    extent_m: float = 0.0             # measured bounding extents of the part
 
     def to_dict(self) -> dict[str, Any]:
         return {**asdict(self), "version": OBSERVATION_VERSION}
@@ -176,3 +181,32 @@ def observed_cell(model: mujoco.MjModel, data: mujoco.MjData, machining_s: float
 
 def with_model(model: ObservationModel, **changes: Any) -> ObservationModel:
     return replace(model, **changes)
+
+
+# --- position errors (item 07) --------------------------------------------------
+
+@channel("position", 10)
+def _position(context: dict[str, Any], view: dict[str, Any], draw: Draw,
+              m: ObservationModel) -> None:
+    """Workpiece, fixture and end-effector position, and the part's
+    measured extents. The part's CAD dimensions (``dims_m``) are a model,
+    not a measurement, and stay exact."""
+    z = draw["position"]
+    dx, dy = m.part_position_m * z[0], m.part_position_m * z[1]
+    context["part_x_m"] += dx
+    context["part_y_m"] += dy
+    view["xy_m"] = (view["xy_m"][0] + dx, view["xy_m"][1] + dy)
+    context["fixture_x_m"] += m.fixture_position_m * z[2]
+    context["fixture_jaw_y_m"] += m.fixture_position_m * z[3]
+    if context.get("held"):
+        for i, axis in enumerate("xyz"):
+            context[f"in_hand_{axis}_m"] += m.tcp_position_m * z[4 + i]
+    extents = []
+    for i, axis in enumerate("xyz"):
+        value = max(MIN_EXTENT_M, context[f"extent_{axis}_m"] + m.extent_m * z[7 + i])
+        context[f"extent_{axis}_m"] = value
+        extents.append(value)
+    view["extents_m"] = tuple(extents)
+
+
+MIN_EXTENT_M = 0.001

@@ -39,3 +39,20 @@ def test_draws_depend_only_on_seed_and_key() -> None:
         assert not np.array_equal(a.draw("grip")[first], a.draw("carry")[first])
     with pytest.raises(KeyError):
         a.draw("grip")["no-such-channel"]
+
+
+def test_position_errors_follow_the_draw() -> None:
+    from cnc_tending.phase8.observation import ObservationModel
+
+    model = ObservationModel("p", part_position_m=0.002, fixture_position_m=0.003,
+                             tcp_position_m=0.001, extent_m=0.001)
+    cell = _cell(Observer(model, 7001))
+    cell.observation_key = "grip"
+    seen, true = cell.context(), cell.true_context()
+    z = cell.observer.draw("grip")["position"]
+    assert seen["part_x_m"] - true["part_x_m"] == pytest.approx(0.002 * z[0])
+    assert seen["fixture_jaw_y_m"] - true["fixture_jaw_y_m"] == pytest.approx(
+        0.003 * z[3])
+    assert seen["extent_z_m"] - true["extent_z_m"] == pytest.approx(0.001 * z[9])
+    assert cell.part_view().xy_m[1] == pytest.approx(seen["part_y_m"])
+    assert seen["shape"] == true["shape"] and not model.exact
