@@ -26,3 +26,18 @@ def test_new_designs_reach_controllers_through_the_same_channel() -> None:
         keys = parts.observed_keys(name)
         assert keys == reference
         assert not keys & set(parts.HIDDEN)
+
+
+def test_compatibility_counts_neighbours_within_the_radius() -> None:
+    from dataclasses import replace
+
+    from cnc_tending.phase8.adaptive import frozen_store
+
+    e = next(x for x in frozen_store() if x.choice == "grip")
+    near = dict(e.context)
+    far = {**e.context, "extent_x_m": float(e.context["extent_x_m"]) + 0.03}
+    record = {"part": "p", "decisions": [{"choice": "grip", "context": near},
+                                         {"choice": "grip", "context": far}]}
+    found = parts.compatibility([record], [e, replace(e, experience_id="x")])
+    assert found["p"]["grip"]["decisions_with_neighbours"] == 1
+    assert found["p"]["grip"]["same_shape_experiences"] == 2

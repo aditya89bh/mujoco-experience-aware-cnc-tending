@@ -134,3 +134,42 @@ def feasibility(records: list[dict[str, Any]]) -> dict[str, Any]:
                                    for d in r.get("decisions", [])}}
                       for r in found if not r["success"]]}
     return out
+
+
+# --- item 16: how the frozen experience matches the new designs -------------------
+
+def compatibility(records: list[dict[str, Any]],
+                  experiences: list[Any]) -> dict[str, Any]:
+    """For every decision in ``records``: the scaled context distance
+    (``memory.v3.retrieval.distance``) to the nearest stored experience of
+    the same choice and shape, and how many stored experiences (and
+    configurations) lie within the retrieval radius. Offline, from the
+    recorded measured contexts; no episode is run."""
+    from cnc_tending.memory.v3.retrieval import MAX_DISTANCE, distance
+
+    rows: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for r in records:
+        for d in r.get("decisions", []):
+            context, choice = d["context"], d["choice"]
+            same = [e for e in experiences if e.choice == choice
+                    and e.context.get("shape") == context.get("shape")]
+            dists = [(distance(choice, context, e.context), e) for e in same]
+            near = [e for x, e in dists if x <= MAX_DISTANCE]
+            rows.setdefault(r["part"], {}).setdefault(choice, []).append({
+                "nearest": min((x for x, _ in dists), default=float("inf")),
+                "within": len(near),
+                "configurations": len({e.configuration for e in near}),
+                "same_shape": len(same)})
+    out: dict[str, Any] = {}
+    for part, choices in rows.items():
+        out[part] = {}
+        for choice, found in choices.items():
+            nearest = sorted(f["nearest"] for f in found)
+            out[part][choice] = {
+                "decisions": len(found),
+                "median_nearest_distance": round(nearest[len(nearest) // 2], 2),
+                "decisions_with_neighbours": sum(f["within"] > 0 for f in found),
+                "median_configurations_within":
+                    sorted(f["configurations"] for f in found)[len(found) // 2],
+                "same_shape_experiences": found[0]["same_shape"]}
+    return out
