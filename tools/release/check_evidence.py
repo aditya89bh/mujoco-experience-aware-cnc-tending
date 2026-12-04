@@ -10,6 +10,7 @@ import json
 import shutil
 import sqlite3
 import subprocess
+from contextlib import closing
 from pathlib import Path
 
 
@@ -82,7 +83,9 @@ def main() -> None:
         if sha(assets / name) != digest]}
     stores = []
     for path in sorted(Path('docs/data').glob('*.sqlite')):
-        with sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True) as db:
+        # closing(): a sqlite3 connection's own context manager does not close it.
+        uri = path.resolve().as_uri() + '?mode=ro'
+        with closing(sqlite3.connect(uri, uri=True)) as db:
             check = db.execute('PRAGMA integrity_check').fetchall()
         stores.append({'file': str(path), 'sha256': sha(path),
                        'integrity': [row[0] for row in check]})

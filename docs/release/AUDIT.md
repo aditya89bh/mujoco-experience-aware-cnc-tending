@@ -82,4 +82,14 @@ alone is not a self-contained research dataset.
 - Novel parts rarely complete; small Phase 8 samples and deferred adaptive-control
   arms prevent general claims of transfer, adaptation or equivalence.
 
-Release posture: research preview candidate, not production-ready automation.
+- Research commands read experiment definitions and stores relative to the
+  repository root: from an installed wheel outside the checkout,
+  `cnc-workcell` runs but `cnc-tend` stops with "experiments/billet.json not
+  found". Run research commands from the checkout.
+- The pinned memory dependency (robot-experience-memory, SQLite store) opens
+  connections with `with sqlite3.connect(...)`, which commits but does not
+  close them; CPython closes them when collected. The test suite reports
+  about 1,250 ResourceWarnings from this; no data effect was found. The pin
+  is frozen, so the fix is deferred to that library.
+
+Release posture: research preview (0.2.0), not production-ready automation.
