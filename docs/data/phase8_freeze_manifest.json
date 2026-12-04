@@ -1,0 +1,30 @@
+{
+ "modules": {
+  "adaptive": "db7f4e7ed2a8b6f884cef1aca5b22a90aae3f5b14fb660947127fc766aba5f7b",
+  "controllers": "b75f59196788ca0800abe2279d641ea8e35ae9af84b6f36d724140da60f133a9",
+  "degradation": "921b72efac026826430c7182e13aa1af40e974d9a172f6a7a69637d41e5934f9",
+  "failures": "e275c8645bce63fe10acab97282356231fcaa8891411da4ccb74355c584ceba1",
+  "matrix": "6f9f46e297ca34c7c7fbf647e1f1df1434151126105f6fdeee392495eec44b3c",
+  "observation": "be83fe9b76cbc80730d48cb285fc2280e98722ec153e3e8d1bbbbff02297ea67",
+  "partitions": "fce983e883fd04af566658fe2228e3033bfde6da465976073cf049ea3543eb2b",
+  "population": "75b69845dc486799d4023127ea4f8506ab806859a22dd4f404ae542dbaf05fe5",
+  "rules": "53be399967d100214c871a7a6ab249d9afb48a3377bcc90945be7bbf6185c42c",
+  "runner": "605f01d04a9982604db8f5e29a65b5d09b9d4c9e21f1b6638963f59cd76b3b38",
+  "sequences": "a886c597ada388590b1fa77fbfd5e1cef83ce782335ff93bc065cc3861890ec3",
+  "stores": "082729fa6131f2076dcbedadb91ca39cf537fe3eea08e721021111a7adca44d5",
+  "workcell": "809e05864bab0c9fa8ae29b397f966d12427d4564e9f536d064133d5058eb5c7"
+ },
+ "matrices": {
+  "experiments/phase8_degradation.json": "ae6e14d328e5046bbb83ebe15cc0ac7a51636ea1fa68f2122de9a4749b89c7ed",
+  "experiments/phase8_memory.json": "0563f9b90e3e068583ee7b55baf6f5acc80e1bc7db77b8389cd53a065f445666",
+  "experiments/phase8_multiple.json": "aa5e695ae53e0eb7fa5afe9e8bb5ffafeb98a03dc6d9c77777d0843a0d2228b0",
+  "experiments/phase8_observation.json": "edaa658a15710a0a82207c23311768266fcb5a0e81c4df2462bc9c2b064cb56c",
+  "experiments/phase8_parts.json": "1eedd707a8d1089bd4255658e535a1ab03f53b9180c2b47bff615db0af4f8008",
+  "experiments/phase8_population.json": "16d6e06331f0e683c24c7d195a6df7c6170f2a68cb2e29f0d274fa699ae3267e",
+  "experiments/phase8_population_grip.json": "a5da3ca929bbfcc2663c0099422873d6af7b816c24e73306b429aa737fc3fcf1",
+  "experiments/phase8_transfer.json": "4bdfe50796f000a617130aa5fa17abeee7fd90fbae41d06f7cc1cb4ca41b29bb",
+  "experiments/phase8_transfer_population.json": "d4a3f4c0431a1209a86c99dfcdc10f17fa1e6fd967e8bcae886390063ce84ca9"
+ },
+ "stores": {},
+ "note": "Phase 8 execution code frozen before the final runs (item 39); stores are added when built."
+}
