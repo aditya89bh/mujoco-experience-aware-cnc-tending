@@ -1,0 +1,192 @@
+{
+  "phase7": {
+    "episodes": 1500,
+    "independent_configurations": 300,
+    "completion": [
+      {
+        "controller": "fixed",
+        "episodes": 300,
+        "completed": 82,
+        "completion_rate": 0.2733333333333333
+      },
+      {
+        "controller": "memory-disabled-v3",
+        "episodes": 300,
+        "completed": 179,
+        "completion_rate": 0.5966666666666667
+      },
+      {
+        "controller": "memory-hybrid-v3",
+        "episodes": 300,
+        "completed": 185,
+        "completion_rate": 0.6166666666666667
+      },
+      {
+        "controller": "memory-structured-v3",
+        "episodes": 300,
+        "completed": 182,
+        "completion_rate": 0.6066666666666667
+      },
+      {
+        "controller": "tuned-v3",
+        "episodes": 300,
+        "completed": 184,
+        "completion_rate": 0.6133333333333333
+      }
+    ],
+    "primary": {
+      "pairs": 300,
+      "better": 9,
+      "same": 271,
+      "worse": 20,
+      "decided_by": {
+        "better: completion": 4,
+        "better: retries": 2,
+        "better: time": 3,
+        "worse: completion": 3,
+        "worse: retries": 6,
+        "worse: time": 11
+      },
+      "net": {
+        "mean": -0.03666666666666667,
+        "low": -0.07333333333333333,
+        "high": -0.0033333333333333335
+      },
+      "p_value": 0.06142834573984146,
+      "test": "exact two-sided sign test on discordant configurations"
+    }
+  },
+  "phase8": {
+    "reported_evaluation_episodes": 408,
+    "raw_available": false,
+    "conclusion": "Exploratory and inconclusive; raw analysis regeneration blocked",
+    "inventory": {
+      "experiments/phase8_observation.json": {
+        "item": "12",
+        "declared_episodes": 108,
+        "declared_full_episodes": 576,
+        "results": "results/phase8/observation.jsonl",
+        "sha256": "a5304b9e7fdc91f36f5a5ae71e69be910a44d50815876deb2d243ac26fa55fc1",
+        "records": 108,
+        "episodes": 108,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_population.json": {
+        "item": "19",
+        "declared_episodes": 195,
+        "declared_full_episodes": null,
+        "results": "results/phase8/population.jsonl",
+        "sha256": "29e7e01294df8fe6c38f3d70f7d93a67478af45bdabf2e0721356e4e9aa4755a",
+        "records": 195,
+        "episodes": 195,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 27,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_degradation.json": {
+        "item": "35",
+        "declared_episodes": 96,
+        "declared_full_episodes": 384,
+        "results": "results/phase8/degradation",
+        "sha256": "860451e79d70fb2af088f9bf49bc624ce948fc81933d8c7e4d216be75168b4be",
+        "records": 96,
+        "episodes": 96,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_population_grip.json": {
+        "item": "19b",
+        "declared_episodes": 63,
+        "declared_full_episodes": null,
+        "results": "results/phase8/population_grip.jsonl",
+        "sha256": "6aae1598cd26d19b3ffa96bf07e6371af66ef42f86202b3b2ada5fe2f143e33d",
+        "records": 63,
+        "episodes": 63,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 6,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_transfer_population.json": {
+        "item": "37",
+        "declared_episodes": 120,
+        "declared_full_episodes": null,
+        "status": "deferred"
+      },
+      "experiments/phase8_parts.json": {
+        "item": "17",
+        "declared_episodes": 45,
+        "declared_full_episodes": 200,
+        "results": "results/phase8/parts.jsonl",
+        "sha256": "673b04ad203fe6460b189598dd4cca6595353b3f191eee908ec91a9bc2ae008d",
+        "records": 45,
+        "episodes": 45,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_multiple.json": {
+        "item": "29",
+        "declared_episodes": 72,
+        "declared_full_episodes": 216,
+        "results": "results/phase8/multiple.jsonl",
+        "sha256": "d2a5630e66663e9da6edeb9b7be5e06372dcd5c58dd6afd7e40562d54aeebc9d",
+        "records": 72,
+        "episodes": 72,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_memory.json": {
+        "item": "24",
+        "declared_episodes": 60,
+        "declared_full_episodes": 468,
+        "results": "results/phase8/memory.jsonl",
+        "sha256": "02db39bb50b67be251ecaf399cb2d1cefa0d4e72f9482aacafe03f2d064a61d5",
+        "records": 60,
+        "episodes": 60,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 0,
+        "harness_errors": 0,
+        "status": "complete"
+      },
+      "experiments/phase8_transfer.json": {
+        "item": "38",
+        "declared_episodes": 27,
+        "declared_full_episodes": 120,
+        "results": "results/phase8/transfer.jsonl",
+        "sha256": "67f627521646add729bb1405b8f31b663f357731a006385013316158a9a7e500",
+        "records": 27,
+        "episodes": 27,
+        "missing": 0,
+        "duplicated": 0,
+        "not_applicable": 0,
+        "exceptions": 3,
+        "harness_errors": 3,
+        "status": "complete"
+      }
+    }
+  }
+}

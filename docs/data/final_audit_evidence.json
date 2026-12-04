@@ -1,0 +1,187 @@
+{
+  "phase7": [
+    {
+      "file": "group_a.jsonl",
+      "records": 780,
+      "compressed_ok": true,
+      "raw_ok": true,
+      "matrix_ok": true
+    },
+    {
+      "file": "group_b.jsonl",
+      "records": 720,
+      "compressed_ok": true,
+      "raw_ok": true,
+      "matrix_ok": true
+    }
+  ],
+  "phase8": [
+    {
+      "matrix": "experiments/phase8_observation.json",
+      "declared_records": 108,
+      "raw_path": "results/phase8/observation.jsonl",
+      "present": false,
+      "recorded_sha256": "a5304b9e7fdc91f36f5a5ae71e69be910a44d50815876deb2d243ac26fa55fc1",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_population.json",
+      "declared_records": 195,
+      "raw_path": "results/phase8/population.jsonl",
+      "present": false,
+      "recorded_sha256": "29e7e01294df8fe6c38f3d70f7d93a67478af45bdabf2e0721356e4e9aa4755a",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_degradation.json",
+      "declared_records": 96,
+      "raw_path": "results/phase8/degradation",
+      "present": false,
+      "recorded_sha256": "860451e79d70fb2af088f9bf49bc624ce948fc81933d8c7e4d216be75168b4be",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_population_grip.json",
+      "declared_records": 63,
+      "raw_path": "results/phase8/population_grip.jsonl",
+      "present": false,
+      "recorded_sha256": "6aae1598cd26d19b3ffa96bf07e6371af66ef42f86202b3b2ada5fe2f143e33d",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_parts.json",
+      "declared_records": 45,
+      "raw_path": "results/phase8/parts.jsonl",
+      "present": false,
+      "recorded_sha256": "673b04ad203fe6460b189598dd4cca6595353b3f191eee908ec91a9bc2ae008d",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_multiple.json",
+      "declared_records": 72,
+      "raw_path": "results/phase8/multiple.jsonl",
+      "present": false,
+      "recorded_sha256": "d2a5630e66663e9da6edeb9b7be5e06372dcd5c58dd6afd7e40562d54aeebc9d",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_memory.json",
+      "declared_records": 60,
+      "raw_path": "results/phase8/memory.jsonl",
+      "present": false,
+      "recorded_sha256": "02db39bb50b67be251ecaf399cb2d1cefa0d4e72f9482aacafe03f2d064a61d5",
+      "historical_status": "complete"
+    },
+    {
+      "matrix": "experiments/phase8_transfer.json",
+      "declared_records": 27,
+      "raw_path": "results/phase8/transfer.jsonl",
+      "present": false,
+      "recorded_sha256": "67f627521646add729bb1405b8f31b663f357731a006385013316158a9a7e500",
+      "historical_status": "complete"
+    }
+  ],
+  "assets": {
+    "files": 71,
+    "mismatches": []
+  },
+  "sqlite": [
+    {
+      "file": "docs/data/phase6c_store_population_1.sqlite",
+      "sha256": "0c41a541ad0813822045e33d842a45c52a8c74c659f17c4be575c604d0c1d7b2",
+      "integrity": [
+        "ok"
+      ]
+    },
+    {
+      "file": "docs/data/phase8_store_expanded.sqlite",
+      "sha256": "fb5a7334c3bd0d53413984f358d6c630b8f60778f647565f4952dfacfc211fb8",
+      "integrity": [
+        "ok"
+      ]
+    }
+  ],
+  "media": [
+    {
+      "file": "docs/media/1-tending-cycle.mp4",
+      "bytes": 1372698,
+      "sha256": "6601fa50362334a6da1f4d65bc46422bb9e4a834361138c2de241a09a0118040",
+      "metadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "38.866667"
+        }
+      }
+    },
+    {
+      "file": "docs/media/2-failure-and-recovery.mp4",
+      "bytes": 1639319,
+      "sha256": "cf0aec51c3ec11b340059ec19aa1e2eb720b96f6518cb707f617e73ef104c612",
+      "metadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1280,
+            "height": 720,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "46.866667"
+        }
+      }
+    },
+    {
+      "file": "docs/media/3-worn-equipment.mp4",
+      "bytes": 1434363,
+      "sha256": "2367e5e6c5c3b0de172cbe0e1510f3562f6425f0d476eacc9e39cf1d4db63c85",
+      "metadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 702,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "40.666667"
+        }
+      }
+    },
+    {
+      "file": "docs/media/4-memory-mistake.mp4",
+      "bytes": 1305849,
+      "sha256": "f6c4fb18d40f638ab6a4b7dfbd46b536bf9e2df4f7cab2d66aed3d4d79bbf26c",
+      "metadata": {
+        "programs": [],
+        "stream_groups": [],
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 1920,
+            "height": 702,
+            "r_frame_rate": "30/1"
+          }
+        ],
+        "format": {
+          "duration": "40.166667"
+        }
+      }
+    }
+  ],
+  "raw_search_scope": "repository checkout; ignored results/phase8 absent"
+}
