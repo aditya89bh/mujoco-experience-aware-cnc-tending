@@ -210,3 +210,70 @@ disabled 8/16; recovery attempts 13, 14, 28; unsafe 2 each. Hybrid made
 **Against the interpretation fixed in advance:** memory does not
 "handle interacting failures better": hybrid was no better than tuned in
 any unit, though better than memory-disabled in 4 of 8.
+
+## F. Degradation over repeated cycles (item 35)
+
+Run as declared in the reduced design: 2 conditions (grip wear;
+equipment wear: gripper force, clamp force and fixture drift together)
+× 2 sequences (billet, cylinder) × 8 cycles × 3 controllers (tuned,
+frozen hybrid, updating hybrid) = 96 cycles, all executed; no
+exceptions, no failed jobs, no unsafe cycle, no drop. Data:
+`docs/data/phase8_results_degradation.json`. The unit is a sequence, so
+each comparison has 4 units; a two-sided sign test on 4 units cannot go
+below p = 0.125, so no result here can be significant. The online
+conventional controller (`conventional-online-p8`, item 33) is
+implemented and tested but was not run (declared reduction), so the two
+secondaries that need it were not made.
+
+**Completed cycles, early (wear steps 0-3) and late (4-7), of 8 each:**
+
+| Controller | Grip wear early | Grip wear late | Equipment wear early | Equipment wear late | Total |
+|---|---|---|---|---|---|
+| tuned | 5 | 4 | 4 | 3 | 16 |
+| hybrid (frozen) | 5 | 4 | 5 | 5 | 19 |
+| hybrid (updating) | 5 | 4 | 5 | 5 | 19 |
+
+Wear lowered completion only slightly over 8 cycles, as the calibration
+predicted (log 35).
+
+**Primary, hybrid vs tuned:** 2 sequences better, 2 the same, 0 worse
+(p = 0.5); completed cycles 19 vs 16; late cycles 9 vs 7. Inconclusive.
+
+**Where the difference came from.** All 3 extra cycles are under
+equipment wear (billet cycle 4; cylinder cycles 2 and 6). In each, tuned
+control inserted in stages and the part was not seated (clamp recovery
+exhausted, safe stop), while hybrid inserted nominally and completed.
+Hybrid did not *choose* nominal insertion on evidence about wear: in all
+three it kept its fallback's choice ("evidence does not favour another
+option"). Over all 32 equipment-wear cycles, hybrid inserted nominally
+where tuned staged 10 times: 3 better, 7 the same, 0 worse; under grip
+wear 9 times, all the same. So with a drifting fixture and weaker clamp,
+the staged-insertion rule that served tuned control in Phase 7 lost 3
+cycles that nominal insertion completed. That is a finding about the
+rule under this wear, observed on 2 sequences, not evidence that memory
+adapts to wear.
+
+**Secondary, updating vs frozen memory:** identical outcomes in every
+cycle (0/4/0, p = 1, Holm 1). By the last cycle the updating store held
+about 20 experiences from the job on top of the 450 frozen ones; they
+changed 3 of 32 cycles' decisions, and each changed cycle had the same
+outcome as the frozen memory's. Two of the three are the kind of change
+updating is meant to make: in the last two equipment-wear cylinder
+cycles (gripper force 79 % and 75 %), it carried at the validated limits
+where frozen memory carried brisk. The third set aside staged insertion
+on an early grip-wear billet cycle. Updating vs tuned is
+the same as frozen vs tuned (2/2/0, Holm 1).
+
+**Carry under wear:** under equipment wear, tuned control's in-episode
+rules lowered the carry from brisk to validated in 4 of 8 late cycles
+(the gripper force had fallen to 75-86 %); frozen memory stayed brisk in
+all 8, updating memory in 6. Under grip wear all three carried brisk in
+6 of 8 late cycles and carefully in 1. No carry led to a drop in any
+controller.
+
+**Against the interpretation fixed in advance:** updating memory does
+not "adapt to degradation" (no more late cycles than frozen memory, and
+its changed decisions were not followed by better outcomes). Whether
+conventional adaptation helps was not tested. The degradation simulated
+here was mild over 8 cycles and, apart from the insertion effect above,
+not one that the offered options visibly compensated for.
