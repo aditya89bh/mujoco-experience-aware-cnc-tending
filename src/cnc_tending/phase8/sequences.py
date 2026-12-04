@@ -118,10 +118,17 @@ def run(specs: Sequence[SequenceSpec], controllers: Sequence[str], root: Path,
     root.mkdir(parents=True, exist_ok=True)
     jobs = [(s, c, job_path(root, s, c)) for s in specs for c in controllers]
     finished = 0
+    failed: list[dict[str, str]] = []
     with ProcessPoolExecutor(max_workers=workers) as pool:
-        for future in as_completed([pool.submit(_run, j) for j in jobs]):
-            finished += future.result()
-    return {"jobs": len(jobs), "cycles": finished,
+        futures = {pool.submit(_run, j): j for j in jobs}
+        for future in as_completed(futures):
+            try:
+                finished += future.result()
+            except Exception as error:   # reported; the job resumes on a rerun
+                spec, controller, _ = futures[future]
+                failed.append({"sequence": spec.id, "controller": controller,
+                               "error": f"{type(error).__name__}: {error}"})
+    return {"jobs": len(jobs), "cycles": finished, "failed_jobs": failed,
             "declared_cycles": sum(len(s.cycles) for s in specs) * len(controllers)}
 
 

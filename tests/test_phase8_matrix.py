@@ -44,3 +44,24 @@ def test_analysis_summaries_and_stability() -> None:
     assert st["m"]["large"]["share"] == 0.0 and st["t"]["large"]["share"] == 1.0
     d = analysis.degradation(rows, "m", "observation", "large", "accurate")
     assert d["pairs"] == 1 and d["worse"] == 1
+
+
+def _raising(episode: object) -> dict[str, object]:
+    raise RuntimeError("finisher broke")
+
+
+def test_a_worker_error_is_recorded_not_lost(tmp_path: Path) -> None:
+    from cnc_tending.evaluation.runner import read_records
+    from cnc_tending.phase8 import runner
+    from cnc_tending.phase8.runner import Configuration, Episode
+    from cnc_tending.strategy.variations import PhysicalVariation
+
+    episodes = [Episode(Configuration("t", "dev", i, "billet", 7000 + i,
+                                      PhysicalVariation.none()), "tuned-v3")
+                for i in range(3)]
+    out = tmp_path / "r.jsonl"
+    result = runner.run(episodes, out, workers=2, runner=_raising)
+    assert result["missing"] == [] and result["records"] == 3
+    records = read_records(out)
+    assert all(r["harness_error"] and "finisher broke" in r["exception"]
+               for r in records)

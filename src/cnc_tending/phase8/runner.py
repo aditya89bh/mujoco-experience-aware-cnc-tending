@@ -336,6 +336,17 @@ def completeness(episodes: Sequence[Episode],
             "undeclared": sorted(set(keys) - declared)}
 
 
+def harness_error(episode: Episode, error: BaseException) -> dict[str, Any]:
+    """The record of an episode whose worker raised outside ``execute``'s
+    own guard (e.g. in a finisher): kept, marked, never silently lost."""
+    c = episode.configuration
+    return {"runner": RUNNER_VERSION, "key": episode.key, "unit": c.unit,
+            "configuration": c.id, **c.to_dict(), "controller": episode.controller,
+            "exception": f"harness {type(error).__name__}: {error}",
+            "harness_error": True, "success": False, "dropped": False,
+            "recovery_attempts": 0, "cycle_time_s": None}
+
+
 def run(episodes: Sequence[Episode], out: Path, workers: int = 4,
         runner: Callable[[Episode], dict[str, Any]] = run_episode) -> dict[str, Any]:
     """Run every declared episode not yet in ``out``; resumable, parallel.
@@ -355,9 +366,13 @@ def run(episodes: Sequence[Episode], out: Path, workers: int = 4,
                 stream.flush()
         else:
             with ProcessPoolExecutor(max_workers=workers) as pool:
-                futures = [pool.submit(runner, e) for e in todo]
+                futures = {pool.submit(runner, e): e for e in todo}
                 for future in as_completed(futures):
-                    stream.write(json.dumps(future.result(), default=str) + "\n")
+                    try:
+                        record = future.result()
+                    except Exception as error:   # outside the episode's own guard
+                        record = harness_error(futures[future], error)
+                    stream.write(json.dumps(record, default=str) + "\n")
                     stream.flush()
     return {"ran": len(todo), "skipped": len(done),
             **completeness(episodes, read_records(out))}

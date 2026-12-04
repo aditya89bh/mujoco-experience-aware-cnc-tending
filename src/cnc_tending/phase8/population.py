@@ -20,17 +20,30 @@ cells item 18 found without evidence, on new seeds of the
 Each finished episode's experiences (one per choice point) are computed
 inside the worker from the episode itself, exactly as Phase 6C built them
 (``memory.v3.experience``), with the Phase 8 partition tag.
+
+**Serialising (item 20 correction).** The frozen
+``StrategyExperience.to_entry`` labels an entry through the Phase 6C
+partition table and raises on any other partition, so a Phase 8
+experience cannot pass through it. ``entry_of`` builds the same entry
+(same payload, metrics, summary and tags) with the Phase 8 label
+(``PARTITION_LABEL``) and a ``partition_8`` tag in place of
+``partition_6c``. The payload is what the frozen ``store.from_payload``
+and ``StrategyExperience.from_entry`` read back, unchanged.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import random
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
 from cnc_tending.analysis.strategy_compare import FixedSelector
+from cnc_tending.memory.contracts import MemoryEntry
 from cnc_tending.memory.v3.experience import (
+    KIND,
     StrategyExperience,
     category,
     execution_of,
@@ -44,6 +57,31 @@ from cnc_tending.strategy.parameters import ActionOption
 
 COLLECTION_VERSION = "phase8-population/1"
 COLLECTOR = "collect"      # controller-name prefix of option targets
+PARTITION_LABEL = {"6c-population": "population", "8-population": "population",
+                   "8-transfer-population": "transfer-population",
+                   "8-evaluation": "evaluation-sequence"}
+
+
+def payload_of(e: StrategyExperience) -> dict[str, Any]:
+    payload = asdict(e)
+    payload["option"] = e.option.to_dict()
+    return payload
+
+
+def entry_of(e: StrategyExperience) -> MemoryEntry:
+    """``StrategyExperience.to_entry`` for a Phase 8 partition."""
+    metrics = {k: v for k, v in e.execution.items() if math.isfinite(v)}
+    metrics["cycle_time_s"] = e.cycle_time_s
+    versions = ",".join(f"{k}={v}" for k, v in sorted(e.versions.items()))
+    return MemoryEntry(
+        e.experience_id, KIND, e.choice, e.local_success,
+        f"{e.choice}={e.option.name} on {e.context.get('shape')}: "
+        f"{'ok' if e.local_success else e.local_reason}",
+        tags=(f"partition:{PARTITION_LABEL[e.partition]}",
+              f"partition_8:{e.partition}", f"choice:{e.choice}",
+              f"option:{e.option.name}", f"shape:{e.context.get('shape')}",
+              f"versions:{versions}", *e.tags),
+        payload=payload_of(e), metrics=metrics)
 
 
 def collector(choice: str, option: str) -> str:
@@ -81,7 +119,7 @@ def _collect(record: dict[str, Any], found: Any, cell: Any, terminal: Any) -> No
     found_experiences = experiences_of(
         found, decisions, record["key"], record["unit"], int(record["seed"]),
         terminal.to_dict())
-    record["experiences"] = [e.to_entry().payload for e in found_experiences]
+    record["experiences"] = [payload_of(e) for e in found_experiences]
 
 
 def run_collection_episode(episode: Episode) -> dict[str, Any]:
