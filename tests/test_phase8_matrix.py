@@ -65,3 +65,22 @@ def test_a_worker_error_is_recorded_not_lost(tmp_path: Path) -> None:
     records = read_records(out)
     assert all(r["harness_error"] and "finisher broke" in r["exception"]
                for r in records)
+
+
+def test_multiple_failure_matrix_conditions() -> None:
+    path = Path("experiments/phase8_multiple.json")
+    protocols.check(path)
+    _, configs, episodes = matrix.load(path)
+    assert len(episodes) == 216 and len({c.unit for c in configs}) == 24
+    assert all(c.seed in EVALUATION_BLOCKS["multiple"] for c in configs)
+    by_unit: dict[str, list] = {}
+    for c in configs:
+        by_unit.setdefault(c.unit, []).append(c)
+    for found in by_unit.values():
+        combined, first, second = found
+        assert len(combined.failures) == 2
+        assert first.failures == ((combined.failures[0][0], "medium", "default"),)
+        assert second.failures == ((combined.failures[1][0], "medium", "default"),)
+        ids = {f[0] for f in combined.failures}
+        if ids & {"F02", "F10"}:
+            assert combined.part != "cylinder"

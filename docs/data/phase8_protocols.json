@@ -34,5 +34,11 @@
   "sha256": "1eedd707a8d1089bd4255658e535a1ab03f53b9180c2b47bff615db0af4f8008",
   "episodes": 200,
   "protocol": "docs/PHASE8_PROTOCOLS.md#c-unfamiliar-workpieces-item-17"
+ },
+ "experiments/phase8_multiple.json": {
+  "item": "29",
+  "sha256": "aa5e695ae53e0eb7fa5afe9e8bb5ffafeb98a03dc6d9c77777d0843a0d2228b0",
+  "episodes": 216,
+  "protocol": "docs/PHASE8_PROTOCOLS.md#e-multiple-failures-item-29"
  }
 }

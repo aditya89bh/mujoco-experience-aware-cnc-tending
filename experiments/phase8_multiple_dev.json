@@ -1,0 +1,18 @@
+{
+  "run": "multiple-dev-1",
+  "description": "Phase 8 item 29 preliminary: one development episode per failure combination (default timing, billet, tuned-v3), to confirm that both failures of every pair are injected and logged. Development seeds; not part of any comparison.",
+  "partition": "8-development",
+  "seed": 8291,
+  "parts": ["billet"],
+  "units_per_part": 4,
+  "vary_part": true,
+  "vary_fixture": true,
+  "failure_sets": [
+    [["F02", "medium", "default"], ["F07", "medium", "default"]],
+    [["F04", "medium", "default"], ["F05", "medium", "default"]],
+    [["F14", "medium", "default"], ["F10", "medium", "default"]],
+    [["F08", "medium", "default"], ["F06", "medium", "default"]]
+  ],
+  "conditions": [{"from_set": "all"}],
+  "controllers": ["tuned-v3"]
+}

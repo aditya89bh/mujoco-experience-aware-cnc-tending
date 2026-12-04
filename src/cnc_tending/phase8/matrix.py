@@ -32,7 +32,7 @@ from typing import Any
 from cnc_tending.environment.io import load_config
 from cnc_tending.phase8 import controllers as registry
 from cnc_tending.phase8.partitions import require, seeds
-from cnc_tending.phase8.runner import Configuration, Episode, part_path
+from cnc_tending.phase8.runner import SUBSTITUTIONS, Configuration, Episode, part_path
 from cnc_tending.strategy.variations import PhysicalVariation, sample, with_fixture
 
 MATRIX_VERSION = "phase8-matrix/1"
@@ -56,6 +56,21 @@ def _failures(value: Any) -> tuple[tuple[str, str, str], ...]:
     return tuple((str(f), str(s), str(t)) for f, s, t in (value or []))
 
 
+def _condition_failures(condition: dict[str, Any],
+                        unit: tuple[tuple[str, str, str], ...]
+                        ) -> tuple[tuple[str, str, str], ...]:
+    """A condition's failures: its own list, or taken from the unit's
+    failure set (``"from_set": "all"`` for the whole set, or the index of
+    one failure, which then runs alone at its default timing)."""
+    if "failures" in condition:
+        return _failures(condition["failures"])
+    pick = condition.get("from_set", "all")
+    if pick == "all":
+        return unit
+    f, s, _ = unit[int(pick)]
+    return ((f, s, "default"),)
+
+
 def configurations(matrix: dict[str, Any]) -> list[Configuration]:
     partition, block = matrix["partition"], matrix.get("block", "")
     pool = list(seeds(partition, block))
@@ -68,13 +83,15 @@ def configurations(matrix: dict[str, Any]) -> list[Configuration]:
         for part in matrix["parts"]:
             seed = next(draw)
             require(seed, partition, block)
-            varied = variation(part, seed, matrix)
             unit_failures = _failures(sets[unit % len(sets)])
+            used = part          # Phase 7's substitutions (runner.SUBSTITUTIONS)
+            for f in unit_failures:
+                used = SUBSTITUTIONS.get(part, {}).get(f[0], used)
+            varied = variation(used, seed, matrix)
             for condition in matrix.get("conditions", [{}]):
-                failures = _failures(condition["failures"]) if "failures" in condition \
-                    else unit_failures
+                failures = _condition_failures(condition, unit_failures)
                 out.append(Configuration(
-                    matrix["run"], block or partition, index, part, seed, varied,
+                    matrix["run"], block or partition, index, used, seed, varied,
                     observation=condition.get("observation", "accurate"),
                     failures=failures,
                     wear=tuple(sorted((k, float(v)) for k, v in

@@ -105,6 +105,48 @@ structured-memory decision abstained, as item 16 predicts.
 - If structured memory changes any decision on a new design, item 16's
   reading of the code is wrong, and that is reported.
 
+## E. Multiple failures (item 29)
+
+**Preliminary (development, `experiments/phase8_multiple_dev.json`).**
+One `tuned-v3` episode per combination at default timing: both failures
+of every pair were injected and logged, and the safety audit
+(`failures.safety_audit`) found nothing. Two of the four completed.
+
+**Matrix:** `experiments/phase8_multiple.json`.
+- 24 units from the multiple block (8450-8599): 8 failure sets × billet,
+  cylinder and irregular. The sets are orientation+friction (two sets,
+  default timing), and fixture+grasp, disturbance+seating and
+  obstacle+slip, each at default and at during-recovery timing.
+- Phase 7's substitutions apply (F02 and F10 on the cylinder use the
+  irregular part), so the units are 12 irregular, 8 billet and 4
+  cylinder.
+- Each unit runs in three conditions: the pair combined, the first
+  failure alone and the second alone (alone always at default timing).
+  The single-failure conditions use Phase 7's single-failure path
+  unchanged.
+- Run by `tuned-v3`, `memory-hybrid-v3` and `memory-disabled-v3`: 216
+  episodes, all at medium severity.
+
+**Primary:** hybrid against tuned in the combined condition, over the 24
+units (ordered paired outcome, exact sign test).
+
+**Secondary:** hybrid against `memory-disabled-v3` in the combined
+condition; for each controller, combined against the worse of the two
+single-failure outcomes of the same unit (the interaction cost; paired by
+unit, descriptive interval).
+
+**Descriptive:** per combination and timing: completion, unsafe episodes,
+recovery attempts, budget exhaustion, whether a held failure fired, the
+per-failure verdicts (an upper bound, see item 28), and the safety audit
+of every record (any audit finding is reported).
+
+**Interpretation, fixed in advance:**
+- Memory "handles interacting failures better" only if hybrid's combined
+  outcome is better than tuned's, and also better than disabled's.
+  Recovery itself is the shared reactive-v2 for every controller, so
+  memory can act only through its grip, carry and insertion choices.
+- 24 units are preliminary; a null result is inconclusive.
+
 ## F. Degradation (item 35)
 
 **Calibration (8-calibration seeds, `tuned-v3`, not part of any
