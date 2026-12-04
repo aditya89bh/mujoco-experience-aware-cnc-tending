@@ -1,0 +1,21 @@
+# Tend one part: run one complete tending cycle in the simulated cell.
+# Either name a recorded Phase 8 episode by its record key (the cycle then
+# re-executes that episode exactly), or give part, seed and controller.
+string record_key
+string part            # billet, cylinder or irregular
+int64 seed
+string controller      # e.g. tuned-v3, memory-hybrid-v3, memory-disabled-v3
+float64 real_time_factor   # 0 runs as fast as possible; 1.0 paces at real time
+---
+bool success
+string failed_stage
+string reason
+float64 cycle_time_s
+bool dropped
+int32 recovery_attempts
+string terminal_category   # completed, safe_stop or unsafe_stop
+string record_json         # the complete episode record
+---
+string stage
+float64 sim_time_s
+int32 stages_started

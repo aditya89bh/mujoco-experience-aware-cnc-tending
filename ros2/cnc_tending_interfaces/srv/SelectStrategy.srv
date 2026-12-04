@@ -1,0 +1,9 @@
+# Ask the experience memory how to perform one choice point.
+string choice          # grip, carry or insertion
+string context_json    # the observed context, as recorded in a decision
+string fallback        # the option conventional rules would choose
+---
+string option          # the option memory recommends
+bool changed           # true if it differs from the fallback
+string reason
+string evidence_json   # per-option support, configurations, bounds
