@@ -21,12 +21,13 @@ FPS = 30
 
 def _escape(text: str) -> str:
     return (text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
-            .replace("%", "\\%").replace(",", "\\,"))
+            .replace(",", "\\,"))
 
 
 def _text(text: str, size: int, y: str, font: str = FONT, x: str = "(w-text_w)/2",
           color: str = "white") -> str:
-    return (f"drawtext=fontfile={font}:text='{_escape(text)}':fontsize={size}:"
+    return (f"drawtext=fontfile={font}:expansion=none:text='{_escape(text)}':"
+            f"fontsize={size}:"
             f"fontcolor={color}:x={x}:y={y}")
 
 

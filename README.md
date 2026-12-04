@@ -127,7 +127,8 @@ package. An adapter and its integration tests are planned for Phase 6.
    [Phase 8 findings](docs/PHASE8_FINDINGS.md),
    [results](docs/PHASE8_RESULTS.md), [protocols](docs/PHASE8_PROTOCOLS.md)
    and [log](docs/PHASE8_LOG.md)).
-9. Research release and video presentation (in progress; see the
+9. Research release and video presentation (demo clips complete; see
+   the [demo videos](docs/PHASE9_VIDEOS.md) and
    [Phase 9 readiness](docs/PHASE9_READINESS.md)).
 10. ROS 2 bridge: the cell driven and watched from ROS 2 Jazzy
     ([ROS 2 bridge](docs/ROS2.md), [plan](docs/PHASE10_PLAN.md)).
@@ -365,6 +366,15 @@ cycles), and a second workcell.
 
 See the [findings](docs/PHASE8_FINDINGS.md) and
 [reproduction](docs/PHASE8_REPRODUCE.md) (`cnc-phase8`).
+
+## Demo videos
+
+Four short clips of recorded Phase 8 episodes, re-run and filmed
+([how they were chosen and what they show](docs/PHASE9_VIDEOS.md)):
+[one tending cycle](docs/media/1-tending-cycle.mp4),
+[a failed grasp and recovery](docs/media/2-failure-and-recovery.mp4),
+[worn equipment: tuned vs memory](docs/media/3-worn-equipment.mp4) and
+[memory's risk on an unseen part](docs/media/4-memory-mistake.mp4).
 
 ## ROS 2
 
