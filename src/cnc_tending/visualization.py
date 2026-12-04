@@ -27,13 +27,17 @@ def demo_camera() -> mujoco.MjvCamera:
 
 
 def showcase_camera() -> mujoco.MjvCamera:
-    """Free camera framing the robot, the machine and its controls."""
+    """Free camera facing the machine door, from above the robot's side.
+
+    It looks into the open door and down on the trays, so the part stays
+    in view on the tray, in the gripper and in the vise.
+    """
     camera = mujoco.MjvCamera()
     camera.type = mujoco.mjtCamera.mjCAMERA_FREE
-    camera.lookat[:] = (0.33, -0.1, 0.64)
-    camera.distance = 2.35
-    camera.azimuth = 115.0
-    camera.elevation = -16.0
+    camera.lookat[:] = (0.0, -0.1, 0.65)
+    camera.distance = 1.9
+    camera.azimuth = 90.0
+    camera.elevation = -33.0
     return camera
 
 
@@ -51,7 +55,7 @@ class VideoRecorder:
         if shutil.which("ffmpeg") is None:
             raise RuntimeError("recording needs the ffmpeg executable on PATH")
         brighten(model)
-        if showcase:   # 16:9 HD, sharper shadows, camera at the machine door
+        if showcase:   # 16:9 HD, sharper shadows, camera facing the machine door
             width, height = 1280, 720
             model.vis.quality.shadowsize = 4096
             model.vis.headlight.ambient[:] = (0.3, 0.3, 0.3)
