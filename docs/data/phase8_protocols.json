@@ -16,5 +16,11 @@
   "sha256": "ae6e14d328e5046bbb83ebe15cc0ac7a51636ea1fa68f2122de9a4749b89c7ed",
   "episodes": 384,
   "protocol": "docs/PHASE8_PROTOCOLS.md#f-degradation-item-35"
+ },
+ "experiments/phase8_population_grip.json": {
+  "item": "19b",
+  "sha256": "a5da3ca929bbfcc2663c0099422873d6af7b816c24e73306b429aa737fc3fcf1",
+  "episodes": 63,
+  "protocol": "phase8.population (collection plan)"
  }
 }

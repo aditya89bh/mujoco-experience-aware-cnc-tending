@@ -41,3 +41,15 @@ def test_phase8_experiences_serialise_like_the_frozen_entries() -> None:
         assert f"partition_8:{partition}" in entry.tags
         assert StrategyExperience.from_entry(entry) == e
         assert store.from_payload(population.payload_of(e)) == e
+
+
+def test_supplementary_grip_collection() -> None:
+    _, first = population.load(MATRIX)
+    grip_path = Path("experiments/phase8_population_grip.json")
+    protocols.check(grip_path)
+    _, grip = population.load(grip_path)
+    assert len(grip) == 63
+    used = {e.configuration.seed for e in first}
+    assert not used & {e.configuration.seed for e in grip}       # no repeat
+    assert all(e.configuration.variation.yaw_deg == 0.0 for e in grip)
+    assert any(e.configuration.variation.mass_kg is not None for e in grip)

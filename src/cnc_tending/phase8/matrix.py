@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import random
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -42,6 +43,10 @@ def variation(part: str, seed: int, matrix: dict[str, Any]) -> PhysicalVariation
     if matrix.get("vary_part", True):
         dims = load_config(part_path(part)).workpiece.dimensions_m
         found = sample(seed, dims)
+    if not matrix.get("vary_yaw", True):
+        # the part lies square on the tray (item 19 supplementary grip
+        # collection): every other sampled property is kept
+        found = replace(found, yaw_deg=0.0)
     if matrix.get("vary_fixture", True):
         found = with_fixture(found, seed)
     return found

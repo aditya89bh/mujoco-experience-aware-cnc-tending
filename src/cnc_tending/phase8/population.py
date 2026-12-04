@@ -139,7 +139,9 @@ def load(path: Path) -> tuple[dict[str, Any], list[Episode]]:
     partition = matrix["partition"]
     pool = list(seeds(partition))
     random.Random(matrix["seed"]).shuffle(pool)
-    draw = iter(pool)
+    # "skip": continue an earlier collection's seed sequence (same shuffle
+    # seed) past the seeds it used, so no configuration repeats
+    draw = iter(pool[matrix.get("skip", 0):])
     episodes: list[Episode] = []
     index = 0
     for target in matrix["targets"]:

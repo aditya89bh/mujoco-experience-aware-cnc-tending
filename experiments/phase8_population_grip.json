@@ -1,0 +1,14 @@
+{
+  "run": "population-8b",
+  "description": "Phase 8 item 19b: supplementary grip collection. In population-8 most grip-option episodes were not executable because the part lay turned on the tray, where only the yaw-aligned grip is valid. This collection repeats the grip targets with the part lying square (vary_yaw false; every other part and fixture variation kept), continuing population-8's seed sequence past its 51 seeds, so no configuration repeats. Declared before execution.",
+  "partition": "8-population",
+  "seed": 8190,
+  "skip": 51,
+  "vary_part": true,
+  "vary_yaw": false,
+  "vary_fixture": true,
+  "targets": [
+    {"choice": "grip", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 3,
+     "options": ["offset-4mm", "offset+4mm", "offset+8mm", "shallow", "deep", "tilt-20", "tilt-40"]}
+  ]
+}
