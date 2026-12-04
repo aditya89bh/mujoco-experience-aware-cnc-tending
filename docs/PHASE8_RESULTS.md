@@ -46,3 +46,42 @@ Neither holds: the large-error difference is not significant and the
 incorrect count rose (0, 1, 3). Memory's decisions were no less stable
 than tuned's. Large errors cost every controller about 10 s per completed
 cycle (tuned 105.6 → 118.0 s) but no completions.
+
+## C. Unfamiliar workpieces (item 17)
+
+45 episodes (15 configurations: 3 of each new design × tuned, hybrid,
+memory-disabled), all recorded, none raised.
+
+**The new designs are outside what the cell can do.** 1 of 45 episodes
+completed (memory-disabled on p8-billet-tall). Every other episode
+stopped at the same kind of geometric limit for every controller, as the
+development runs predicted (item 14): the flat billet failed the grasp
+width check, the cylinders were refused at clamping (not seated within
+tolerance), the compact irregular part was refused on withdrawal (hand
+too close to the jaw) and the tall billet stopped carrying to the door
+(stalled inverse kinematics or a 5 mm slip).
+
+**Primary (hybrid against tuned):** 2 / 13 / 0, p = 0.5; 0 vs 0
+completed. **Hybrid against memory-disabled:** 2 / 12 / 1, p = 1.0; 0
+vs 1 completed. Inconclusive.
+
+**Unsafe:** one episode (tuned, p8-cylinder-short): the finger touched
+the vise jaw (0.3 mm) while clamping; the frozen contact check stopped the
+cell. No part was dropped.
+
+**Memory on new designs.** Hybrid consulted memory on 33 decisions,
+always through the same-shape back-off (item 16: no stored neighbour
+within the retrieval radius). It changed 5 decisions: 3 on the compact
+irregular part (no effect on the outcome, which was the same refusal on
+withdrawal) and 2 on the tall billet, which used what had worked on the
+familiar billet: a brisk carry "faster at no loss" and staged insertion
+"more reliable". Both tall-billet episodes then failed while carrying (an
+IK stall and a 5 mm slip); the memory-disabled controller completed one
+of those two configurations. Those 2 changes count as incorrect
+recommendations.
+
+**Against the interpretation fixed in advance:** memory does not
+generalise to these designs (hybrid beat neither tuned nor disabled). The
+two tall-billet changes, transferred from a smaller billet by shape
+class alone, are a small instance of negative transfer: too few to test,
+but in the direction the item 16 analysis warned of.
