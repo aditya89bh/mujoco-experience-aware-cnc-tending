@@ -255,13 +255,22 @@ def degradation(records: Sequence[Record]) -> dict[str, Any]:
 # --- G. experience transfer ---------------------------------------------------------
 
 def transfer(records: Sequence[Record]) -> dict[str, Any]:
+    # A configuration the simulator refused to build (cell-b's vise offset
+    # plus the drawn offset outside the validated range) was executed by no
+    # controller; it is reported and left out of every comparison, the same
+    # for all controllers. Outcome-blind: decided by the build error only.
+    refused = sorted({str(r["configuration"]) for r in records
+                      if r.get("exception")})
+    executed = [r for r in records if str(r["configuration"]) not in refused]
     return {"check": _check(records),
+            "not_executable": refused,
             "primary_source_vs_none": analysis.brief(
-                analysis.compare(records, HYBRID, DISABLED)),
+                analysis.compare(executed, HYBRID, DISABLED)),
             "secondary_source_vs_tuned": analysis.brief(
-                analysis.compare(records, HYBRID, TUNED)),
-            "changed_vs_disabled": analysis.changed_against(records, HYBRID, DISABLED),
-            "summary": _summaries(records, "part")}
+                analysis.compare(executed, HYBRID, TUNED)),
+            "changed_vs_disabled": analysis.changed_against(executed, HYBRID,
+                                                            DISABLED),
+            "summary": _summaries(executed, "part")}
 
 
 EXPERIMENTS = {"observation": observation, "parts": parts, "memory": memory,

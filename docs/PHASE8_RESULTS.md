@@ -277,3 +277,48 @@ its changed decisions were not followed by better outcomes). Whether
 conventional adaptation helps was not tested. The degradation simulated
 here was mild over 8 cycles and, apart from the insertion effect above,
 not one that the offered options visibly compensated for.
+
+## G. Experience transfer to a second workcell (item 38)
+
+Run as declared in the reduced design: 9 configurations in cell-b (3
+billet, 3 cylinder, 3 irregular), no injected failure, × tuned,
+memory-disabled and hybrid with the source store (the frozen original
+store, all from the original cell) = 27 episodes. The target-store arm
+and its collection (item 37) were deferred by the declared reduction, so
+"is experience cell-specific?" was not tested. Data:
+`docs/data/phase8_results_transfer.json`.
+
+**One configuration could not be executed.** For irregular seed 8884,
+the simulator refused to build the cell (the same for all three
+controllers): the irregular part's own vise offset (+10, -10 mm) plus
+cell-b's (+15, -10 mm) plus the drawn offset (+5.7 mm) exceed the
+validated 30 mm. The layout probes (item 36) had not checked the
+irregular part's offset against the full variation range; that is a
+design defect of cell-b, found only in the final run. The record is kept
+and reported; the configuration is left out of the comparisons (an
+outcome-blind exclusion, the same for all controllers, made in
+`report.transfer` after the run; log 38b). No replacement seed was drawn.
+Comparisons have 8 units.
+
+**Primary, source store vs no store:** 0 better, 8 same, 0 worse
+(p = 1); completed 5 vs 5, recovery attempts 9 vs 9, no unsafe
+episode. Hybrid changed 3 decisions (all nominal → staged insertion, on
+2 billets and 1 irregular), each followed by the same outcome as
+memory-disabled. No sign of positive or negative transfer; with 8
+units, inconclusive.
+
+**Secondary, source store vs tuned:** 1 better, 7 same, 0 worse
+(p = 1); completed 5 vs 4. The one difference is again insertion: on a
+cylinder, tuned control inserted in stages and the clamp interlock
+refused the part as not seated, while hybrid kept nominal insertion and
+completed.
+
+**Cell-b itself was harder for some parts:** cylinders completed 1 of 3
+(hybrid, disabled) and 0 of 3 (tuned), each failure a seating refusal
+at the clamp after 3 recovery attempts; one irregular part failed for
+every controller because the arm did not settle within 1 s at the
+output tray (a reach effect of the moved base). Billets completed 3 of 3
+for all.
+
+**Against the interpretation fixed in advance:** neither positive nor
+negative transfer was observed; the target-store comparison was not run.
