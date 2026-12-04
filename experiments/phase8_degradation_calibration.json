@@ -1,0 +1,12 @@
+{
+  "run": "degradation-calibration-1",
+  "description": "Phase 8 item 35 calibration: does the declared wear schedule (phase8.degradation, wear/1) make the late cycles measurably harder without making the cell inoperable? One sequence of 8 cycles per condition and workpiece (billet, irregular) with tuned-v3, on 8-calibration seeds. Used only to confirm or adjust the schedule before the evaluation sequences are declared; never part of any comparison.",
+  "partition": "8-calibration",
+  "seed": 8760,
+  "parts": ["billet", "irregular"],
+  "sequences_per_condition": 2,
+  "vary_part": true,
+  "vary_fixture": true,
+  "conditions": ["grip-wear", "equipment-wear"],
+  "controllers": ["tuned-v3"]
+}

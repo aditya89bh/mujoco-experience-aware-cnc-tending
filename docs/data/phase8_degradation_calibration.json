@@ -1,0 +1,455 @@
+{
+ "source": "experiments/phase8_degradation_calibration.json (8-calibration seeds, tuned-v3)",
+ "cycles": [
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 0,
+   "wear": {
+    "clamp_force": 1.0,
+    "fixture_drift_m": 0.0,
+    "gripper_force": 1.0
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004346620731641631,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 1,
+   "wear": {
+    "clamp_force": 0.928571,
+    "fixture_drift_m": 0.000857,
+    "gripper_force": 0.964286
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0005817285854451174,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 2,
+   "wear": {
+    "clamp_force": 0.857143,
+    "fixture_drift_m": 0.001714,
+    "gripper_force": 0.928571
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0012627663039501827,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 3,
+   "wear": {
+    "clamp_force": 0.785714,
+    "fixture_drift_m": 0.002571,
+    "gripper_force": 0.892857
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007498844204651344,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 4,
+   "wear": {
+    "clamp_force": 0.714286,
+    "fixture_drift_m": 0.003429,
+    "gripper_force": 0.857143
+   },
+   "success": false,
+   "dropped": false,
+   "recovery_attempts": 6,
+   "lift_slip_m": null,
+   "stage": "transport_to_machine",
+   "reason": "to_door: planning: no seat branch reaches the door: above->door: ik failed at 0.45 of segment: stalled: residual 0.07 mm"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 5,
+   "wear": {
+    "clamp_force": 0.642857,
+    "fixture_drift_m": 0.004286,
+    "gripper_force": 0.821429
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007061159966514075,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 6,
+   "wear": {
+    "clamp_force": 0.571429,
+    "fixture_drift_m": 0.005143,
+    "gripper_force": 0.785714
+   },
+   "success": false,
+   "dropped": false,
+   "recovery_attempts": 1,
+   "lift_slip_m": 0.0008559985934333942,
+   "stage": "clamp",
+   "reason": "clamp: jaw forces 109/95 N below 90 % of 114 N"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s00|billet",
+   "cycle": 7,
+   "wear": {
+    "clamp_force": 0.5,
+    "fixture_drift_m": 0.006,
+    "gripper_force": 0.75
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.00077705365210309,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 0,
+   "wear": {
+    "clamp_force": 1.0,
+    "fixture_drift_m": 0.0,
+    "gripper_force": 1.0
+   },
+   "success": false,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004386789639158166,
+   "stage": "place_output",
+   "reason": "transport: did not settle within 1.0 s (TCP error 2.0 mm)"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 1,
+   "wear": {
+    "clamp_force": 0.928571,
+    "fixture_drift_m": 0.000857,
+    "gripper_force": 0.964286
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007898680111404986,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 2,
+   "wear": {
+    "clamp_force": 0.857143,
+    "fixture_drift_m": 0.001714,
+    "gripper_force": 0.928571
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007098061695547034,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 3,
+   "wear": {
+    "clamp_force": 0.785714,
+    "fixture_drift_m": 0.002571,
+    "gripper_force": 0.892857
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004408532435610725,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 4,
+   "wear": {
+    "clamp_force": 0.714286,
+    "fixture_drift_m": 0.003429,
+    "gripper_force": 0.857143
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004909736335164936,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 5,
+   "wear": {
+    "clamp_force": 0.642857,
+    "fixture_drift_m": 0.004286,
+    "gripper_force": 0.821429
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.00046858987581996716,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 6,
+   "wear": {
+    "clamp_force": 0.571429,
+    "fixture_drift_m": 0.005143,
+    "gripper_force": 0.785714
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0006684714639597363,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|equipment-wear|s01|irregular",
+   "cycle": 7,
+   "wear": {
+    "clamp_force": 0.5,
+    "fixture_drift_m": 0.006,
+    "gripper_force": 0.75
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0006105594798498583,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 0,
+   "wear": {
+    "pad_friction": 1.0
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0008593048541397992,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 1,
+   "wear": {
+    "pad_friction": 0.921429
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0006077011848997619,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 2,
+   "wear": {
+    "pad_friction": 0.842857
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0005818265406504743,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 3,
+   "wear": {
+    "pad_friction": 0.764286
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.000425929971418987,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 4,
+   "wear": {
+    "pad_friction": 0.685714
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0005872363351983084,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 5,
+   "wear": {
+    "pad_friction": 0.607143
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0005826403822733178,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 6,
+   "wear": {
+    "pad_friction": 0.528571
+   },
+   "success": false,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0018621268092232084,
+   "stage": "place_output",
+   "reason": "place: did not settle within 1.0 s (TCP error 2.0 mm)"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s00|billet",
+   "cycle": 7,
+   "wear": {
+    "pad_friction": 0.45
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007455204081251161,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 0,
+   "wear": {
+    "pad_friction": 1.0
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004503815949057166,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 1,
+   "wear": {
+    "pad_friction": 0.921429
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.00048618045046591415,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 2,
+   "wear": {
+    "pad_friction": 0.842857
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0004980209667889246,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 3,
+   "wear": {
+    "pad_friction": 0.764286
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.00256352222981333,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 4,
+   "wear": {
+    "pad_friction": 0.685714
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0005733124571589087,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 5,
+   "wear": {
+    "pad_friction": 0.607143
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.0007724180867555279,
+   "stage": "",
+   "reason": "ok"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 6,
+   "wear": {
+    "pad_friction": 0.528571
+   },
+   "success": false,
+   "dropped": false,
+   "recovery_attempts": 1,
+   "lift_slip_m": null,
+   "stage": "acquire_workpiece",
+   "reason": "lift: part slipped 5.0 mm in the grasp"
+  },
+  {
+   "sequence": "degradation-calibration-1|grip-wear|s01|irregular",
+   "cycle": 7,
+   "wear": {
+    "pad_friction": 0.45
+   },
+   "success": true,
+   "dropped": false,
+   "recovery_attempts": 0,
+   "lift_slip_m": 0.00042055045897498687,
+   "stage": "",
+   "reason": "ok"
+  }
+ ],
+ "completed": 27,
+ "dropped": 0
+}

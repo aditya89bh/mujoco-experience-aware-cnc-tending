@@ -72,3 +72,61 @@ tests, Holm-adjusted across the levels.
   its incorrect-recommendation count does not rise with the error level.
 - If memory's decisions change more with the error level than tuned's,
   inaccurate measurements make retrieval less reliable.
+
+## F. Degradation (item 35)
+
+**Calibration (8-calibration seeds, `tuned-v3`, not part of any
+comparison).** `experiments/phase8_degradation_calibration.json`: one
+8-cycle sequence per condition for billet and irregular (32 cycles; the
+plan said 16). Data: `docs/data/phase8_degradation_calibration.json`. The
+question was only whether the declared schedule (`wear/1`) makes late
+cycles measurably harder without making the cell inoperable. It does,
+mildly and in the expected places: with the pads at 0.53 of the part's
+friction (cycle 6) the irregular part slipped 5 mm at the lift; with the
+clamp at 0.57 of its force (cycle 6) the jaw-force check refused the
+clamp; other stops (output settling, an IK stall at the door) also occur
+in new equipment. The schedule is kept unchanged. Its effect is small, so
+differences between controllers are expected to be small too.
+
+**Matrix:** `experiments/phase8_degradation.json`.
+- 2 conditions (`grip-wear`, `equipment-wear`) × 6 sequences (billet,
+  cylinder, irregular, twice) × 8 cycles, seeds from the degradation block
+  (8600-8749), 96 cycles.
+- Four controllers run every sequence: `tuned-v3`,
+  `conventional-online-p8` (item 33), `memory-hybrid-v3` (frozen memory)
+  and `memory-hybrid-updating-p8` (item 34): 384 episodes.
+- Every controller gets the same parts, seeds and wear at every cycle. A
+  learning controller is built per cycle from its own job's completed
+  earlier cycles only.
+
+**Unit:** the sequence (12). Cycles of one sequence are not independent
+for the learning controllers.
+
+**Primary:** `memory-hybrid-v3` against `tuned-v3`: per sequence, the
+difference in completed cycles; exact two-sided sign test over the 12
+sequences.
+
+**Secondary (Holm-adjusted together):**
+- `memory-hybrid-updating-p8` against `memory-hybrid-v3` (does updating
+  help?);
+- `conventional-online-p8` against `tuned-v3` (does conventional
+  adaptation help?);
+- `memory-hybrid-updating-p8` against `conventional-online-p8` (learning
+  memory against learning conventional control).
+
+**Descriptive:** completion, unsafe episodes, recovery attempts and time by
+cycle (wear step) and controller; carry choices by cycle; for the updating
+memory, the experiences added, the decisions they changed and whether a
+changed decision's outcome was better (local outcome) than the frozen
+memory's on the same cycle.
+
+**Interpretation, fixed in advance:**
+- With 12 sequences, only a large and consistent difference can be
+  significant (two-sided sign test at 0.05: 6 of 6 untied sequences, or 9
+  of 10); the result is labelled preliminary.
+- Updating memory "adapts to degradation" only if it completes more
+  late cycles (4-7) than frozen memory and the decisions that its new
+  experiences changed were followed by better local outcomes.
+- If neither learning controller beats its non-learning counterpart, the
+  degradation in this simulation is not one that choosing among the
+  offered options can compensate for.
