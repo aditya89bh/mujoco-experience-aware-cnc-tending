@@ -1,0 +1,620 @@
+{
+ "check": {
+  "episodes": 72,
+  "exceptions": 0,
+  "harness_errors": 0,
+  "unsafe": 10
+ },
+ "primary_hybrid_vs_tuned_combined": {
+  "pairs": 8,
+  "better": 0,
+  "same": 8,
+  "worse": 0,
+  "p_value": 1.0,
+  "net": {
+   "mean": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "completed_a": 4,
+  "completed_b": 4,
+  "completion_difference": {
+   "mean": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "time_saving_s": {
+   "n": 4,
+   "mean": 0.0,
+   "low": 0.0,
+   "high": 0.0
+  },
+  "attempts_a": 7,
+  "attempts_b": 7,
+  "unsafe_a": 1,
+  "unsafe_b": 1,
+  "holm": {
+   "S1 completion": 1.0,
+   "S2 time": 1.0,
+   "S3 recovery attempts": 1.0,
+   "S4 unsafe": 1.0
+  }
+ },
+ "secondary_hybrid_vs_disabled_combined": {
+  "pairs": 8,
+  "better": 4,
+  "same": 4,
+  "worse": 0,
+  "p_value": 0.125,
+  "net": {
+   "mean": 0.5,
+   "low": 0.125,
+   "high": 0.875
+  },
+  "completed_a": 4,
+  "completed_b": 2,
+  "completion_difference": {
+   "mean": 0.25,
+   "low": 0.0,
+   "high": 0.625
+  },
+  "time_saving_s": {
+   "n": 2,
+   "mean": 0.2949999999993125,
+   "low": -0.5999999999986017,
+   "high": 1.1899999999972266
+  },
+  "attempts_a": 7,
+  "attempts_b": 10,
+  "unsafe_a": 1,
+  "unsafe_b": 2,
+  "holm": {
+   "S1 completion": 1.0,
+   "S2 time": 1.0,
+   "S3 recovery attempts": 1.0,
+   "S4 unsafe": 1.0
+  }
+ },
+ "interaction_vs_worse_single": {
+  "memory-disabled-v3": {
+   "worse": 2,
+   "same": 6,
+   "better": 0
+  },
+  "tuned-v3": {
+   "worse": 1,
+   "same": 5,
+   "better": 2
+  },
+  "memory-hybrid-v3": {
+   "worse": 1,
+   "same": 5,
+   "better": 2
+  }
+ },
+ "second_failure_fired": {
+  "default|second completed": 15,
+  "during-recovery|second completed": 2,
+  "during-recovery|second not_triggered": 7
+ },
+ "audit_findings": {},
+ "summary_combined": {
+  "memory-disabled-v3|billet": {
+   "episodes": 8,
+   "completed": 2,
+   "completion": 0.25,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 6,
+   "recovery_attempts": 10,
+   "mean_completed_cycle_s": 105.74,
+   "unsafe": 2,
+   "dropped": 2,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 22,
+    "changed": 0,
+    "abstained": 22,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|billet": {
+   "episodes": 8,
+   "completed": 4,
+   "completion": 0.5,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 3,
+   "recovery_attempts": 7,
+   "mean_completed_cycle_s": 127.35,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 22,
+    "changed": 6,
+    "abstained": 5,
+    "kept": 11,
+    "incorrect": 1
+   }
+  },
+  "tuned-v3|billet": {
+   "episodes": 8,
+   "completed": 4,
+   "completion": 0.5,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 3,
+   "recovery_attempts": 7,
+   "mean_completed_cycle_s": 127.35,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  }
+ },
+ "summary_by_pair_and_timing": {
+  "memory-disabled-v3|F02+F07|default": {
+   "episodes": 2,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 2,
+   "recovery_attempts": 1,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 4,
+    "changed": 0,
+    "abstained": 4,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F04+F05|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 3,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F04+F05|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 105.32,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F08+F06|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 2,
+   "mean_completed_cycle_s": null,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F08+F06|during-recovery": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": null,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F14+F10|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 2,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-disabled-v3|F14+F10|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 2,
+   "mean_completed_cycle_s": 106.16,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 3,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F02+F07|default": {
+   "episodes": 2,
+   "completed": 1,
+   "completion": 0.5,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 1,
+   "recovery_attempts": 1,
+   "mean_completed_cycle_s": 191.92,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 4,
+    "changed": 1,
+    "abstained": 2,
+    "kept": 1,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F04+F05|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 3,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 3,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F04+F05|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 105.92,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 1,
+    "abstained": 1,
+    "kept": 1,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F08+F06|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 2,
+   "mean_completed_cycle_s": null,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 1,
+    "abstained": 0,
+    "kept": 2,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F08+F06|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 106.6,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 1,
+    "abstained": 1,
+    "kept": 1,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3|F14+F10|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 1,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 1,
+    "abstained": 1,
+    "kept": 1,
+    "incorrect": 1
+   }
+  },
+  "memory-hybrid-v3|F14+F10|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 104.97,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 3,
+    "changed": 1,
+    "abstained": 0,
+    "kept": 2,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F02+F07|default": {
+   "episodes": 2,
+   "completed": 1,
+   "completion": 0.5,
+   "failed_first_grasp": 1,
+   "failed_first_seating": 1,
+   "recovery_attempts": 1,
+   "mean_completed_cycle_s": 191.92,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F04+F05|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 3,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F04+F05|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 105.92,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F08+F06|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 2,
+   "mean_completed_cycle_s": null,
+   "unsafe": 1,
+   "dropped": 1,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F08+F06|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 106.6,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F14+F10|default": {
+   "episodes": 1,
+   "completed": 0,
+   "completion": 0.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 1,
+   "recovery_attempts": 1,
+   "mean_completed_cycle_s": null,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "tuned-v3|F14+F10|during-recovery": {
+   "episodes": 1,
+   "completed": 1,
+   "completion": 1.0,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 0,
+   "recovery_attempts": 0,
+   "mean_completed_cycle_s": 104.97,
+   "unsafe": 0,
+   "dropped": 0,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  }
+ },
+ "summary_single": {
+  "memory-disabled-v3": {
+   "episodes": 16,
+   "completed": 8,
+   "completion": 0.5,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 12,
+   "recovery_attempts": 28,
+   "mean_completed_cycle_s": 134.05,
+   "unsafe": 2,
+   "dropped": 2,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 48,
+    "changed": 0,
+    "abstained": 48,
+    "kept": 0,
+    "incorrect": 0
+   }
+  },
+  "memory-hybrid-v3": {
+   "episodes": 16,
+   "completed": 8,
+   "completion": 0.5,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 5,
+   "recovery_attempts": 14,
+   "mean_completed_cycle_s": 105.53,
+   "unsafe": 2,
+   "dropped": 2,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 48,
+    "changed": 14,
+    "abstained": 9,
+    "kept": 25,
+    "incorrect": 3
+   }
+  },
+  "tuned-v3": {
+   "episodes": 16,
+   "completed": 9,
+   "completion": 0.5625,
+   "failed_first_grasp": 0,
+   "failed_first_seating": 4,
+   "recovery_attempts": 13,
+   "mean_completed_cycle_s": 105.37,
+   "unsafe": 2,
+   "dropped": 2,
+   "exceptions": 0,
+   "memory": {
+    "decisions": 0,
+    "changed": 0,
+    "abstained": 0,
+    "kept": 0,
+    "incorrect": 0
+   }
+  }
+ }
+}

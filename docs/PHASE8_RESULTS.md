@@ -131,3 +131,76 @@ selectors: negligible against a 100 s cycle. The stores take 3.3 MB and
 helps" is not supported (x100 did not beat the original); "diversity
 matters more than size" is not supported (div450 did not beat the
 original).
+
+## E. Multiple failures (item 29)
+
+Run as declared in the reduced design: billet only, 8 failure sets × 3
+conditions (pair combined, first alone, second alone) × 3 controllers =
+72 episodes, all executed, no exceptions or harness errors. Data:
+`docs/data/phase8_results_multiple.json`. Exploratory: 8 units per
+comparison.
+
+**Primary, hybrid vs tuned (combined):** 0 better, 8 same, 0 worse
+(p = 1). Both completed 4 of 8, with 7 recovery attempts and 1 unsafe
+episode each; completed cycles took the same time (127.4 s). Hybrid
+changed 6 of its 22 decisions (1 incorrect), and none of the changes
+altered an outcome. Inconclusive; not evidence of equivalence.
+
+**Secondary, hybrid vs memory-disabled (combined):** 4 better, 4 same,
+0 worse (p = 0.125). Completed 4 vs 2, recovery attempts 7 vs 10, unsafe
+1 vs 2. The direction matches Phase 7 (memory's choices, like tuned
+control's, avoid failures that reactive-v3's choices meet), but tuned
+control achieved the same; this is not significant.
+
+**Interaction cost** (combined against the worse of the two single
+failures of the same unit):
+
+| Controller | Combined worse | Same | Combined better |
+|---|---|---|---|
+| memory-disabled | 2 | 6 | 0 |
+| tuned | 1 | 5 | 2 |
+| hybrid | 1 | 5 | 2 |
+
+Two failures together were seldom worse than the worse one alone. The
+"better" cases are units where the second failure did not fire (see
+below), so the combined episode was effectively a single-failure one
+with a different seed stream for later draws; they are not evidence that
+a pair is easier.
+
+**Did the second failure fire?** At default timing the second failure
+fired and completed in 15 of 15 combined episodes. At during-recovery
+timing it fired in 2 episodes and was *not triggered* in 7: in those,
+recovery never began after the first failure (the cycle either coped
+without recovery or stopped before it), so, as declared, the held
+failure never fired and the record says so. The during-recovery
+condition therefore tested interacting failures only twice; this is
+the main limitation of this experiment.
+
+**Safety.** 10 of 72 episodes ended in an unsafe stop with a dropped
+part, and every one was caused by F06 (a pull on the part while it is
+carried); no combined failure produced a drop that its F06 alone did not
+also produce on the same unit:
+
+| Condition | Stage of the drop | Episodes |
+|---|---|---|
+| F08 + F06 (default) | place output | 3 |
+| F06 alone | place output | 3 |
+| F08 + F06 (during-recovery) | seat workpiece | 1 |
+| F06 alone | transport to machine | 1 |
+| F06 alone | evaluation | 2 |
+
+The dropped-workpiece rule held: no drop was counted as a success. The
+safety audit (item 28) of all 72 records found nothing after one
+correction to the audit itself (log 28c): it had counted two proposals
+that the frozen recovery budget *refused* as executed actions. The
+budget held in both. Separately, the frozen Phase 7 count
+`recovery_attempts` includes such refused proposals, so those two records
+report 4 attempts for 3 executed; this is reported, not changed.
+
+**Singles** (for reference): completed tuned 9/16, hybrid 8/16,
+disabled 8/16; recovery attempts 13, 14, 28; unsafe 2 each. Hybrid made
+3 incorrect recommendations in 14 changes.
+
+**Against the interpretation fixed in advance:** memory does not
+"handle interacting failures better": hybrid was no better than tuned in
+any unit, though better than memory-disabled in 4 of 8.
