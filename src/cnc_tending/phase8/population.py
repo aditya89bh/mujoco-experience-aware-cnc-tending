@@ -27,7 +27,9 @@ partition table and raises on any other partition, so a Phase 8
 experience cannot pass through it. ``entry_of`` builds the same entry
 (same payload, metrics, summary and tags) with the Phase 8 label
 (``PARTITION_LABEL``) and a ``partition_8`` tag in place of
-``partition_6c``. The payload is what the frozen ``store.from_payload``
+``partition_6c`` (a Phase 6C experience keeps its own tags). A measurement
+stored as NaN reads back as None and is left out of the metrics, as the
+frozen code leaves out NaN. The payload is what the frozen ``store.from_payload``
 and ``StrategyExperience.from_entry`` read back, unchanged.
 """
 
@@ -70,7 +72,9 @@ def payload_of(e: StrategyExperience) -> dict[str, Any]:
 
 def entry_of(e: StrategyExperience) -> MemoryEntry:
     """``StrategyExperience.to_entry`` for a Phase 8 partition."""
-    metrics = {k: v for k, v in e.execution.items() if math.isfinite(v)}
+    # a stored NaN measurement reads back as None: left out, as NaN is
+    metrics = {k: v for k, v in e.execution.items()
+               if v is not None and math.isfinite(v)}
     metrics["cycle_time_s"] = e.cycle_time_s
     versions = ",".join(f"{k}={v}" for k, v in sorted(e.versions.items()))
     return MemoryEntry(
@@ -78,7 +82,8 @@ def entry_of(e: StrategyExperience) -> MemoryEntry:
         f"{e.choice}={e.option.name} on {e.context.get('shape')}: "
         f"{'ok' if e.local_success else e.local_reason}",
         tags=(f"partition:{PARTITION_LABEL[e.partition]}",
-              f"partition_8:{e.partition}", f"choice:{e.choice}",
+              f"{'partition_6c' if e.partition.startswith('6c') else 'partition_8'}:"
+              f"{e.partition}", f"choice:{e.choice}",
               f"option:{e.option.name}", f"shape:{e.context.get('shape')}",
               f"versions:{versions}", *e.tags),
         payload=payload_of(e), metrics=metrics)

@@ -33,8 +33,7 @@ def test_phase8_experiences_serialise_like_the_frozen_entries() -> None:
     mine = population.entry_of(original)
     assert mine.payload == frozen.payload and mine.metrics == frozen.metrics
     assert mine.summary == frozen.summary
-    assert [t for t in mine.tags if not t.startswith("partition")] == \
-        [t for t in frozen.tags if not t.startswith("partition")]
+    assert mine.tags == frozen.tags            # a Phase 6C entry is unchanged
     for partition, seed in (("8-population", 7300), ("8-evaluation", 8650)):
         e = replace(original, partition=partition, seed=seed)
         entry = population.entry_of(e)
