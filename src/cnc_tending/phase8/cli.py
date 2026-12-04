@@ -35,6 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     analyse.add_argument("experiment")
     analyse.add_argument("results", type=Path)
     analyse.add_argument("out", type=Path)
+    execution = sub.add_parser("execution")
+    execution.add_argument("out", type=Path)
     plan = sub.add_parser("plan")
     plan.add_argument("matrix", type=Path)
     args = parser.parse_args(argv)
@@ -45,6 +47,14 @@ def main(argv: list[str] | None = None) -> int:
         result = runner.run(todo, args.out, args.workers,
                             population.run_collection_episode)
         print(json.dumps(result, default=str)[:2000])
+        return 0
+    if args.command == "execution":
+        from cnc_tending.phase8 import execution as completeness
+
+        found = completeness.summary()
+        args.out.write_text(json.dumps(found, indent=1) + "\n")
+        print(json.dumps({k: found[k] for k in ("episodes", "declared",
+                                                 "all_complete")}))
         return 0
     if args.command == "analyse":
         from cnc_tending.evaluation.runner import read_records
