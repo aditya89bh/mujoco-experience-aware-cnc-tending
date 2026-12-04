@@ -34,6 +34,7 @@ against real sensors.
 
 from __future__ import annotations
 
+import math
 import zlib
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
@@ -60,6 +61,9 @@ class ObservationModel:
     fixture_position_m: float = 0.0   # vise centre x and fixed-jaw face y
     tcp_position_m: float = 0.0       # end effector: the in-hand offsets
     extent_m: float = 0.0             # measured bounding extents of the part
+    # Orientation (item 08), radians per axis.
+    orientation_rad: float = 0.0          # the part's pose (yaw and tilt)
+    in_hand_orientation_rad: float = 0.0  # the held part relative to the hand
 
     def to_dict(self) -> dict[str, Any]:
         return {**asdict(self), "version": OBSERVATION_VERSION}
@@ -210,3 +214,54 @@ def _position(context: dict[str, Any], view: dict[str, Any], draw: Draw,
 
 
 MIN_EXTENT_M = 0.001
+
+
+# --- orientation errors (item 08) -----------------------------------------------
+
+def rotation(rotvec: np.ndarray) -> np.ndarray:
+    """The rotation matrix of a rotation vector (Rodrigues' formula)."""
+    angle = float(np.linalg.norm(rotvec))
+    if angle == 0.0:
+        return np.eye(3)
+    k = np.asarray(rotvec, dtype=float) / angle
+    cross = np.array([[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]])
+    out: np.ndarray = np.eye(3) + math.sin(angle) * cross \
+        + (1 - math.cos(angle)) * cross @ cross
+    return out
+
+
+def yaw_of(r: np.ndarray) -> float:
+    return math.atan2(float(r[1, 0]), float(r[0, 0]))
+
+
+def tilt_of(r: np.ndarray) -> float:
+    return math.acos(max(-1.0, min(1.0, float(r[2, 2]))))
+
+
+@channel("orientation", 6)
+def _orientation(context: dict[str, Any], view: dict[str, Any], draw: Draw,
+                 m: ObservationModel) -> None:
+    """The measured orientation is the true one turned by a small random
+    rotation (each rotation-vector component ~ N(0, sigma)), so it is
+    always a valid rotation. Yaw, tilt from level and the turn from the
+    designed orientation are recomputed from it; the turn is reduced by
+    the part's symmetry, as in ``StrategyCell.part_view``."""
+    from cnc_tending.recovery.grasp import _wrap, yaw_period
+
+    z = draw["orientation"]
+    true = np.asarray(view["rotation"], dtype=float)
+    seen = rotation(m.orientation_rad * z[:3]) @ true
+    view["rotation"] = seen
+    turn = yaw_of(seen) - yaw_of(true)
+    context["part_yaw_rad"] = yaw_of(seen)
+    context["part_tilt_rad"] = tilt_of(seen)
+    period = yaw_period(str(view["shape"]))
+    if period is not None:
+        offset = math.radians(view["yaw_offset_deg"]) + turn
+        view["yaw_offset_deg"] = math.degrees(_wrap(offset, period))
+    if context.get("held"):
+        tilt = float(context["in_hand_tilt_rad"])
+        hand = np.array([[1.0, 0.0, 0.0], [0.0, math.cos(tilt), -math.sin(tilt)],
+                         [0.0, math.sin(tilt), math.cos(tilt)]])
+        seen_hand = rotation(m.in_hand_orientation_rad * z[3:]) @ hand
+        context["in_hand_tilt_rad"] = math.acos(min(1.0, abs(float(seen_hand[2, 2]))))

@@ -56,3 +56,24 @@ def test_position_errors_follow_the_draw() -> None:
     assert seen["extent_z_m"] - true["extent_z_m"] == pytest.approx(0.001 * z[9])
     assert cell.part_view().xy_m[1] == pytest.approx(seen["part_y_m"])
     assert seen["shape"] == true["shape"] and not model.exact
+
+
+def test_orientation_errors_give_valid_rotations_and_angles() -> None:
+    import math
+
+    from cnc_tending.phase8.observation import ObservationModel, rotation, tilt_of
+
+    r = rotation(np.array([0.02, -0.01, 0.03]))
+    assert np.allclose(r @ r.T, np.eye(3)) and np.linalg.det(r) == pytest.approx(1.0)
+    assert tilt_of(rotation(np.array([0.05, 0.0, 0.0]))) == pytest.approx(0.05)
+    model = ObservationModel("o", orientation_rad=math.radians(2.0))
+    cell = _cell(Observer(model, 7001))
+    cell.observation_key = "grip"
+    seen, true = cell.context(), cell.true_context()
+    view, true_view = cell.part_view(), cell.true_part_view()
+    assert np.allclose(view.rotation @ view.rotation.T, np.eye(3))
+    turn = seen["part_yaw_rad"] - true["part_yaw_rad"]
+    assert view.yaw_offset_deg - true_view.yaw_offset_deg == pytest.approx(
+        math.degrees(turn), abs=1e-9)
+    assert seen["part_tilt_rad"] >= 0.0
+    assert seen["part_tilt_rad"] != true["part_tilt_rad"]
