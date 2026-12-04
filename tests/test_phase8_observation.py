@@ -96,3 +96,20 @@ def test_force_errors_apply_only_to_held_readings() -> None:
     _force(unmeasured, {}, draw, model)
     assert unmeasured["finger_force_n"] == 0.0
     assert unmeasured["lift_slip_m"] != unmeasured["lift_slip_m"]
+
+
+def test_delayed_observation_uses_measurements_that_old() -> None:
+    from cnc_tending.phase8.observation import SAMPLE_STEPS, ObservationModel
+
+    model = ObservationModel("d", delay_s=0.1)
+    cell = _cell(Observer(model, 7001))
+    cell.observation_key = "grip"
+    assert cell.context() == cell.true_context()       # nothing that old yet
+    assert cell.observer.delayed_from_s is None
+    for _ in range(200):
+        cell.robot.arm.step()
+    cell.context()
+    now, when = float(cell.data.time), cell.observer.delayed_from_s
+    assert when is not None
+    window = SAMPLE_STEPS * float(cell.model.opt.timestep)
+    assert now - 0.1 - window - 1e-9 <= when <= now - 0.1 + 1e-9

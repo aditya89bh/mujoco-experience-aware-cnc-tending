@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import math
 import zlib
+from collections import deque
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, replace
 from typing import Any
@@ -49,6 +50,13 @@ from cnc_tending.strategy.options import PartView
 
 OBSERVATION_VERSION = "observation/1"
 SALT = 8_0006
+SAMPLE_STEPS = 10      # delayed measurements are sampled every 10 steps (20 ms)
+# Measurements streamed from sensors, which a delay makes stale. Summaries
+# computed once (lift slip, grasp closures), the part's model and the
+# fixture's surveyed position are not streamed.
+STREAMED = ("part_x_m", "part_y_m", "part_yaw_rad", "part_tilt_rad",
+            "extent_x_m", "extent_y_m", "extent_z_m", "in_hand_x_m",
+            "in_hand_y_m", "in_hand_z_m", "in_hand_tilt_rad", "finger_force_n")
 
 
 @dataclass(frozen=True)
@@ -68,6 +76,8 @@ class ObservationModel:
     force_fraction: float = 0.0       # random error, fraction of the reading
     force_bias: float = 0.0           # systematic error, fraction of the reading
     slip_m: float = 0.0               # slip estimate measured during the lift
+    # Delay (item 10), seconds.
+    delay_s: float = 0.0
 
     def to_dict(self) -> dict[str, Any]:
         return {**asdict(self), "version": OBSERVATION_VERSION}
@@ -110,6 +120,9 @@ class Observer:
         self.model = model
         self.seed = seed
         self._draws: dict[str, Draw] = {}
+        self._buffer: deque[tuple[float, dict[str, Any], PartView]] = deque()
+        self._steps = 0
+        self.delayed_from_s: float | None = None
 
     def draw(self, key: str) -> Draw:
         if key not in self._draws:
@@ -117,11 +130,41 @@ class Observer:
         return self._draws[key]
 
     def attach(self, cell: ObservedCell) -> None:
-        """Called once the cell exists (delayed observation hooks in)."""
+        """Called once the cell exists. With a delay, a step hook samples
+        the streamed measurements every ``SAMPLE_STEPS`` simulation steps
+        (it only reads the simulator)."""
+        if self.model.delay_s <= 0:
+            return
+        dt = float(cell.model.opt.timestep) * SAMPLE_STEPS
+        self._buffer = deque(maxlen=int(self.model.delay_s / dt) + 3)
+
+        def sample(data: mujoco.MjData) -> None:
+            self._steps += 1
+            if self._steps % SAMPLE_STEPS == 0:
+                self._buffer.append((float(data.time), cell.true_context(),
+                                     cell.true_part_view()))
+        cell.robot.arm.step_hooks.append(sample)
 
     def measurements(self, cell: ObservedCell) -> tuple[dict[str, Any], dict[str, Any]]:
-        """The true context and part view the errors are added to."""
-        return cell.true_context(), _view_dict(cell.true_part_view())
+        """The context and part view the errors are added to: the true
+        current values or, with a delay, the streamed measurements as they
+        were ``delay_s`` earlier (item 10)."""
+        context, view = cell.true_context(), _view_dict(cell.true_part_view())
+        self.delayed_from_s = None
+        if self.model.delay_s <= 0:
+            return context, view
+        target = float(cell.data.time) - self.model.delay_s
+        older = [s for s in self._buffer if s[0] <= target + 1e-9]
+        if not older:
+            return context, view           # nothing that old yet: the episode start
+        when, past, past_view = older[-1]
+        self.delayed_from_s = when
+        for key in STREAMED:
+            if key in past and key in context:
+                context[key] = past[key]
+        view.update({k: v for k, v in _view_dict(past_view).items()
+                     if k in ("xy_m", "rotation", "extents_m", "yaw_offset_deg")})
+        return context, view
 
     def observe(self, cell: ObservedCell, key: str
                 ) -> tuple[dict[str, Any], PartView]:
