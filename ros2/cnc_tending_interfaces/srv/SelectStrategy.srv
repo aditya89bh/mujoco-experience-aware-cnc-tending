@@ -2,8 +2,13 @@
 string choice          # grip, carry or insertion
 string context_json    # the observed context, as recorded in a decision
 string fallback        # the option conventional rules would choose
+string offered_json    # options offered: JSON list of {"name", "parameters"}
+                       # (as in a record's "chosen"); empty means every
+                       # catalogue option, which exists for carry and insertion
+                       # only (grip options depend on the part's observed pose)
 ---
+bool ok                # false if the request could not be answered
 string option          # the option memory recommends
 bool changed           # true if it differs from the fallback
 string reason
-string evidence_json   # per-option support, configurations, bounds
+string evidence_json   # per option: support, configurations, bounds, times

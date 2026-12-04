@@ -64,3 +64,24 @@ def test_goals_resolve_records_and_ad_hoc_requests() -> None:
         episode_for(part="sphere")
     with pytest.raises(ValueError):
         episode_for(controller="no-such-controller")
+
+
+def test_advisor_is_repeatable_and_refuses_bad_requests() -> None:
+    from pathlib import Path
+
+    import pytest
+
+    from cnc_tending.bridge.advice import Advisor
+    from cnc_tending.phase8 import controllers as registry
+
+    advisor = Advisor(Path(registry.get("memory-hybrid-v3").store))
+    context = {"shape": "billet", "extent_x_m": 0.08, "extent_y_m": 0.06,
+               "extent_z_m": 0.04, "held": True}
+    first = advisor.advise("carry", context, "validated")
+    again = advisor.advise("carry", context, "validated")   # evidence holds NaN
+    assert (first.option, first.reason) == (again.option, again.reason)
+    assert first.changed == (first.option != "validated") and first.evidence
+    with pytest.raises(ValueError):
+        advisor.advise("grip", context, "centred")
+    with pytest.raises(ValueError):
+        advisor.advise("carry", context, "no-such-option")
