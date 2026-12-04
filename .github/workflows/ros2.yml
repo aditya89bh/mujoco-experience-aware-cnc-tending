@@ -1,0 +1,24 @@
+name: ROS 2 bridge
+on:
+  push:
+  pull_request:
+jobs:
+  jazzy:
+    runs-on: ubuntu-latest
+    container: ros:jazzy-ros-base
+    steps:
+      - name: Tools
+        run: |
+          apt-get update -q
+          apt-get install -y -q git python3-venv python3-pip \
+            python3-colcon-common-extensions ros-jazzy-tf2-ros-py
+      - uses: actions/checkout@v5
+      - name: Build the bridge
+        shell: bash
+        run: bash ros2/setup_env.sh "$PWD/.venv-ros" "$PWD/build/ros2_ws"
+      - name: Bridge tests
+        shell: bash
+        run: |
+          source ros2/activate.sh "$PWD/.venv-ros" "$PWD/build/ros2_ws"
+          export CNC_TENDING_REPO="$PWD"
+          python -m pytest -q -p no:cacheprovider ros2/cnc_tending_ros/test tests/test_bridge.py
