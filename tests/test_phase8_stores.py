@@ -80,3 +80,17 @@ def test_restricted_memory_uses_memory_only_at_its_choices() -> None:
     assert selector.choices == ("carry",)
     assert {registry.get(f"memory-hybrid-p8-{n}").store
             for n in stores.STORE_VARIANTS} == set(stores.STORE_VARIANTS)
+
+
+def test_target_store_holds_second_cell_experience_only(tmp_path: Path) -> None:
+    records = _collected(6)
+    with pytest.raises(ValueError):
+        stores.build_target(records, tmp_path / "t.sqlite")
+    moved = []
+    for i, e in enumerate(frozen_store()[:6]):
+        seed = 7500 + i // 3
+        moved.append({"experiences": [payload_of(replace(
+            e, experience_id=f"t:{e.experience_id}", seed=seed,
+            configuration=f"t{seed}", partition="8-transfer-population"))]})
+    info = stores.build_target(moved, tmp_path / "t.sqlite")
+    assert info["by_partition"] == {"8-transfer-population": 6}

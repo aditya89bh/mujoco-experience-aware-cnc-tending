@@ -46,5 +46,11 @@
   "sha256": "0563f9b90e3e068583ee7b55baf6f5acc80e1bc7db77b8389cd53a065f445666",
   "episodes": 468,
   "protocol": "docs/PHASE8_PROTOCOLS.md#d-memory-size-and-diversity-item-24"
+ },
+ "experiments/phase8_transfer.json": {
+  "item": "38",
+  "sha256": "4bdfe50796f000a617130aa5fa17abeee7fd90fbae41d06f7cc1cb4ca41b29bb",
+  "episodes": 120,
+  "protocol": "docs/PHASE8_PROTOCOLS.md#g-experience-transfer-item-38"
  }
 }

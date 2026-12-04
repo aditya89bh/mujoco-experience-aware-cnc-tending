@@ -256,3 +256,40 @@ memory's on the same cycle.
 - If neither learning controller beats its non-learning counterpart, the
   degradation in this simulation is not one that choosing among the
   offered options can compensate for.
+
+## G. Experience transfer (item 38)
+
+**Second cell:** `cell-b` (`phase8.workcell`, item 36): the robot is
+mounted 30 mm along +x, 20 mm along -y and 20 mm higher, and the vise sits
+(+15, -10) mm off; everything else is the same cell.
+
+**Stores:**
+- *source*: the frozen original store (`memory-hybrid-v3`), all
+  experience from the original cell;
+- *target*: only experience collected in cell-b by
+  `experiments/phase8_transfer_population.json` (item 37, 120 episodes,
+  8-transfer-population seeds), read by `memory-hybrid-p8-target`.
+
+**Matrix:** `experiments/phase8_transfer.json`.
+- 30 configurations from the transfer block (8750-8899): 10 each of
+  billet, cylinder and irregular, no injected failure, all in cell-b.
+- Run by `tuned-v3`, `memory-disabled-v3` (no store), `memory-hybrid-v3`
+  (source) and `memory-hybrid-p8-target` (target): 120 episodes.
+
+**Primary:** source against no store (does experience from another cell
+help, or harm, here?), ordered paired outcome and exact sign test over 30
+units.
+
+**Secondary (Holm-adjusted together):** target against no store; target
+against source; source against `tuned-v3`.
+
+**Descriptive:** the retrieval distance of cell-b contexts to the source
+store (position features move with the layout, which can make the
+source's experience look unfamiliar to similar-context retrieval);
+decisions changed and their reasons; completion, safety and time by part.
+
+**Interpretation, fixed in advance:**
+- Experience transfers positively if source beats no store, and harms if
+  no store beats source (negative transfer).
+- Experience is cell-specific if target beats source.
+- 30 units are preliminary; a null result is inconclusive.

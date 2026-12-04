@@ -57,6 +57,7 @@ from cnc_tending.strategy.parameters import ActionOption
 ORIGINAL = Path("docs/data/phase6c_store_population_1.sqlite")
 EXPANDED = Path("docs/data/phase8_store_expanded.sqlite")
 VARIANTS = Path("docs/data/phase8_store_variants.json")
+TARGET = Path("docs/data/phase8_store_target.sqlite")      # item 38
 STORE_VERSION_8 = "strategy-store/1+phase8"
 
 
@@ -103,6 +104,16 @@ def build_expanded(records: Sequence[dict[str, Any]],
                    destination: Path = EXPANDED) -> dict[str, Any]:
     original = store.load(ORIGINAL)
     return write([*original, *population_experiences(records)], destination)
+
+
+def build_target(records: Sequence[dict[str, Any]],
+                 destination: Path = TARGET) -> dict[str, Any]:
+    """Item 38: the target-cell store, holding only experience collected
+    in the second workcell (8-transfer-population)."""
+    found = population_experiences(records)
+    if any(e.partition != "8-transfer-population" for e in found):
+        raise ValueError("the target store holds second-cell experience only")
+    return write(found, destination)
 
 
 # --- variants -------------------------------------------------------------------------
@@ -188,6 +199,8 @@ _CACHE: dict[str, list[StrategyExperience]] = {}
 
 
 def variant(name: str, path: Path = VARIANTS) -> list[StrategyExperience]:
+    if name == "target" and name not in _CACHE:
+        _CACHE[name] = load(TARGET)
     if name not in _CACHE:
         data = json.loads(path.read_text())
         ids = set(data["variants"][name]["ids"])
@@ -238,3 +251,6 @@ for _choice in ("grip", "carry", "insertion"):
     registry.register(registry.Phase8Controller(
         f"{PREFIX}x100-{_choice}", "memory-hybrid-v3", "x100", (_choice,),
         note=f"frozen hybrid selector on x100, memory only at {_choice}"))
+registry.register(registry.Phase8Controller(
+    PREFIX + "target", "memory-hybrid-v3", "target",
+    note="frozen hybrid selector reading only second-cell experience (item 38)"))

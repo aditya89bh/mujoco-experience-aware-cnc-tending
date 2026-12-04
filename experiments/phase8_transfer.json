@@ -1,0 +1,13 @@
+{
+  "run": "transfer-1",
+  "description": "Phase 8 item 38: experience transfer to the second workcell (cell-b). 30 configurations from the transfer evaluation block (10 each of billet, cylinder, irregular; part and fixture varied, no injected failure) run in cell-b by tuned-v3, memory-disabled-v3 (no store), memory-hybrid-v3 (source store: experience from the original cell) and memory-hybrid-p8-target (target store: experience collected in cell-b only): 120 episodes. Declared before execution (docs/PHASE8_PROTOCOLS.md).",
+  "partition": "8-evaluation",
+  "block": "transfer",
+  "seed": 8771,
+  "parts": ["billet", "cylinder", "irregular"],
+  "units_per_part": 10,
+  "vary_part": true,
+  "vary_fixture": true,
+  "conditions": [{"layout": "cell-b"}],
+  "controllers": ["tuned-v3", "memory-disabled-v3", "memory-hybrid-v3", "memory-hybrid-p8-target"]
+}
