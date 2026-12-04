@@ -1,0 +1,236 @@
+{
+ "purpose": "item 36: choosing the second workcell's robot mounting on 8-development seeds with tuned-v3; fixture offset (+15, -10) mm in every candidate",
+ "chosen": "C",
+ "probes": [
+  {
+   "part": "billet",
+   "seed": 7180,
+   "layout": "standard",
+   "success": false,
+   "dropped": false,
+   "failed_stage": "place_output",
+   "reason": "transport: did not settle within 1.0 s (TCP error 2.1 mm)",
+   "recovery_attempts": 0,
+   "cycle_time_s": 97.62599999995388,
+   "exception": "",
+   "base": [
+    -0.25,
+    -0.42,
+    0.41
+   ]
+  },
+  {
+   "part": "billet",
+   "seed": 7180,
+   "layout": "first cell-b",
+   "success": false,
+   "dropped": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: collision -0.8 mm at sample 68/94 (link2[32]/link6[66])",
+   "recovery_attempts": 2,
+   "cycle_time_s": 6.413999999999516,
+   "exception": "",
+   "base": [
+    -0.32,
+    -0.37,
+    0.43
+   ]
+  },
+  {
+   "part": "cylinder",
+   "seed": 7181,
+   "layout": "standard",
+   "success": false,
+   "dropped": false,
+   "failed_stage": "clamp",
+   "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+   "recovery_attempts": 3,
+   "cycle_time_s": 46.24400000001055,
+   "exception": "",
+   "base": [
+    -0.25,
+    -0.42,
+    0.41
+   ]
+  },
+  {
+   "part": "cylinder",
+   "seed": 7181,
+   "layout": "first cell-b",
+   "success": false,
+   "dropped": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: ik failed at 0.18 of segment: stalled: residual 0.81 mm, 0.0015 rad after 43 iterations",
+   "recovery_attempts": 2,
+   "cycle_time_s": 5.485999999999618,
+   "exception": "",
+   "base": [
+    -0.32,
+    -0.37,
+    0.43
+   ]
+  },
+  {
+   "part": "irregular",
+   "seed": 7182,
+   "layout": "standard",
+   "success": true,
+   "dropped": false,
+   "failed_stage": "",
+   "reason": "ok",
+   "recovery_attempts": 0,
+   "cycle_time_s": 101.55999999994471,
+   "exception": "",
+   "base": [
+    -0.25,
+    -0.42,
+    0.41
+   ]
+  },
+  {
+   "part": "irregular",
+   "seed": 7182,
+   "layout": "first cell-b",
+   "success": false,
+   "dropped": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: clearance 1.5 mm at sample 40/83 (link2[33]/link6[67])",
+   "recovery_attempts": 2,
+   "cycle_time_s": 34.63399999999636,
+   "exception": "",
+   "base": [
+    -0.32,
+    -0.37,
+    0.43
+   ]
+  },
+  {
+   "layout": "A",
+   "base": [
+    -0.3,
+    -0.42,
+    0.41
+   ],
+   "part": "billet",
+   "seed": 7183,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: ik failed at 0.47 of segment: stalled: residual 0.51 mm, 0.0009 rad after 44 iterations",
+   "recovery_attempts": 2,
+   "cycle_time_s": 5.277999999999641,
+   "exception": ""
+  },
+  {
+   "layout": "A",
+   "base": [
+    -0.3,
+    -0.42,
+    0.41
+   ],
+   "part": "irregular",
+   "seed": 7182,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: ik failed at 0.53 of segment: stalled: residual 0.79 mm, 0.0014 rad after 43 iterations",
+   "recovery_attempts": 2,
+   "cycle_time_s": 5.259999999999643,
+   "exception": ""
+  },
+  {
+   "layout": "B",
+   "base": [
+    -0.25,
+    -0.45,
+    0.41
+   ],
+   "part": "billet",
+   "seed": 7183,
+   "success": false,
+   "failed_stage": "place_output",
+   "reason": "transport: did not settle within 1.0 s (TCP error 2.2 mm)",
+   "recovery_attempts": 0,
+   "cycle_time_s": 95.86999999995797,
+   "exception": ""
+  },
+  {
+   "layout": "B",
+   "base": [
+    -0.25,
+    -0.45,
+    0.41
+   ],
+   "part": "irregular",
+   "seed": 7182,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "recovery_attempts": 0,
+   "cycle_time_s": 102.39999999994275,
+   "exception": ""
+  },
+  {
+   "layout": "C",
+   "base": [
+    -0.22,
+    -0.44,
+    0.43
+   ],
+   "part": "billet",
+   "seed": 7183,
+   "success": false,
+   "failed_stage": "place_output",
+   "reason": "transport: did not settle within 1.0 s (TCP error 2.2 mm)",
+   "recovery_attempts": 0,
+   "cycle_time_s": 95.8999999999579,
+   "exception": ""
+  },
+  {
+   "layout": "C",
+   "base": [
+    -0.22,
+    -0.44,
+    0.43
+   ],
+   "part": "irregular",
+   "seed": 7182,
+   "success": true,
+   "failed_stage": "",
+   "reason": "ok",
+   "recovery_attempts": 0,
+   "cycle_time_s": 106.00799999993434,
+   "exception": ""
+  },
+  {
+   "layout": "D",
+   "base": [
+    -0.28,
+    -0.4,
+    0.42
+   ],
+   "part": "billet",
+   "seed": 7183,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: ik failed at 0.73 of segment: stalled: residual 0.63 mm, 0.0011 rad after 43 iterations",
+   "recovery_attempts": 2,
+   "cycle_time_s": 5.357999999999632,
+   "exception": ""
+  },
+  {
+   "layout": "D",
+   "base": [
+    -0.28,
+    -0.4,
+    0.42
+   ],
+   "part": "irregular",
+   "seed": 7182,
+   "success": false,
+   "failed_stage": "acquire_workpiece",
+   "reason": "align: planning: align: ik failed at 0.88 of segment: stalled: residual 1.15 mm, 0.0055 rad after 42 iterations",
+   "recovery_attempts": 2,
+   "cycle_time_s": 36.37599999999849,
+   "exception": ""
+  }
+ ]
+}
