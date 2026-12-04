@@ -1,0 +1,58 @@
+{
+ "item": "44",
+ "compared": [
+  "success",
+  "failed_stage",
+  "reason",
+  "dropped",
+  "cycle_time_s",
+  "recovery_attempts",
+  "exception",
+  "terminal category",
+  "every decision's choice",
+  "every recovery action"
+ ],
+ "runs": [
+  {
+   "matrix": "experiments/phase8_observation.json",
+   "sample": 4,
+   "seed": 20261204,
+   "identical": 4,
+   "differing": {}
+  },
+  {
+   "matrix": "experiments/phase8_multiple.json",
+   "sample": 4,
+   "seed": 20261204,
+   "identical": 4,
+   "differing": {}
+  },
+  {
+   "matrix": "experiments/phase8_memory.json",
+   "sample": 4,
+   "seed": 20261204,
+   "identical": 4,
+   "differing": {}
+  },
+  {
+   "matrix": "experiments/phase8_transfer.json",
+   "sample": 4,
+   "seed": 20261204,
+   "identical": 4,
+   "differing": {}
+  },
+  {
+   "matrix": "experiments/phase8_degradation.json",
+   "jobs": [
+    "degradation-1|equipment-wear|s01|cylinder x tuned-v3",
+    "degradation-1|equipment-wear|s01|cylinder x memory-hybrid-v3"
+   ],
+   "sample": 16,
+   "identical": 16,
+   "differing": {},
+   "how": "sequences.run into an empty directory, compared with reproduce.differences"
+  }
+ ],
+ "episodes": 32,
+ "identical": 32
+}

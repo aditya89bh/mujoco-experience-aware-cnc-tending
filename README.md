@@ -16,7 +16,11 @@ constant across fixed, reactive, structured-memory, and hybrid-memory
 controllers. Phase 7 answered it for this simulated cell: recovery is a
 large benefit, and memory improves on its own fallback, but against tuned
 conventional control memory gave **no clearly measurable advantage**
-([Phase 7 results](docs/PHASE7_RESULTS.md)).
+([Phase 7 results](docs/PHASE7_RESULTS.md)). Phase 8 changed the
+conditions one at a time (measurement error, new parts, store size,
+two failures, wear, a second cell) and found the same: no measurable
+advantage and no extra unsafe outcome, in a small exploratory design
+([Phase 8 findings](docs/PHASE8_FINDINGS.md)).
 
 The long-term workflow is to identify and grasp stock, transport and seat it in
 the fixture, clamp and verify it, simulate a machining cycle, unload the part,
@@ -118,9 +122,13 @@ package. An adapter and its integration tests are planned for Phase 6.
 7. Five-controller paired evaluation (complete; see the
    [Phase 7 results](docs/PHASE7_RESULTS.md), [tables](docs/PHASE7_TABLES.md)
    and [log](docs/PHASE7_LOG.md)).
-8. Generalization studies and memory ablations (next; see the
-   [Phase 8 readiness assessment](docs/PHASE8_READINESS.md)).
-9. Research release.
+8. Generalization studies and memory ablations (complete, reduced to a
+   minimal exploratory design; see the
+   [Phase 8 findings](docs/PHASE8_FINDINGS.md),
+   [results](docs/PHASE8_RESULTS.md), [protocols](docs/PHASE8_PROTOCOLS.md)
+   and [log](docs/PHASE8_LOG.md)).
+9. Research release and video presentation (next; see the
+   [Phase 9 readiness](docs/PHASE9_READINESS.md)).
 
 See the [phase plan](docs/PLAN.md) for dependencies and acceptance gates.
 
@@ -332,6 +340,29 @@ observation; see the [limitations](docs/PHASE7_RESULTS.md#5-limitations).
 Every Phase 7 run and analysis can be reproduced with `cnc-phase7` (see
 [reproduction](docs/PHASE7_REPRODUCE.md)); the raw records are committed
 with checksums.
+
+Phase 8 tested the frozen controllers under changed conditions, one at a
+time, in a minimal design declared before any final run (408 evaluation
+episodes, 8-15 units per comparison, so every result is exploratory):
+imperfect measurements, five unfamiliar part designs, a 2.5-times larger
+and a more diverse store, two failures in one cycle, gripper and
+equipment wear over 8 cycles (with memory updated from the job's own
+cycles), and a second workcell.
+
+- **No comparison was significant.** Hybrid memory against tuned control
+  differed on 10 of 71 units (8 better, 2 worse).
+- **Safety:** 4 unsafe episodes for each of memory and tuned control; the
+  dropped-workpiece rule and the recovery budget held throughout.
+- **The fixed insertion rule reversed:** under fixture drift and in the
+  second cell, always-staged insertion failed to seat the part in 4
+  units where memory, keeping its default for lack of evidence,
+  completed. Memory's misplaced evidence preceded 3 failures.
+- **Not supported** by the pre-declared criteria: compensation for
+  measurement error, generalisation to new designs, better handling of
+  interacting failures, adaptation to wear, transfer to the second cell.
+
+See the [findings](docs/PHASE8_FINDINGS.md) and
+[reproduction](docs/PHASE8_REPRODUCE.md) (`cnc-phase8`).
 
 ## License
 

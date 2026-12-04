@@ -27,15 +27,14 @@ cnc-phase8 collect experiments/phase8_population.json results/phase8/population.
 cnc-phase8 collect experiments/phase8_population_grip.json results/phase8/population_grip.jsonl
 ```
 
-```bash
-cnc-phase8 collect experiments/phase8_transfer_population.json results/phase8/transfer_population.jsonl
-```
+The cell-b collection (`experiments/phase8_transfer_population.json`)
+and its target store were deferred by the declared reduction and have
+not been run.
 
-The expanded store, its variants and the target store are built from
-these records by `phase8.stores` (`build_expanded`, `manifest`,
-`build_target`). A store is written once and never overwritten; the
-committed digests in the freeze manifest identify the stores the final
-runs read.
+The expanded store and its variants are built from these records by
+`phase8.stores` (`build_expanded`, `manifest`). A store is written once
+and never overwritten; the committed digests in the freeze manifest
+identify the stores the final runs read.
 
 ## 2. Final experiments, in priority order
 
@@ -71,6 +70,31 @@ cnc-phase8 analyse observation results/phase8/observation.jsonl docs/data/phase8
 
 The same command with `parts`, `memory`, `multiple`, `degradation` (the
 results directory) and `transfer` produces the other result files.
+
+## 4. Completeness and reproduction checks
+
+```bash
+cnc-phase8 execution docs/data/phase8_execution.json
+```
+
+checks that every declared episode has exactly one record (item 40).
+
+```bash
+cnc-phase8 reproduce experiments/phase8_multiple.json results/phase8/multiple.jsonl /tmp/repro_multiple.jsonl --sample 4
+```
+
+re-runs a fixed, seeded sample of a matrix's recorded episodes with the
+frozen code and compares outcome, terminal verdict, failed stage, drop,
+cycle time, recovery actions and every decision (item 44). A
+degradation job is reproduced by running `cnc-phase8 sequences` into an
+empty directory.
+
+**Result of the check (item 44):** 32 of 32 re-executed episodes were
+identical to their records in every compared field: 4 sampled from each
+of observation, multiple failures, memory and transfer, and both
+complete degradation jobs behind the insertion finding (equipment wear,
+cylinder; tuned and hybrid, 8 cycles each, the updating history
+included). Details: `docs/data/phase8_reproduction.json`.
 
 ## Preliminary and development runs
 

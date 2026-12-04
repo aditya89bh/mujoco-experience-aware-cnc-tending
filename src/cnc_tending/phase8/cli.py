@@ -35,6 +35,11 @@ def main(argv: list[str] | None = None) -> int:
     analyse.add_argument("experiment")
     analyse.add_argument("results", type=Path)
     analyse.add_argument("out", type=Path)
+    again = sub.add_parser("reproduce")
+    again.add_argument("matrix", type=Path)
+    again.add_argument("results", type=Path)
+    again.add_argument("scratch", type=Path)
+    again.add_argument("--sample", type=int, default=4)
     execution = sub.add_parser("execution")
     execution.add_argument("out", type=Path)
     plan = sub.add_parser("plan")
@@ -47,6 +52,12 @@ def main(argv: list[str] | None = None) -> int:
         result = runner.run(todo, args.out, args.workers,
                             population.run_collection_episode)
         print(json.dumps(result, default=str)[:2000])
+        return 0
+    if args.command == "reproduce":
+        from cnc_tending.phase8 import reproduce
+
+        print(json.dumps(reproduce.check(args.matrix, args.results, args.sample,
+                                         args.scratch), default=str))
         return 0
     if args.command == "execution":
         from cnc_tending.phase8 import execution as completeness

@@ -25,15 +25,18 @@ when implemented. Dependencies are gates, not estimates of performance.
 5. Add failure scenarios only once the relevant stage can be executed and
    observed, then add recovery and memory comparison.
 
-Status: phases 1-7 are complete. Phase 3 delivered an 18-stage nominal cycle
+Status: phases 1-8 are complete. Phase 3 delivered an 18-stage nominal cycle
 (the 13 stages planned above were split further; see [CNC tending](CNC_TENDING.md)).
 Phase 5 froze the reactive controller as baseline `reactive-v1`
 ([recovery](RECOVERY.md)). Phase 6 added experience memory and the
 structured- and hybrid-memory controllers ([memory](MEMORY.md)). Phase 7
 evaluated five frozen controllers on 300 configurations
 ([results](PHASE7_RESULTS.md)): memory gave no clearly measurable
-advantage over tuned conventional control. Phase 8 is next
-([readiness](PHASE8_READINESS.md)). See
+advantage over tuned conventional control. Phase 8 tested the frozen
+controllers under changed conditions in a reduced, exploratory design
+([findings](PHASE8_FINDINGS.md)): no measurable advantage and no extra
+unsafe outcome. Phase 9 (release and video presentation) is next
+([readiness](PHASE9_READINESS.md)). See
 [physics validation](PHYSICS.md) for the physics evidence and limits.
 
 ## Risks and decisions to resolve
