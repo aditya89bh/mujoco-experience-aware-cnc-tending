@@ -1,0 +1,144 @@
+{
+ "source": "results/phase8/parts_dev.jsonl (experiments/phase8_parts_dev.json), tuned-v3, 8-development seeds",
+ "designs": {
+  "p8-billet-flat": {
+   "episodes": 2,
+   "completed": 0,
+   "dropped": 0,
+   "stops": [
+    {
+     "seed": 7158,
+     "stage": "acquire_workpiece",
+     "reason": "close_and_verify: finger width 75.4 mm, expected 81.2",
+     "terminal": "safe_stop",
+     "recovery_attempts": 2,
+     "choices": {
+      "grip": "centred"
+     }
+    },
+    {
+     "seed": 7150,
+     "stage": "acquire_workpiece",
+     "reason": "close_and_verify: finger width 76.6 mm, expected 84.0",
+     "terminal": "safe_stop",
+     "recovery_attempts": 2,
+     "choices": {
+      "grip": "centred"
+     }
+    }
+   ]
+  },
+  "p8-billet-tall": {
+   "episodes": 2,
+   "completed": 1,
+   "dropped": 0,
+   "stops": [
+    {
+     "seed": 7135,
+     "stage": "transport_to_machine",
+     "reason": "to_door: planning: no seat branch reaches the door: above->door: ik failed at 0.52 of segment: stalled: residual 0.04 mm, 0.0017 rad after 101 iterations",
+     "terminal": "safe_stop",
+     "recovery_attempts": 6,
+     "choices": {
+      "grip": "yaw-aligned",
+      "carry": "validated",
+      "insertion": "nominal"
+     }
+    }
+   ]
+  },
+  "p8-cylinder-short": {
+   "episodes": 2,
+   "completed": 0,
+   "dropped": 0,
+   "stops": [
+    {
+     "seed": 7163,
+     "stage": "clamp",
+     "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+     "terminal": "safe_stop",
+     "recovery_attempts": 3,
+     "choices": {
+      "grip": "centred",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    },
+    {
+     "seed": 7067,
+     "stage": "clamp",
+     "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+     "terminal": "safe_stop",
+     "recovery_attempts": 3,
+     "choices": {
+      "grip": "centred",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    }
+   ]
+  },
+  "p8-cylinder-slim": {
+   "episodes": 2,
+   "completed": 0,
+   "dropped": 0,
+   "stops": [
+    {
+     "seed": 7082,
+     "stage": "clamp",
+     "reason": "clamp: interlock: confirm_loaded rejected: part is not seated within position and orientation tolerance on the fixture base",
+     "terminal": "safe_stop",
+     "recovery_attempts": 3,
+     "choices": {
+      "grip": "centred",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    },
+    {
+     "seed": 7020,
+     "stage": "clamp",
+     "reason": "clamp: machine fault: vise did not reach clamped within 6.0 s (now moving)",
+     "terminal": "safe_stop",
+     "recovery_attempts": 1,
+     "choices": {
+      "grip": "centred",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    }
+   ]
+  },
+  "p8-irregular-compact": {
+   "episodes": 2,
+   "completed": 0,
+   "dropped": 0,
+   "stops": [
+    {
+     "seed": 7167,
+     "stage": "withdraw",
+     "reason": "retreat: planning: retreat: clearance 1.1 mm at sample 0/17 (jaw/hand[82])",
+     "terminal": "safe_stop",
+     "recovery_attempts": 0,
+     "choices": {
+      "grip": "yaw-aligned",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    },
+    {
+     "seed": 7170,
+     "stage": "withdraw",
+     "reason": "retreat: planning: retreat: clearance 1.3 mm at sample 0/17 (jaw/hand[82])",
+     "terminal": "safe_stop",
+     "recovery_attempts": 0,
+     "choices": {
+      "grip": "yaw-aligned",
+      "carry": "brisk",
+      "insertion": "staged"
+     }
+    }
+   ]
+  }
+ }
+}

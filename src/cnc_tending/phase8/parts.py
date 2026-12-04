@@ -111,3 +111,26 @@ def observed_keys(part: str, seed: int = 7100) -> set[str]:
                       PhysicalVariation.none())
     cell, _ = build_cell(c, "memory-hybrid-v3")
     return set(cell.context())  # type: ignore[attr-defined]
+
+
+# --- item 14: feasibility of the new designs (development episodes) ---------------
+
+def feasibility(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Per design: what the development episodes (``tuned-v3``) did, and
+    where each stopped. Descriptive only: no design is dropped because of
+    these results (``docs/PHASE8_PARTS.md``)."""
+    out: dict[str, Any] = {}
+    for part in DESIGNS:
+        found = [r for r in records if r["part"] == part]
+        out[part] = {
+            "episodes": len(found),
+            "completed": sum(bool(r["success"]) for r in found),
+            "dropped": sum(bool(r["dropped"]) for r in found),
+            "stops": [{"seed": r["seed"], "stage": r.get("failed_stage", ""),
+                       "reason": str(r.get("reason", ""))[:160],
+                       "terminal": (r.get("terminal") or {}).get("category"),
+                       "recovery_attempts": r["recovery_attempts"],
+                       "choices": {d["choice"]: d["chosen"]["name"]
+                                   for d in r.get("decisions", [])}}
+                      for r in found if not r["success"]]}
+    return out

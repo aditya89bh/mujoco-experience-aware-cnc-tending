@@ -1,0 +1,12 @@
+{
+  "run": "parts-dev",
+  "description": "Phase 8 item 14: feasibility of the nominal cycle on each new design (tuned-v3, part and fixture varied) on development seeds. Not an evaluation.",
+  "partition": "8-development",
+  "seed": 8140,
+  "offset": 20,
+  "parts": ["p8-billet-flat", "p8-billet-tall", "p8-cylinder-short", "p8-cylinder-slim", "p8-irregular-compact"],
+  "units_per_part": 2,
+  "vary_part": true,
+  "vary_fixture": true,
+  "controllers": ["tuned-v3"]
+}
