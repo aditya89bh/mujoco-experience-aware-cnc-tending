@@ -72,7 +72,9 @@ def pair(left: Path, right: Path, labels: tuple[str, str], speed: float,
          ) -> None:
     """Two films of the same configuration side by side, each labelled."""
     w, h = panel
-    lab = [_text(t, 26, "18", BOLD, x="(w-text_w)/2") for t in labels]
+    # A dark box behind each label keeps it readable when the arm passes under.
+    lab = [_text(t, 26, "18", BOLD, x="(w-text_w)/2")
+           + ":box=1:boxcolor=0x1b1d22@0.75:boxborderw=8" for t in labels]
     graph = (
         f"[0:v]setpts=PTS/{speed},fps={FPS},scale={w}:{h},{lab[0]}[a];"
         f"[1:v]setpts=PTS/{speed},fps={FPS},scale={w}:{h},{lab[1]}[b];"

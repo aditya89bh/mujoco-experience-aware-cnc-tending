@@ -74,7 +74,10 @@ that memory is unsafe: the stop was a safe one.
 
 ## Rendering
 
-MuJoCo offscreen rendering (EGL), 1280x720 per film, with the
+MuJoCo offscreen rendering (EGL), 1280x720 per film, from a camera
+facing the machine door from above the robot's side, so the part stays
+in view on the tray, in the gripper and in the vise
+(`visualization.showcase_camera`), with the
 visual-only showcase dress of the machine (enclosure, glazed door,
 control cabinet, bench; `environment/showcase.py`). Its geoms have no
 mass and take part in no contact or collision check, and
