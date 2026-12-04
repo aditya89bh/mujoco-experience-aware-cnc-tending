@@ -161,11 +161,17 @@ failures of the same unit):
 | tuned | 1 | 5 | 2 |
 | hybrid | 1 | 5 | 2 |
 
-Two failures together were seldom worse than the worse one alone. The
-"better" cases are units where the second failure did not fire (see
-below), so the combined episode was effectively a single-failure one
-with a different seed stream for later draws; they are not evidence that
-a pair is easier.
+Two failures together were seldom worse than the worse one alone. Every
+"worse" case is orientation + friction (F02 + F07, both at the episode
+start): each failure alone was completed, the pair was not (one unit for
+tuned and hybrid, both units for memory-disabled). This is the one
+interaction cost observed. Of the "better" cases, one per controller
+(tuned, hybrid) is obstacle + slip held for recovery, where recovery
+never began, so F06 never fired, while F06 alone dropped the part; the
+other is orientation + friction where F07 alone stopped but the pair
+completed. In a combined episode F07 draws from the second stream
+(item 25), so its random values differ from F07 alone; the "better"
+cases are therefore not evidence that a pair is easier.
 
 **Did the second failure fire?** At default timing the second failure
 fired and completed in 15 of 15 combined episodes. At during-recovery
