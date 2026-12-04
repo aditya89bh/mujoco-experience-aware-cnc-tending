@@ -1,0 +1,19 @@
+{
+  "run": "population-8",
+  "description": "Phase 8 items 19-20: targeted experience collection on 8-population seeds for the cells item 18 found without evidence (docs/data/phase8_coverage.json). Grip, carry and insertion options with no evidence, one named option per episode with every other choice nominal; and episodes with one injected failure run by tuned-v3 and reactive-v3 (memory-disabled-v3). Part and fixture varied. Declared before execution.",
+  "partition": "8-population",
+  "seed": 8190,
+  "vary_part": true,
+  "vary_fixture": true,
+  "targets": [
+    {"choice": "grip", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 3,
+     "options": ["offset-4mm", "offset+4mm", "offset+8mm", "shallow", "deep", "tilt-20", "tilt-40"]},
+    {"choice": "carry", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["careful", "brisk-gentle", "fast-gentle"]},
+    {"choice": "insertion", "parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 4,
+     "options": ["slow-descent", "angled-10", "low-align", "high-entry", "near-door"]},
+    {"parts": ["billet", "cylinder", "irregular"], "seeds_per_part": 1,
+     "scenarios": ["F02", "F05", "F06", "F07", "F12", "F14"], "severity": "medium",
+     "controllers": ["tuned-v3", "memory-disabled-v3"]}
+  ]
+}

@@ -160,6 +160,11 @@ def make_selector(name: str) -> Selector | None:
 
 
 INJECTORS: dict[str, Callable[[Configuration], FailureInjector]] = {}
+# The scenario options and substitutions of the Phase 7 failure matrix
+# (experiments/phase7_group_b.json), used unchanged.
+FAILURE_OPTIONS: dict[str, dict[str, str]] = {"F14": {"target": "raw_workpiece"}}
+SUBSTITUTIONS: dict[str, dict[str, str]] = {"cylinder": {"F02": "irregular",
+                                                         "F10": "irregular"}}
 
 
 def injector(c: Configuration) -> FailureInjector:
@@ -169,7 +174,9 @@ def injector(c: Configuration) -> FailureInjector:
         return FailureInjector.disabled()
     if len(c.failures) == 1 and c.failures[0][2] == "default":
         failure_id, severity, _ = c.failures[0]
-        config = FailureScenarioConfig(FailureId(failure_id), Severity(severity))
+        config = FailureScenarioConfig(FailureId(failure_id), Severity(severity),
+                                       options=dict(FAILURE_OPTIONS.get(failure_id,
+                                                                        {})))
         return FailureInjector([plan(config, c.part)])
     if "multiple" not in INJECTORS:
         raise ValueError(f"{c.id}: no injector for {c.failures}")
