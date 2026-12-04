@@ -77,7 +77,18 @@ def register(c: Phase8Controller) -> Phase8Controller:
     return c
 
 
+# Modules that register variants, imported on first use of their prefix.
+VARIANT_MODULES = {"memory-hybrid-p8-": "cnc_tending.phase8.stores",
+                   "conventional-online-p8": "cnc_tending.phase8.adaptive"}
+
+
 def get(name: str) -> Phase8Controller:
+    if name not in CONTROLLERS:
+        import importlib
+
+        for prefix, module in VARIANT_MODULES.items():
+            if name.startswith(prefix):
+                importlib.import_module(module)
     try:
         return CONTROLLERS[name]
     except KeyError:
