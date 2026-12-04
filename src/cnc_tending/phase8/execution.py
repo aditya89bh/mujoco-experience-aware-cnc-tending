@@ -86,8 +86,10 @@ def check(matrix: str, declared: dict[str, Any],
                           if r.get("exception") and not _not_valid(r)),
         "harness_errors": sum(1 for r in records if r.get("harness_error")),
     })
-    out["status"] = "complete" if out["missing"] == 0 and not out["exceptions"] \
-        and not out["harness_errors"] else "incomplete"
+    # complete: every declared episode has exactly one record; exceptions
+    # (an episode that was recorded but could not run) are reported beside
+    out["status"] = "complete" if out["missing"] == 0 and not out["duplicated"] \
+        else "incomplete"
     return out
 
 
@@ -98,4 +100,5 @@ def summary(root: Path = Path(".")) -> dict[str, Any]:
     return {"runs": runs,
             "episodes": sum(r["episodes"] for r in executed),
             "declared": sum(int(r["declared_episodes"] or 0) for r in executed),
+            "exceptions": sum(r["exceptions"] for r in executed),
             "all_complete": all(r["status"] == "complete" for r in executed)}

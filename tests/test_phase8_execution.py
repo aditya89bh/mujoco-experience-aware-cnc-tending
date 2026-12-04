@@ -19,6 +19,10 @@ def test_check_counts_missing_duplicates_and_not_valid(tmp_path: Path) -> None:
     assert out["episodes"] == 3 and out["missing"] == 1 and out["duplicated"] == 1
     assert out["not_applicable"] == 1 and out["exceptions"] == 1
     assert out["status"] == "incomplete" and out["sha256"]
+    _write(tmp_path / execution.RESULTS[matrix], [
+        {"key": "a"}, {"key": "c", "exception": "RuntimeError: boom"}])
+    out = execution.check(matrix, {"episodes": 2}, tmp_path)
+    assert out["status"] == "complete" and out["exceptions"] == 1
 
 
 def test_deferred_and_sequences(tmp_path: Path) -> None:

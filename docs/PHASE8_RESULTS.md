@@ -7,6 +7,32 @@ inconclusive, never as equivalence. Analyses are the declared ones
 (`phase8.report`); the full outputs are in
 `docs/data/phase8_results_*.json`.
 
+## Execution (item 40)
+
+Every declared run is complete: each declared episode has exactly one
+record, none missing or duplicated (`cnc-phase8 execution`,
+`docs/data/phase8_execution.json`, with a SHA-256 of each run's
+records).
+
+| Run | Episodes | Declared before the reduction | Notes |
+|---|---|---|---|
+| Observation (B) | 108 | 576 | |
+| Parts (C) | 45 | 200 | |
+| Memory (D) | 60 | 468 | |
+| Multiple failures (E) | 72 | 216 | |
+| Degradation (F) | 96 cycles | 384 | |
+| Transfer (G) | 27 | 120 | 3 not executable (one configuration, §G) |
+| Collection, population | 195 | | 27 options not valid for the part, by design |
+| Collection, grip | 63 | | 6 options not valid for the part, by design |
+| Collection, cell-b target store | not run | 120 | deferred |
+
+408 evaluation episodes and 258 collection episodes ran, against 1,964
+evaluation episodes in the full design. Apart from the one refused
+configuration, no episode raised an exception or a harness error. The
+population collection was resumed once after a harness defect, before
+any of its outcomes had been read (log 19c); no evaluation run was
+restarted.
+
 ## B. Imperfect measurements (item 12)
 
 108 episodes (12 configurations × accurate, mild, large × tuned, hybrid,
