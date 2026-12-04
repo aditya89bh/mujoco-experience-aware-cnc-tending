@@ -1,0 +1,178 @@
+"""Items 06-10: controlled measurement errors in what controllers observe.
+
+**Interface (item 06).** ``ObservedCell`` is the Phase 7 ``StrategyCell``
+whose two controller-visible measurements, ``context()`` (what every
+selector reads at a choice point) and ``part_view()`` (what option
+generation reads), pass through an ``Observer``. The observer adds
+errors drawn from an ``ObservationModel``; nothing else changes:
+
+- the simulator state and physics are never written: the observer only
+  reads, and the errors are added to copies of the measurements;
+- the evaluator's ground truth (stage verification, seating, drops,
+  failure records) reads the simulator directly, as in Phase 7;
+- every decision record keeps both what the controller observed
+  (``context``) and the true values (``true_context``).
+
+Errors are drawn per *observation key*, the choice point being decided
+("grip", "carry", "insertion"), from a generator seeded by the episode
+seed and the key only: ``default_rng([SALT, seed, crc32(key)])``. All
+channels draw their standard-normal values in a fixed order whatever the
+model, and a model only scales them. Therefore every controller of a
+configuration, and every error level of a configuration, receives the
+same draw: comparisons are paired by configuration and by noise draw.
+
+**What stays exact.** The motion layer (servoing to the grasp pose it was
+commanded, seating geometry) and the shared recovery controller keep the
+simulator measurements, as do the safety checks (drops, contacts,
+interlocks). Measurement errors therefore act on decisions: which
+option is offered and chosen, and the parameters of a chosen grip, which
+are computed from the observed pose. This is a limitation, recorded in
+the results: a real cell's motion layer would see the same errors.
+These are simulated errors at chosen levels, not errors calibrated
+against real sensors.
+"""
+
+from __future__ import annotations
+
+import zlib
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, replace
+from typing import Any
+
+import mujoco
+import numpy as np
+
+from cnc_tending.machine.controller import MachineSettings
+from cnc_tending.strategy.cell import Selector, StrategyCell
+from cnc_tending.strategy.options import PartView
+
+OBSERVATION_VERSION = "observation/1"
+SALT = 8_0006
+
+
+@dataclass(frozen=True)
+class ObservationModel:
+    """Standard deviations of the simulated measurement errors."""
+
+    name: str = "accurate"
+
+    def to_dict(self) -> dict[str, Any]:
+        return {**asdict(self), "version": OBSERVATION_VERSION}
+
+    @property
+    def exact(self) -> bool:
+        return all(v == 0 for k, v in asdict(self).items() if k != "name")
+
+
+ACCURATE = ObservationModel()
+
+# A channel perturbs copies of the context and part view in place, given
+# the standard-normal draw for its key and the model in force.
+Channel = Callable[[dict[str, Any], dict[str, Any], "Draw", ObservationModel], None]
+CHANNELS: list[tuple[str, int, Channel]] = []     # (name, draws, function)
+
+
+def channel(name: str, draws: int) -> Callable[[Channel], Channel]:
+    def register(fn: Channel) -> Channel:
+        CHANNELS.append((name, draws, fn))
+        return fn
+    return register
+
+
+class Draw:
+    """The standard-normal values of one observation key, by channel."""
+
+    def __init__(self, seed: int, key: str) -> None:
+        rng = np.random.default_rng([SALT, seed, zlib.crc32(key.encode())])
+        self.values = {name: rng.standard_normal(n) for name, n, _ in CHANNELS}
+
+    def __getitem__(self, name: str) -> np.ndarray:
+        return self.values[name]
+
+
+class Observer:
+    """Adds the model's errors to the measurements of one episode."""
+
+    def __init__(self, model: ObservationModel = ACCURATE, seed: int = 0) -> None:
+        self.model = model
+        self.seed = seed
+        self._draws: dict[str, Draw] = {}
+
+    def draw(self, key: str) -> Draw:
+        if key not in self._draws:
+            self._draws[key] = Draw(self.seed, key)
+        return self._draws[key]
+
+    def attach(self, cell: ObservedCell) -> None:
+        """Called once the cell exists (delayed observation hooks in)."""
+
+    def measurements(self, cell: ObservedCell) -> tuple[dict[str, Any], dict[str, Any]]:
+        """The true context and part view the errors are added to."""
+        return cell.true_context(), _view_dict(cell.true_part_view())
+
+    def observe(self, cell: ObservedCell, key: str
+                ) -> tuple[dict[str, Any], PartView]:
+        context, view = self.measurements(cell)
+        if not self.model.exact:
+            draw = self.draw(key)
+            for _, _, fn in CHANNELS:
+                fn(context, view, draw, self.model)
+        return context, _view(view)
+
+
+def _view_dict(view: PartView) -> dict[str, Any]:
+    return {"shape": view.shape, "dims_m": view.dims_m, "xy_m": view.xy_m,
+            "rotation": np.array(view.rotation, dtype=float),
+            "extents_m": view.extents_m, "yaw_offset_deg": view.yaw_offset_deg}
+
+
+def _view(d: dict[str, Any]) -> PartView:
+    return PartView(d["shape"], d["dims_m"], d["xy_m"], d["rotation"],
+                    d["extents_m"], yaw_offset_deg=d["yaw_offset_deg"])
+
+
+class ObservedCell(StrategyCell):
+    """``StrategyCell`` whose controllers observe through an ``Observer``."""
+
+    def __init__(self, model: mujoco.MjModel, data: mujoco.MjData,
+                 settings: MachineSettings | None = None,
+                 selector: Selector | None = None,
+                 observer: Observer | None = None) -> None:
+        super().__init__(model, data, settings=settings, selector=selector)
+        self.observer = observer or Observer()
+        self.observation_key = "start"
+        self.observer.attach(self)
+
+    # --- the simulator's own values (never shown to a controller) -------------
+    def true_context(self) -> dict[str, Any]:
+        return StrategyCell.context(self)
+
+    def true_part_view(self) -> PartView:
+        return StrategyCell.part_view(self)
+
+    # --- what controllers observe ----------------------------------------------
+    def context(self) -> dict[str, Any]:
+        return self.observer.observe(self, self.observation_key)[0]
+
+    def part_view(self) -> PartView:
+        return self.observer.observe(self, self.observation_key)[1]
+
+    def choose(self, choice: str) -> Any:
+        if choice in self.chosen:
+            return self.chosen[choice]
+        self.observation_key = choice
+        picked = super().choose(choice)
+        self.decisions[-1]["true_context"] = self.true_context()
+        self.decisions[-1]["observation"] = self.observer.model.to_dict()
+        return picked
+
+
+def observed_cell(model: mujoco.MjModel, data: mujoco.MjData, machining_s: float,
+                  selector: Selector | None, observer: Observer) -> ObservedCell:
+    return ObservedCell(model, data,
+                        settings=MachineSettings(machining_duration_s=machining_s),
+                        selector=selector, observer=observer)
+
+
+def with_model(model: ObservationModel, **changes: Any) -> ObservationModel:
+    return replace(model, **changes)
