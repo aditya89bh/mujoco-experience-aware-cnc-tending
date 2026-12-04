@@ -79,7 +79,8 @@ def register(c: Phase8Controller) -> Phase8Controller:
 
 # Modules that register variants, imported on first use of their prefix.
 VARIANT_MODULES = {"memory-hybrid-p8-": "cnc_tending.phase8.stores",
-                   "conventional-online-p8": "cnc_tending.phase8.adaptive"}
+                   "conventional-online-p8": "cnc_tending.phase8.adaptive",
+                   "memory-hybrid-updating-p8": "cnc_tending.phase8.adaptive"}
 
 
 def get(name: str) -> Phase8Controller:

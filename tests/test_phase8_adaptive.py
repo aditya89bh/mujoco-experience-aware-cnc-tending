@@ -37,5 +37,29 @@ def test_online_selector_only_lowers_carry() -> None:
 
 def test_registered_with_history() -> None:
     online = registry.get(adaptive.ONLINE)
-    assert online.base == "tuned-v3"
-    assert adaptive.ONLINE in sequences.HISTORY_SELECTORS
+    updating = registry.get(adaptive.UPDATING)
+    assert online.base == "tuned-v3" and updating.base == "memory-hybrid-v3"
+    assert updating.store == registry.get("memory-hybrid-v3").store
+    for name in (adaptive.ONLINE, adaptive.UPDATING):
+        assert name in sequences.HISTORY_SELECTORS
+    frozen = len(adaptive.frozen_store())
+    selector = adaptive.updating_selector([])
+    assert len(selector.experiences) + selector.outdated == frozen
+
+
+def test_updating_memory_grows_only_from_earlier_cycles() -> None:
+    from cnc_tending.memory.v3 import store
+
+    frozen = adaptive.frozen_store()
+    payload = frozen[0].to_entry().payload
+    earlier = {**_cycle(0, 0.0005), "experiences": [payload]}
+    failed = {**_cycle(1, 0.0005), "exception": "LookupError: x",
+              "experiences": [payload]}
+    found = adaptive.earlier_experiences([earlier, failed])
+    expected = store.from_payload(payload).experience_id
+    assert [e.experience_id for e in found] == [expected]
+    grown = adaptive.updating_selector([earlier])
+    base = adaptive.updating_selector([])
+    assert len(grown.experiences) + grown.outdated == len(base.experiences) \
+        + base.outdated + 1
+    assert len(frozen) == len(adaptive.frozen_store())       # frozen list unchanged
