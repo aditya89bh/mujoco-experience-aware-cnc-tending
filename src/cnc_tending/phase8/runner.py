@@ -201,6 +201,17 @@ def designed_rotation_of(part: str) -> Any:
 # --- one episode ---------------------------------------------------------------
 
 def run_episode(episode: Episode, selector: Selector | None = None) -> dict[str, Any]:
+    return execute(episode, selector)[0]
+
+
+# Hooks that add to a finished record (for example the experiences of a
+# population episode); called with the record, the cycle episode, the cell
+# and the terminal verdict.
+Finisher = Callable[[dict[str, Any], Any, CncCell, Any], None]
+
+
+def execute(episode: Episode, selector: Selector | None = None,
+            finish: Finisher | None = None) -> tuple[dict[str, Any], CncCell]:
     c = episode.configuration
     spec = registry.get(episode.controller)
     record: dict[str, Any] = {
@@ -225,7 +236,7 @@ def run_episode(episode: Episode, selector: Selector | None = None) -> dict[str,
                        "success": False, "dropped": False, "recovery_attempts": 0,
                        "cycle_time_s": None,
                        "wall_time_s": time.perf_counter() - start})
-        return record
+        return record, cell
     finally:
         if isinstance(cell, StrategyCell):
             cell.stop_monitor()
@@ -256,7 +267,9 @@ def run_episode(episode: Episode, selector: Selector | None = None) -> dict[str,
         "activation": exposure({"injection": injection}),
         "failure": evaluate(found, log, terminal).to_dict() if c.failures else None,
         "wall_time_s": time.perf_counter() - start})
-    return record
+    if finish is not None:
+        finish(record, found, cell, terminal)
+    return record, cell
 
 
 def unsafe(record: Mapping[str, Any]) -> bool:

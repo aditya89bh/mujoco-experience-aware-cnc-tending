@@ -1,0 +1,640 @@
+{
+ "failure_episodes_in_store": 0,
+ "min_configurations": 3,
+ "phase7_memory_reasons": {
+  "carry": {
+   "evidence does not favour another option": 278,
+   "faster at no loss": 3,
+   "more reliable": 3
+  },
+  "grip": {
+   "evidence does not favour another option": 35,
+   "no alternative with enough independent evidence": 262
+  },
+  "insertion": {
+   "evidence does not favour another option": 177,
+   "more reliable": 107
+  }
+ },
+ "phase7_offered": {
+  "carry|billet|brisk": 96,
+  "carry|billet|brisk-gentle": 96,
+  "carry|billet|careful": 96,
+  "carry|billet|fast": 96,
+  "carry|billet|fast-gentle": 96,
+  "carry|billet|validated": 96,
+  "carry|cylinder|brisk": 88,
+  "carry|cylinder|brisk-gentle": 88,
+  "carry|cylinder|careful": 88,
+  "carry|cylinder|fast": 88,
+  "carry|cylinder|fast-gentle": 88,
+  "carry|cylinder|validated": 88,
+  "carry|irregular|brisk": 100,
+  "carry|irregular|brisk-gentle": 100,
+  "carry|irregular|careful": 100,
+  "carry|irregular|fast": 100,
+  "carry|irregular|fast-gentle": 100,
+  "carry|irregular|validated": 100,
+  "grip|billet|centred": 70,
+  "grip|billet|deep": 70,
+  "grip|billet|offset+16mm": 11,
+  "grip|billet|offset+4mm": 70,
+  "grip|billet|offset+8mm": 70,
+  "grip|billet|offset-16mm": 70,
+  "grip|billet|offset-4mm": 70,
+  "grip|billet|offset-8mm": 70,
+  "grip|billet|shallow": 70,
+  "grip|billet|tilt-20": 70,
+  "grip|billet|tilt-25": 70,
+  "grip|billet|tilt-35": 70,
+  "grip|billet|tilt-40": 70,
+  "grip|billet|yaw-aligned": 48,
+  "grip|cylinder|centred": 94,
+  "grip|cylinder|deep": 94,
+  "grip|cylinder|offset+4mm": 94,
+  "grip|cylinder|offset-4mm": 94,
+  "grip|cylinder|shallow": 94,
+  "grip|cylinder|tilt-20": 94,
+  "grip|cylinder|tilt-25": 94,
+  "grip|cylinder|tilt-35": 94,
+  "grip|cylinder|tilt-40": 94,
+  "grip|irregular|centred": 66,
+  "grip|irregular|deep": 66,
+  "grip|irregular|offset+16mm": 66,
+  "grip|irregular|offset+4mm": 66,
+  "grip|irregular|offset+8mm": 66,
+  "grip|irregular|shallow": 66,
+  "grip|irregular|tilt-20": 66,
+  "grip|irregular|tilt-25": 66,
+  "grip|irregular|tilt-35": 66,
+  "grip|irregular|tilt-40": 66,
+  "grip|irregular|yaw-aligned": 54,
+  "insertion|billet|angled-10": 96,
+  "insertion|billet|angled-20": 96,
+  "insertion|billet|from-left": 96,
+  "insertion|billet|from-right": 96,
+  "insertion|billet|high-entry": 96,
+  "insertion|billet|low-align": 96,
+  "insertion|billet|low-entry": 96,
+  "insertion|billet|near-door": 96,
+  "insertion|billet|nominal": 96,
+  "insertion|billet|slow-descent": 96,
+  "insertion|billet|staged": 96,
+  "insertion|cylinder|angled-10": 88,
+  "insertion|cylinder|angled-20": 88,
+  "insertion|cylinder|from-left": 88,
+  "insertion|cylinder|from-right": 88,
+  "insertion|cylinder|high-entry": 88,
+  "insertion|cylinder|low-align": 88,
+  "insertion|cylinder|low-entry": 88,
+  "insertion|cylinder|near-door": 88,
+  "insertion|cylinder|nominal": 88,
+  "insertion|cylinder|slow-descent": 88,
+  "insertion|cylinder|staged": 88,
+  "insertion|irregular|angled-10": 100,
+  "insertion|irregular|angled-20": 100,
+  "insertion|irregular|from-left": 100,
+  "insertion|irregular|from-right": 100,
+  "insertion|irregular|high-entry": 100,
+  "insertion|irregular|low-align": 100,
+  "insertion|irregular|low-entry": 100,
+  "insertion|irregular|near-door": 100,
+  "insertion|irregular|nominal": 100,
+  "insertion|irregular|slow-descent": 100,
+  "insertion|irregular|staged": 100
+ },
+ "store_cells": {
+  "carry|billet|brisk": {
+   "completed": 9,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 10,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|billet|fast": {
+   "completed": 9,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 8,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|billet|validated": {
+   "completed": 24,
+   "configurations": 20,
+   "episodes": 30,
+   "local_success": 30,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|cylinder|brisk": {
+   "completed": 3,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 10,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|cylinder|fast": {
+   "completed": 8,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 0,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|cylinder|validated": {
+   "completed": 3,
+   "configurations": 20,
+   "episodes": 30,
+   "local_success": 30,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|irregular|brisk": {
+   "completed": 6,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 6,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|irregular|fast": {
+   "completed": 7,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 5,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "carry|irregular|validated": {
+   "completed": 24,
+   "configurations": 20,
+   "episodes": 30,
+   "local_success": 22,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "grip|billet|centred": {
+   "completed": 16,
+   "configurations": 8,
+   "episodes": 20,
+   "local_success": 20,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "grip|billet|yaw-aligned": {
+   "completed": 26,
+   "configurations": 12,
+   "episodes": 30,
+   "local_success": 30,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "grip|cylinder|centred": {
+   "completed": 14,
+   "configurations": 20,
+   "episodes": 50,
+   "local_success": 50,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "grip|irregular|centred": {
+   "completed": 21,
+   "configurations": 12,
+   "episodes": 30,
+   "local_success": 14,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "grip|irregular|yaw-aligned": {
+   "completed": 16,
+   "configurations": 8,
+   "episodes": 20,
+   "local_success": 20,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|billet|nominal": {
+   "completed": 33,
+   "configurations": 20,
+   "episodes": 40,
+   "local_success": 6,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|billet|staged": {
+   "completed": 9,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 10,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|cylinder|nominal": {
+   "completed": 14,
+   "configurations": 20,
+   "episodes": 40,
+   "local_success": 16,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|cylinder|staged": {
+   "completed": 0,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 0,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|irregular|nominal": {
+   "completed": 29,
+   "configurations": 20,
+   "episodes": 40,
+   "local_success": 17,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  },
+  "insertion|irregular|staged": {
+   "completed": 8,
+   "configurations": 10,
+   "episodes": 10,
+   "local_success": 9,
+   "partitions": [
+    "6c-population"
+   ],
+   "unsafe": 0
+  }
+ },
+ "uncovered_by_choice": {
+  "carry": 9,
+  "grip": 29,
+  "insertion": 27
+ },
+ "uncovered_offered_options": [
+  {
+   "cell": "carry|billet|brisk-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "carry|billet|careful",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "carry|billet|fast-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "carry|cylinder|brisk-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "carry|cylinder|careful",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "carry|cylinder|fast-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "carry|irregular|brisk-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "carry|irregular|careful",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "carry|irregular|fast-gentle",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "grip|billet|deep",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|offset+16mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 11
+  },
+  {
+   "cell": "grip|billet|offset+4mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|offset+8mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|offset-16mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|offset-4mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|offset-8mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|shallow",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|tilt-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|tilt-25",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|tilt-35",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|billet|tilt-40",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 70
+  },
+  {
+   "cell": "grip|cylinder|deep",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|offset+4mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|offset-4mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|shallow",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|tilt-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|tilt-25",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|tilt-35",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|cylinder|tilt-40",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 94
+  },
+  {
+   "cell": "grip|irregular|deep",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|offset+16mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|offset+4mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|offset+8mm",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|shallow",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|tilt-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|tilt-25",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|tilt-35",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "grip|irregular|tilt-40",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 66
+  },
+  {
+   "cell": "insertion|billet|angled-10",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|angled-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|from-left",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|from-right",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|high-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|low-align",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|low-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|near-door",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|billet|slow-descent",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 96
+  },
+  {
+   "cell": "insertion|cylinder|angled-10",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|angled-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|from-left",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|from-right",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|high-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|low-align",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|low-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|near-door",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|cylinder|slow-descent",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 88
+  },
+  {
+   "cell": "insertion|irregular|angled-10",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|angled-20",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|from-left",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|from-right",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|high-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|low-align",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|low-entry",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|near-door",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  },
+  {
+   "cell": "insertion|irregular|slow-descent",
+   "configurations_in_store": 0,
+   "offered_in_phase7": 100
+  }
+ ]
+}
