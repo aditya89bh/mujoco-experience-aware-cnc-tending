@@ -22,5 +22,6 @@ setup(
     entry_points={"console_scripts": [
         "cell_node = cnc_tending_ros.cell_node:main",
         "memory_node = cnc_tending_ros.memory_node:main",
+        "tend_client = cnc_tending_ros.tend_client:main",
     ]},
 )
